@@ -1,0 +1,781 @@
+html, body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	font-family: var(--vscode-font-family);
+	color: var(--vscode-foreground);
+	font-size: var(--vscode-font-size, 13px);
+}
+
+#root {
+	height: 100vh;
+}
+
+.app {
+	display: flex;
+	height: 100%;
+}
+
+/* Shown above .app (a sibling in #root's flex column, not part of it) when
+ * the underlying file changes on disk - see whenFileChanged in
+ * gdxViewerApp.ts. Never appears on its own; only ever in response to an
+ * explicit FileChangedMsg, and hidden again once a reload succeeds. */
+.reload-banner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 12px;
+	flex-shrink: 0;
+	background: var(--vscode-inputValidation-warningBackground, #7a5b00);
+	color: var(--vscode-inputValidation-warningForeground, inherit);
+	border-bottom: 1px solid var(--vscode-inputValidation-warningBorder, var(--vscode-panel-border));
+	font-size: 0.9em;
+}
+
+.reload-banner button {
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+	border: none;
+	padding: 2px 10px;
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+.reload-banner button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+/* Sidebar */
+
+.sidebar {
+	box-sizing: border-box; /* width, min- and max-width include the border */
+	width: 260px;
+	min-width: 140px;
+	max-width: calc(100vw - 240px); /* leaves the data view some room */
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	border-right: 1px solid var(--vscode-panel-border);
+}
+
+/* The draggable divider right of .sidebar (see buildSidebarResizer). */
+.sidebar-resizer {
+	flex: 0 0 4px;
+	margin-left: -2px; /* centred on the sidebar's border */
+	cursor: col-resize;
+	touch-action: none;
+	z-index: 5;
+}
+
+.sidebar-resizer:hover, .sidebar-resizer:focus-visible, .sidebar-resizer.active {
+	background: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder));
+	outline: none;
+}
+
+body.resizing-sidebar, body.resizing-sidebar * {
+	cursor: col-resize !important;
+	user-select: none;
+}
+
+.sidebar-search {
+	margin: 6px 8px;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	background: var(--vscode-input-background);
+	color: var(--vscode-input-foreground);
+	border: 1px solid var(--vscode-input-border, transparent);
+	padding: 3px 6px;
+}
+
+.sidebar-sort, .sidebar-digits {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0 8px 6px;
+	flex-shrink: 0;
+	font-size: 0.85em;
+}
+
+.sidebar-sort label, .sidebar-digits label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1;
+	opacity: 0.85;
+}
+
+.sidebar-sort select, .sidebar-digits select {
+	flex: 1;
+	background: var(--vscode-dropdown-background);
+	color: var(--vscode-dropdown-foreground);
+	border: 1px solid var(--vscode-dropdown-border, transparent);
+}
+
+.sort-direction {
+	background: transparent;
+	color: inherit;
+	border: 1px solid var(--vscode-dropdown-border, var(--vscode-panel-border));
+	cursor: pointer;
+	width: 24px;
+	padding: 0;
+}
+
+.sort-direction:hover {
+	background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.symbol-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The symbol's type, when the list isn't grouped by it. */
+.type-badge {
+	flex-shrink: 0;
+	width: 14px;
+	text-align: center;
+	font-size: 0.75em;
+	font-weight: 600;
+	border-radius: 3px;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+}
+
+.sidebar-list {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.sidebar-empty-hint {
+	padding: 6px 12px;
+	opacity: 0.7;
+	font-size: 0.85em;
+}
+
+.sidebar-group-label {
+	padding: 6px 10px 2px;
+	font-weight: 600;
+	opacity: 0.7;
+	text-transform: uppercase;
+	font-size: 0.75em;
+}
+
+.symbol-item {
+	padding: 3px 12px;
+	cursor: pointer;
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.symbol-item:hover {
+	background: var(--vscode-list-hoverBackground);
+}
+
+.symbol-item.selected {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+}
+
+.symbol-item .meta {
+	opacity: 0.6;
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Main panel */
+
+.main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	min-width: 0;
+}
+
+.symbol-header {
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	flex-shrink: 0;
+}
+
+.symbol-header h2 {
+	margin: 0;
+	font-size: 1.05em;
+}
+
+.symbol-header .expl {
+	opacity: 0.7;
+	font-size: 0.85em;
+	margin-top: 2px;
+}
+
+.empty-state {
+	padding: 24px;
+	opacity: 0.7;
+}
+
+/* Flat table */
+
+.table-container {
+	flex: 1;
+	overflow: auto;
+	position: relative;
+}
+
+/* See updateFlatEmptyMessage - sticky to the left so it stays in view when
+ * the (empty) table is scrolled horizontally to reach later columns. */
+.table-empty {
+	position: sticky;
+	left: 0;
+	width: fit-content;
+	padding: 8px 12px;
+	color: var(--vscode-descriptionForeground);
+	font-style: italic;
+}
+
+.table-header-row {
+	display: flex;
+	position: sticky;
+	top: 0;
+	background: var(--vscode-editor-background);
+	border-bottom: 1px solid var(--vscode-panel-border);
+	z-index: 3; /* above .sticky-label-layer */
+	width: fit-content;
+	min-width: 100%;
+}
+
+.table-header-cell {
+	box-sizing: border-box; /* see .table-cell */
+	position: relative; /* anchors .col-resize-handle */
+	padding: 4px 8px;
+	font-weight: 600;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	border-right: 1px solid var(--vscode-panel-border);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	user-select: none;
+	/* width itself is set inline per column (see columnWidths in dataView.ts) - resizable */
+}
+
+.table-header-cell .sort-indicator {
+	opacity: 0.7;
+	font-size: 0.85em;
+}
+
+/* Sits just inside the cell's right edge (not straddling the border with a
+ * negative offset - the cell has overflow:hidden for its ellipsis, which
+ * would clip a handle positioned partly outside it). */
+.col-resize-handle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: 6px;
+	cursor: col-resize;
+	z-index: 1;
+}
+
+.col-resize-handle:hover {
+	background: var(--vscode-focusBorder);
+	opacity: 0.5;
+}
+
+/* Row-dimension columns stay pinned to the left edge while the rest of a
+ * wide row scrolls underneath - the same sticky-flex-group pattern the pivot
+ * grid uses for its row headers (see .pivot-row-header-group). */
+.table-row-header-group {
+	display: flex;
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background: var(--vscode-editor-background);
+}
+
+/* Set (see DataView.updatePinning) when the pinned columns wouldn't leave
+ * room for even one more column next to them - pinned, they'd cover every
+ * column scrolled underneath, so they scroll along like the rest instead. */
+.unpinned .table-row-header-group,
+.unpinned .pivot-row-header-group,
+.unpinned .pivot-corner-block {
+	position: static;
+}
+
+/* Dimension labels (see StickyLabels in virtualList.ts): a zero-height layer
+ * pinned left like the dimension columns, holding one box per run of equal
+ * labels; each label sticks to the top within its box. */
+.sticky-label-layer {
+	position: sticky;
+	left: 0;
+	height: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+
+.unpinned .sticky-label-layer {
+	position: relative;
+}
+
+.sticky-label-run {
+	position: absolute;
+}
+
+.table-label, .pivot-label {
+	position: sticky;
+	box-sizing: border-box;
+	padding: 2px 8px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pivot-label {
+	display: flex;
+	align-items: center;
+	padding: 4px 8px;
+}
+
+.filter-icon {
+	cursor: pointer;
+	opacity: 0.55;
+	padding: 0 2px;
+	/* resets for when this is a <button> (dim chips) rather than a <span> (table headers) */
+	background: transparent;
+	border: none;
+	color: inherit;
+	font: inherit;
+}
+
+.filter-icon:hover, .filter-icon.active {
+	opacity: 1;
+	color: var(--vscode-focusBorder);
+}
+
+.filter-icon.loading {
+	animation: gdx-pulse 1s ease-in-out infinite;
+}
+
+@keyframes gdx-pulse {
+	50% { opacity: 1; }
+}
+
+.table-row {
+	display: flex;
+}
+
+.table-cell {
+	/* A column's width (set inline, see columnWidths in dataView.ts) is its
+	 * full width, padding and border included - so the pinned dimension
+	 * group, sized as the sum of its columns' widths, fits them exactly in
+	 * every browser. */
+	box-sizing: border-box;
+	padding: 2px 8px;
+	border-right: 1px solid var(--vscode-panel-border);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	/* width itself is set inline per column (see columnWidths in dataView.ts) - resizable */
+}
+
+.table-cell.numeric {
+	text-align: right;
+	font-family: var(--vscode-editor-font-family, monospace);
+}
+
+.table-cell.loading {
+	opacity: 0.5;
+}
+
+/* A flex column so the search box stays pinned at top and the actions row
+ * stays pinned at bottom regardless of how many values there are - only
+ * .filter-popover-list (the checkbox list) scrolls, via its own flex:1 +
+ * overflow-y below, instead of the whole popover (search/actions included)
+ * scrolling together as one block. */
+.filter-popover {
+	position: fixed;
+	display: flex;
+	flex-direction: column;
+	background: var(--vscode-editor-background);
+	border: 1px solid var(--vscode-panel-border);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+	z-index: 10;
+	max-height: 320px;
+	padding: 6px;
+	min-width: 180px;
+	font-weight: normal;
+}
+
+.filter-popover input[type='text'] {
+	flex-shrink: 0;
+	width: 100%;
+	margin-bottom: 4px;
+	box-sizing: border-box;
+	background: var(--vscode-input-background);
+	color: var(--vscode-input-foreground);
+	border: 1px solid var(--vscode-input-border, transparent);
+	padding: 3px 6px;
+}
+
+.filter-popover-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.filter-popover label {
+	display: flex;
+	gap: 6px;
+	padding: 2px 0;
+	align-items: center;
+	cursor: pointer;
+}
+
+.filter-popover .truncated-note {
+	flex-shrink: 0;
+	opacity: 0.7;
+	font-size: 0.8em;
+	margin-bottom: 4px;
+}
+
+.filter-popover .actions {
+	flex-shrink: 0;
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6px;
+	gap: 4px;
+}
+
+.filter-popover button {
+	background: var(--vscode-button-secondaryBackground, transparent);
+	color: var(--vscode-button-secondaryForeground, inherit);
+	border: 1px solid var(--vscode-panel-border);
+	padding: 2px 8px;
+	cursor: pointer;
+	border-radius: 3px;
+}
+
+.filter-popover .actions button.primary {
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+	border-color: transparent;
+}
+
+/* Pivot builder */
+
+.pivot-builder {
+	display: flex;
+	gap: 8px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	flex-wrap: wrap;
+	flex-shrink: 0;
+	align-items: flex-start;
+}
+
+.pivot-zone {
+	position: relative; /* the chips' offsetParent, see insertionPoint in dataView.ts */
+	border: 1px dashed var(--vscode-panel-border);
+	border-radius: 4px;
+	padding: 6px;
+	min-width: 160px;
+	min-height: 46px;
+	flex: 1;
+}
+
+.pivot-zone.dragover {
+	border-color: var(--vscode-focusBorder);
+	background: var(--vscode-list-dropBackground, rgba(128, 128, 128, 0.1));
+}
+
+.pivot-zone-label {
+	font-size: 0.72em;
+	opacity: 0.7;
+	text-transform: uppercase;
+	margin-bottom: 4px;
+}
+
+.dim-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+	padding: 2px 8px;
+	border-radius: 12px;
+	margin: 2px;
+	cursor: grab;
+	font-size: 0.85em;
+}
+
+.dim-chip {
+	user-select: none;
+	touch-action: none;
+}
+
+/* Where the dragged chip(s) would land: SortableJS's ghostClass. */
+.dim-chip.dim-chip-placeholder {
+	opacity: 0.4;
+	outline: 1px dashed var(--vscode-focusBorder);
+}
+
+.drag-outside .dim-chip.dim-chip-placeholder {
+	opacity: 0.15;
+	outline-color: transparent;
+}
+
+/* The copy following the pointer: SortableJS's fallbackClass. */
+.dim-chip-ghost {
+	opacity: 0.9 !important;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Selected (MULTI_DRAG_KEY + click) to be dragged together. */
+.dim-chip.selected {
+	outline: 2px solid var(--vscode-focusBorder);
+	outline-offset: 1px;
+}
+
+body.dragging-dim, body.dragging-dim * {
+	cursor: grabbing !important;
+}
+
+
+.view-toolbar {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	padding-right: 12px;
+}
+
+.export-button {
+	margin-left: auto;
+	background: var(--vscode-button-secondaryBackground);
+	color: var(--vscode-button-secondaryForeground);
+	border: none;
+	padding: 3px 10px;
+	cursor: pointer;
+}
+
+.export-button:hover:not(:disabled) {
+	background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.pivot-value-field, .view-mode-selector, .aggregation-selector {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 12px;
+	flex-shrink: 0;
+}
+
+/* Chart mode */
+
+.chart-container {
+	flex: 1;
+	position: relative;
+	padding: 8px 16px;
+	min-height: 0;
+}
+
+.pivot-grid-container {
+	flex: 1;
+	overflow: auto;
+	position: relative;
+}
+
+/* The header is a normal (in-flow, not absolutely positioned) sibling of the
+ * VirtualList's spacer/viewport, appended after both - being sticky rather
+ * than fixed is what lets it scroll horizontally together with the columns
+ * below it (there's no `left` set here, only `top`) while staying pinned
+ * vertically; VirtualList's headerHeight option reserves the vertical space
+ * so the virtualized rows start below it instead of underneath it. */
+.pivot-header {
+	display: flex;
+	position: sticky;
+	top: 0;
+	z-index: 3; /* above .sticky-label-layer */
+	background: var(--vscode-editor-background);
+	border-bottom: 1px solid var(--vscode-panel-border);
+	width: fit-content;
+	min-width: 100%;
+}
+
+/* Pinned horizontally on top of the header's own vertical pin, so the corner
+ * stays fixed in both directions - the classic "frozen corner" of a
+ * scrollable spreadsheet. */
+.pivot-corner-block, .pivot-row-header-group {
+	display: flex;
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background: var(--vscode-editor-background);
+}
+
+.pivot-corner-cell, .pivot-row-header-cell {
+	box-sizing: border-box; /* see .table-cell */
+	flex: 0 0 140px;
+	padding: 4px 8px;
+	font-weight: 600;
+	border-right: 1px solid var(--vscode-panel-border);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: flex;
+	align-items: center;
+}
+
+.pivot-row-header-cell {
+	font-weight: normal;
+}
+
+.pivot-col-levels {
+	display: flex;
+	flex-direction: column;
+}
+
+.pivot-col-header-row {
+	display: flex;
+}
+
+.pivot-col-header-cell {
+	box-sizing: border-box; /* a merged header spans exactly n cells' widths */
+	flex: 0 0 110px;
+	padding: 4px 8px;
+	font-weight: 600;
+	border-right: 1px solid var(--vscode-panel-border);
+	border-bottom: 1px solid var(--vscode-panel-border);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.pivot-col-header-row:last-child .pivot-col-header-cell {
+	border-bottom: none;
+}
+
+.pivot-row {
+	display: flex;
+}
+
+/* Heatmap mode: the colour scale above the grid (see heatmap.ts). */
+.heat-legend {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px;
+	flex-shrink: 0;
+	font-size: 0.85em;
+	font-family: var(--vscode-editor-font-family, monospace);
+}
+
+.heat-legend-bar {
+	width: 200px;
+	height: 10px;
+	border-radius: 2px;
+	border: 1px solid var(--vscode-panel-border);
+}
+
+.pivot-cell {
+	box-sizing: border-box;
+	flex: 0 0 110px;
+	padding: 2px 8px;
+	border-right: 1px solid var(--vscode-panel-border);
+	text-align: right;
+	font-family: var(--vscode-editor-font-family, monospace);
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+/* A problem with the last request that left the view usable (see DataView.showNotice). */
+.view-notice {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 8px 4px 12px;
+	flex-shrink: 0;
+	background: var(--vscode-inputValidation-warningBackground, rgba(204, 167, 0, 0.15));
+	border-bottom: 1px solid var(--vscode-inputValidation-warningBorder, rgba(204, 167, 0, 0.6));
+}
+
+.view-notice span {
+	flex: 1;
+}
+
+.view-notice-close {
+	background: transparent;
+	color: inherit;
+	border: none;
+	cursor: pointer;
+	font-size: 1.1em;
+	padding: 0 4px;
+}
+
+.hint {
+	padding: 6px 12px;
+	opacity: 0.75;
+	font-size: 0.85em;
+}
+
+/* Loading indicator: a small spinner + message, used for anything that can
+ * take a noticeable moment - initial symbol selection, a pivot/chart query,
+ * or (as an overlay - see .loading-overlay) a window-scroll fetch that's
+ * taking a while. */
+.loading-indicator {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px;
+	opacity: 0.8;
+	font-size: 0.9em;
+}
+
+/* See setLoadingProgress - empty (and so invisible) until a long-running
+ * request reports how far along it is. */
+.loading-progress {
+	font-variant-numeric: tabular-nums;
+	opacity: 0.75;
+}
+
+.spinner {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	border: 2px solid var(--vscode-panel-border);
+	border-top-color: var(--vscode-focusBorder);
+	border-radius: 50%;
+	animation: gdx-spin 0.8s linear infinite;
+}
+
+@keyframes gdx-spin {
+	to { transform: rotate(360deg); }
+}
+
+.loading-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	justify-content: center;
+	background: var(--vscode-editor-background);
+	opacity: 0.92;
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* A relaxed domain is only a name - see setDimLabel. */
+.relaxed-domain {
+	font-style: italic;
+	text-decoration: underline dotted;
+	text-underline-offset: 2px;
+}

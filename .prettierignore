@@ -1,1 +1,4 @@
 /.cache/**
+# Vendored build output (see public/gdx-viewer/README.md)
+/public/gdx-viewer/gdxViewer.*
+/public/gdx-viewer/gdxWorker.js
