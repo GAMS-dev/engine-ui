@@ -5,6 +5,13 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: './',
+  resolve: {
+    alias: [
+      // Monaco bundles its own DOMPurify; use the npm one, which
+      // package.json's overrides keep patched.
+      { find: './dompurify/dompurify.js', replacement: 'dompurify' },
+    ],
+  },
   server: {
     port: 3000,
     proxy: {

@@ -11,6 +11,9 @@ class ResizeObserverMock {
 
 globalThis.ResizeObserver = ResizeObserverMock;
 
+// jsdom can't run Monaco; tests mock @monaco-editor/react instead.
+vi.mock('../util/monacoSetup', () => ({}));
+
 // The default 1000ms is tuned for a fast local machine; CI runners are
 // often slower/more contended, so waitFor/findBy* need more headroom there
 // to avoid flaky timeouts on otherwise-correct, just-slower-to-settle tests.
