@@ -46,7 +46,6 @@ describe('DownloadLink', () => {
 
   it('fetches the file and triggers a browser download on click', async () => {
     const user = userEvent.setup();
-    const appendChildSpy = vi.spyOn(document.body, 'appendChild');
     const clickSpy = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {});
@@ -73,12 +72,8 @@ describe('DownloadLink', () => {
       expect(window.URL.createObjectURL).toHaveBeenCalled();
     });
 
-    expect(appendChildSpy).toHaveBeenCalled();
     expect(clickSpy).toHaveBeenCalled();
-
-    const createdLink = appendChildSpy.mock.calls.find(
-      (call) => call[0].tagName === 'A',
-    )[0];
+    const createdLink = clickSpy.mock.contexts[0];
     expect(createdLink.getAttribute('download')).toBe('myfile.txt');
     expect(createdLink.href).toBe('blob:mock-url');
 
@@ -89,7 +84,6 @@ describe('DownloadLink', () => {
       ).not.toBeDisabled();
     });
 
-    appendChildSpy.mockRestore();
     clickSpy.mockRestore();
   });
 

@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import {
+  downloadBlob,
   zipAsync,
   jobExecutableForRunFile,
   deriveRunFileName,
@@ -171,5 +172,27 @@ describe('formatFileSize', () => {
     [512 * 1024, { binary: true, decimals: 1 }, '512.0KiB'],
   ])('formats %d with %j as %s', (size, options, expected) => {
     expect(formatFileSize(size, options)).toBe(expected);
+  });
+});
+
+describe('downloadBlob', () => {
+  it('downloads via a detached link and revokes the URL later', () => {
+    vi.useFakeTimers();
+    window.URL.createObjectURL = vi.fn(() => 'blob:x');
+    window.URL.revokeObjectURL = vi.fn();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+
+    downloadBlob(new Blob(['a']), 'f.txt');
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toBe('f.txt');
+    expect(link.href).toBe('blob:x');
+    expect(link.isConnected).toBe(false);
+    expect(window.URL.revokeObjectURL).not.toHaveBeenCalled();
+
+    vi.runAllTimers();
+    expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('blob:x');
+    vi.useRealTimers();
   });
 });

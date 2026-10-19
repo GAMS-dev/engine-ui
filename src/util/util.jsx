@@ -296,7 +296,20 @@ const isMobileDevice = function () {
   })(navigator.userAgent || navigator.vendor || window.opera);
   return check;
 };
+
+// Detached, so its click never reaches document-level click listeners. The URL
+// is revoked later: Safari may start the download only after the click.
+const downloadBlob = (blob, filename) => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
+};
+
 export {
+  downloadBlob,
   zipAsync,
   isActiveJob,
   getResponseError,

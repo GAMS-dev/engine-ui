@@ -1,6 +1,6 @@
 import { useState, useContext } from 'react';
 import axios from 'axios';
-import { getResponseError } from '../util/util';
+import { downloadBlob, getResponseError } from '../util/util';
 import AlertContext from '../contexts/AlertContext';
 
 export default function DownloadLink({
@@ -58,14 +58,10 @@ export default function DownloadLink({
       setLinkDisabled(false);
       return;
     }
-    const downloadUrl = window.URL.createObjectURL(
+    downloadBlob(
       new Blob([jsonSubkey ? response.data[jsonSubkey] : response.data]),
+      filename,
     );
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.setAttribute('download', filename);
-    document.body.appendChild(link);
-    link.click();
     setLinkDisabled(false);
   };
 
