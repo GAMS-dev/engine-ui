@@ -242,4 +242,129 @@ describe('DownloadLink', () => {
       expect(screen.getByText('25%')).toBeInTheDocument();
     });
   });
+
+  describe('where the browser can save to a picked file', () => {
+    let writable;
+    let fileHandle;
+    let pipeTo;
+    const setAlertMsg = vi.fn();
+    const renderLink = (props = {}) =>
+      render(
+        <AlertContext.Provider value={['', setAlertMsg]}>
+          <DownloadLink url="download/url" filename="myfile.txt" {...props}>
+            Download
+          </DownloadLink>
+        </AlertContext.Provider>,
+      );
+    const clickDownload = () =>
+      userEvent.setup().click(screen.getByRole('button', { name: 'Download' }));
+    const waitForIdle = () =>
+      waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Download' }),
+        ).not.toBeDisabled(),
+      );
+
+    beforeEach(() => {
+      writable = { abort: vi.fn(async () => {}) };
+      fileHandle = {
+        createWritable: vi.fn(async () => writable),
+        remove: vi.fn(async () => {}),
+      };
+      window.showSaveFilePicker = vi.fn(async () => fileHandle);
+      pipeTo = vi.fn(async () => {});
+      axios.mockResolvedValue({ status: 200, data: { pipeTo } });
+    });
+    afterEach(() => {
+      delete window.showSaveFilePicker;
+    });
+
+    it('streams the response into the picked file', async () => {
+      renderLink();
+      await clickDownload();
+
+      await waitFor(() => expect(pipeTo).toHaveBeenCalledWith(writable));
+      expect(window.showSaveFilePicker).toHaveBeenCalledWith({
+        suggestedName: 'myfile.txt',
+      });
+      expect(axios).toHaveBeenCalledWith(
+        expect.objectContaining({ adapter: 'fetch', responseType: 'stream' }),
+      );
+      expect(window.URL.createObjectURL).not.toHaveBeenCalled();
+      expect(fileHandle.remove).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when the picker is dismissed', async () => {
+      window.showSaveFilePicker.mockRejectedValue(
+        new DOMException('dismissed', 'AbortError'),
+      );
+      renderLink();
+      await clickDownload();
+
+      expect(axios).not.toHaveBeenCalled();
+      expect(setAlertMsg).not.toHaveBeenCalled();
+      await waitForIdle();
+    });
+
+    it('reports a file that cannot be written, without requesting it', async () => {
+      fileHandle.createWritable.mockRejectedValue(
+        new DOMException('denied', 'NotAllowedError'),
+      );
+      renderLink();
+      await clickDownload();
+
+      await waitFor(() =>
+        expect(setAlertMsg).toHaveBeenCalledWith(
+          expect.stringContaining('Problems saving myfile.txt'),
+        ),
+      );
+      expect(axios).not.toHaveBeenCalled();
+      expect(fileHandle.remove).toHaveBeenCalled();
+    });
+
+    it('removes the file when the download is cancelled midway', async () => {
+      pipeTo.mockRejectedValue(new DOMException('aborted', 'AbortError'));
+      renderLink();
+      await clickDownload();
+
+      await waitForIdle();
+      expect(writable.abort).toHaveBeenCalled();
+      expect(fileHandle.remove).toHaveBeenCalled();
+      expect(setAlertMsg).not.toHaveBeenCalled();
+      expect(axios.CancelToken.source).toHaveBeenCalled();
+    });
+
+    it("shows the server's message from a failed streamed request and removes the file", async () => {
+      axios.mockRejectedValue({
+        message: 'Request failed with status code 404',
+        response: {
+          status: 404,
+          data: new Response(JSON.stringify({ message: 'No such job' })).body,
+        },
+      });
+      renderLink();
+      await clickDownload();
+
+      await waitFor(() =>
+        expect(setAlertMsg).toHaveBeenCalledWith(
+          expect.stringContaining('No such job'),
+        ),
+      );
+      expect(fileHandle.remove).toHaveBeenCalled();
+    });
+
+    it('still collects a JSON subkey in memory', async () => {
+      axios.mockResolvedValue({ status: 200, data: { payload: 'x' } });
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+        () => {},
+      );
+      renderLink({ filename: 'f.json', jsonSubkey: 'payload' });
+      await clickDownload();
+
+      await waitFor(() =>
+        expect(window.URL.createObjectURL).toHaveBeenCalled(),
+      );
+      expect(window.showSaveFilePicker).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -107,10 +107,9 @@ const AuthProvider = (props) => {
           (response) => response,
           async function (error) {
             let _error = error;
-            if (
-              !axios.isCancel(error) &&
-              isSameServerUrl(error.request.responseURL, login.server)
-            ) {
+            // Only XHR requests have a responseURL (not the fetch adapter's).
+            const url = error.request?.responseURL || error.config?.url;
+            if (!axios.isCancel(error) && isSameServerUrl(url, login.server)) {
               if (error?.response?.status === 401) {
                 const config = error.config;
                 if (login.refreshTokenData != null && !config?.sent) {

@@ -102,43 +102,50 @@ describe('AuthProvider', () => {
     expect(result.headers.Authorization).toBeUndefined();
   });
 
-  it('retries a 401 with the newly refreshed token after a successful refresh', async () => {
-    const user = userEvent.setup();
-    const { responseRejected } = await loginAndGetInterceptors(user);
+  it.each([
+    [
+      'an XHR request',
+      { responseURL: 'https://engine.example.com/api/namespaces/' },
+    ],
+    ['a fetch request (no responseURL)', {}],
+  ])(
+    'retries a 401 for %s with the newly refreshed token after a successful refresh',
+    async (_label, request) => {
+      const user = userEvent.setup();
+      const { responseRejected } = await loginAndGetInterceptors(user);
 
-    axios.post.mockResolvedValue({
-      data: { access_token: 'jwt2' },
-    });
-    axios.mockResolvedValue({ data: 'retried response' });
+      axios.post.mockResolvedValue({
+        data: { access_token: 'jwt2' },
+      });
+      axios.mockResolvedValue({ data: 'retried response' });
 
-    const config = {
-      url: 'https://engine.example.com/api/namespaces/',
-      headers: {},
-    };
-    const error = {
-      config,
-      request: {
-        responseURL: 'https://engine.example.com/api/namespaces/',
-      },
-      response: { status: 401 },
-    };
+      const config = {
+        url: 'https://engine.example.com/api/namespaces/',
+        headers: {},
+      };
+      const error = {
+        config,
+        request,
+        response: { status: 401 },
+      };
 
-    // responseRejected is invoked directly here (not via a real request or
-    // user interaction), so its internal setLogin/setState calls need an
-    // explicit act() wrapper.
-    let result;
-    await act(async () => {
-      result = await responseRejected(error);
-    });
+      // responseRejected is invoked directly here (not via a real request or
+      // user interaction), so its internal setLogin/setState calls need an
+      // explicit act() wrapper.
+      let result;
+      await act(async () => {
+        result = await responseRejected(error);
+      });
 
-    expect(axios.post).toHaveBeenCalledWith(
-      'https://idp.example.com/token',
-      expect.any(URLSearchParams),
-    );
-    // The retried request must use the freshly refreshed token
-    expect(config.headers.Authorization).toBe('Bearer jwt2');
-    expect(result).toEqual({ data: 'retried response' });
-  });
+      expect(axios.post).toHaveBeenCalledWith(
+        'https://idp.example.com/token',
+        expect.any(URLSearchParams),
+      );
+      // The retried request must use the freshly refreshed token
+      expect(config.headers.Authorization).toBe('Bearer jwt2');
+      expect(result).toEqual({ data: 'retried response' });
+    },
+  );
 
   it('does not treat a 401 from an unrelated origin as our own session expiring', async () => {
     const user = userEvent.setup();
