@@ -95,7 +95,7 @@ describe('JobSubmissionForm', () => {
         case 'testserver/namespaces/test_namespace':
           return Promise.resolve({
             status: 200,
-            data: [{ name: 'my_registered_model.zip' }],
+            data: [{ name: 'my_registered_model' }],
           });
         default:
           return Promise.reject(new Error('not found'));
@@ -245,7 +245,7 @@ describe('JobSubmissionForm', () => {
     'testserver/namespaces/test_namespace': () =>
       Promise.resolve({
         status: 200,
-        data: [{ name: 'my_registered_model.zip' }],
+        data: [{ name: 'my_registered_model' }],
       }),
   };
 
@@ -1095,6 +1095,63 @@ describe('JobSubmissionForm', () => {
     expect(axios.post).not.toHaveBeenCalled();
     // isSubmitting was reset back to false, so the submit button is re-enabled.
     expect(screen.getByRole('button', { name: /Submit Job/i })).toBeEnabled();
+  });
+
+  it('offers "Open Editor (Beta)" for a namespace with write permission, linking to a new draft by default', async () => {
+    mockAxiosGet();
+    render(<JobSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
+    await waitFor(() => screen.findByText(/Submit Job/));
+
+    const editorLink = screen.getByRole('link', { name: /Open Editor/i });
+    expect(editorLink).toHaveAttribute(
+      'href',
+      '/models/test_namespace/new/editor',
+    );
+    expect(editorLink).toHaveTextContent('Beta');
+  });
+
+  it('links "Open Editor" to the selected registered model', async () => {
+    mockAxiosGet();
+    render(<JobSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
+    await waitFor(() => screen.findByText(/Submit Job/));
+
+    await user.click(screen.getByLabelText(/Use a Registered Model\?/i));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('link', { name: /Open Editor/i }),
+      ).toHaveAttribute(
+        'href',
+        '/models/test_namespace/my_registered_model/editor',
+      ),
+    );
+  });
+
+  it('does not offer "Open Editor" for a namespace without write permission', async () => {
+    mockAxiosGet({
+      'testserver/namespaces/': () =>
+        Promise.resolve({
+          status: 200,
+          data: [
+            {
+              // execute + read, no write
+              name: 'test_namespace',
+              permissions: [{ username: 'admin', permission: 5 }],
+            },
+          ],
+        }),
+    });
+    render(<JobSubmissionForm />, {
+      wrapper: ({ children }) => (
+        <AllProvidersWrapperDefault options={{ roles: ['user'] }}>
+          {children}
+        </AllProvidersWrapperDefault>
+      ),
+    });
+    await waitFor(() => screen.findByText(/Submit Job/));
+
+    expect(
+      screen.queryByRole('link', { name: /Open Editor/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('includes selected access groups in the submission', async () => {

@@ -17,13 +17,60 @@ import ModelActionsButtonGroup from './ModelActionsButtonGroup';
 import AddNamespaceModal from './AddNamespaceModal';
 import RemoveNamespaceModal from './RemoveNamespaceModal';
 import NamespaceQuotaUpdateForm from './NamespaceQuotaUpdateForm';
-import { getResponseError } from '../util/util';
+import {
+  getResponseError,
+  modelEditorPath,
+  draftEditorPath,
+} from '../util/util';
+import {
+  listDrafts,
+  deleteDraft,
+  pruneModelStates,
+  listUnsavedModelStateNames,
+} from '../util/modelDrafts';
 import axios from 'axios';
 import AddUserGroupModal from './AddUserGroupModal';
 import GroupActionsButtonGroup from './GroupActionsButtonGroup';
 import { Tab, Tabs } from 'react-bootstrap';
 import { UserLink } from './UserLink';
 import ClipLoader from './ThemedClipLoader';
+import ConfirmModal from './ConfirmModal';
+import { OpenEditorSplitButton } from './OpenEditor';
+
+// Its own component, so the dialog doesn't re-render (and re-sort) the table.
+const DraftActionsButtonGroup = ({ namespace, draftId, onDeleted }) => {
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  return (
+    <div className="d-flex gap-1">
+      <Link
+        to={draftEditorPath(namespace, draftId)}
+        className="btn btn-sm btn-outline-secondary"
+      >
+        Open
+      </Link>
+      <button
+        type="button"
+        className="btn btn-sm btn-outline-danger"
+        onClick={() => setShowDeleteDialog(true)}
+      >
+        Delete
+      </button>
+      <ConfirmModal
+        show={showDeleteDialog}
+        onCancel={() => setShowDeleteDialog(false)}
+        onConfirm={() => {
+          setShowDeleteDialog(false);
+          deleteDraft(namespace, draftId);
+          onDeleted(draftId);
+        }}
+        confirmLabel="Delete"
+      >
+        Delete this local draft? This only removes it from this browser and
+        cannot be undone.
+      </ConfirmModal>
+    </div>
+  );
+};
 
 const Models = () => {
   const location = useLocation();
@@ -54,6 +101,16 @@ const Models = () => {
   const [showNsModal, setShowNsModal] = useState(false);
   const [showRemoveNsModal, setShowRemoveNsModal] = useState(false);
   const [showQuotaModal, setShowQuotaModal] = useState(false);
+  // Local drafts and edits only change here or in the editor, which
+  // remounts this page on the way back.
+  const [drafts, setDrafts] = useState([]);
+  const [unsavedModelNames, setUnsavedModelNames] = useState(new Set());
+  useEffect(() => {
+    setDrafts(namespace.name ? listDrafts(namespace.name) : []);
+    setUnsavedModelNames(
+      namespace.name ? listUnsavedModelStateNames(namespace.name) : new Set(),
+    );
+  }, [namespace.name]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -175,10 +232,14 @@ const Models = () => {
             .map((model) => ({ ...model, id: model.name }))
             .sort((a, b) => ('' + a.name).localeCompare(b.name)),
         );
-        setIsLoading(false);
       } else {
         setModels([]);
       }
+      // Drop local editor state of models that are no longer registered.
+      pruneModelStates(
+        namespace.name,
+        nsReq.data.map((model) => model.name),
+      );
       setIsLoading(false);
     };
 
@@ -225,6 +286,29 @@ const Models = () => {
   const filteredNamespaces = availableNamespaces.filter((ns) =>
     ns.name.toLowerCase().includes(nsFilter.trim().toLowerCase()),
   );
+
+  const modelRows = [
+    ...models.map((m) => ({
+      ...m,
+      hasLocalEdits: unsavedModelNames.has(m.name),
+    })),
+    ...drafts.map((draft) => ({
+      id: `draft:${draft.id}`,
+      draftId: draft.id,
+      name: draft.name,
+      upload_date: draft.updatedAt,
+      length: (draft.files ?? []).reduce(
+        (sum, f) =>
+          sum + (f.kind === 'text' ? (f.content?.length ?? 0) : (f.size ?? 0)),
+        0,
+      ),
+      isDraft: true,
+    })),
+  ];
+
+  const handleDraftDeleted = (draftId) =>
+    setDrafts((prev) => prev.filter((d) => d.id !== draftId));
+
   return (
     <>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -276,13 +360,16 @@ const Models = () => {
                       Add Group
                       <Users size={12} className="ms-2" />
                     </button>
-                    <Link
+                    <OpenEditorSplitButton
+                      id="add-model-toggle"
                       to={`/models/${encodeURIComponent(namespace.name)}/new`}
-                      className="btn btn-sm btn-outline-primary"
+                      editorTo={modelEditorPath(namespace.name)}
+                      variant="outline-primary"
+                      toggleLabel="More add-model options"
                     >
                       Add Model
                       <Send size={12} className="ms-2" />
-                    </Link>
+                    </OpenEditorSplitButton>
                   </>
                 )}
                 <button
@@ -367,15 +454,39 @@ const Models = () => {
               >
                 <Tab eventKey="models" title="Models">
                   <Table
-                    data={models}
+                    data={modelRows}
                     noDataMsg="No Model Found"
                     isLoading={isLoading}
                     displayFields={[
                       {
-                        field: 'name',
+                        field: 'name,isDraft,draftId,hasLocalEdits',
                         column: 'Model',
                         sorter: 'alphabetical',
-                        displayer: String,
+                        displayer: (name, isDraft, draftId, hasLocalEdits) =>
+                          isDraft ? (
+                            <Link
+                              to={draftEditorPath(namespace.name, draftId)}
+                              className="fst-italic"
+                              title="Local-only draft - not yet saved to the server"
+                            >
+                              {name}
+                              <span className="badge bg-secondary ms-2">
+                                local only
+                              </span>
+                            </Link>
+                          ) : (
+                            <>
+                              {String(name)}
+                              {hasLocalEdits && (
+                                <span
+                                  className="badge bg-warning text-dark ms-2"
+                                  title="This model has local edits not yet saved to the server"
+                                >
+                                  unsaved changes
+                                </span>
+                              )}
+                            </>
+                          ),
                       },
                       {
                         field: 'upload_date',
@@ -393,16 +504,23 @@ const Models = () => {
                             : `${(size / 1e3).toFixed(2)}KB`,
                       },
                       {
-                        field: 'id',
+                        field: 'id,isDraft,draftId',
                         column: 'Actions',
-                        displayer: (id) => (
-                          <ModelActionsButtonGroup
-                            id={id}
-                            namespace={namespace}
-                            server={server}
-                            setRefresh={setRefreshModels}
-                          />
-                        ),
+                        displayer: (id, isDraft, draftId) =>
+                          isDraft ? (
+                            <DraftActionsButtonGroup
+                              namespace={namespace.name}
+                              draftId={draftId}
+                              onDeleted={handleDraftDeleted}
+                            />
+                          ) : (
+                            <ModelActionsButtonGroup
+                              id={id}
+                              namespace={namespace}
+                              server={server}
+                              setRefresh={setRefreshModels}
+                            />
+                          ),
                       },
                     ]}
                     idFieldName="id"

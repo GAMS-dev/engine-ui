@@ -226,12 +226,12 @@ const listUnsavedModelStateNames = (namespace) =>
   );
 
 // Removes state for models that no longer exist on the server, e.g. ones
-// deleted from another session.
+// deleted from another session. Unsaved edits are kept.
 const pruneModelStates = (namespace, existingModelNames) => {
   const keep = new Set(existingModelNames);
   scanRecords(`${MODEL_STATE_KEY_PREFIX}${namespace}:`)
+    .filter(([modelname, parsed]) => !keep.has(modelname) && !parsed?.dirty)
     .map(([modelname]) => modelname)
-    .filter((modelname) => !keep.has(modelname))
     .forEach((modelname) => {
       deleteModelState(namespace, modelname).catch(() => {});
     });

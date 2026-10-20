@@ -4,6 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { AllProvidersWrapperDefault } from './utils/testUtils';
 
 import Models from '../components/Models';
+import {
+  saveDraft,
+  loadDraft,
+  saveModelState,
+  loadModelState,
+} from '../util/modelDrafts';
 import axios from 'axios';
 
 vi.mock('axios');
@@ -84,6 +90,7 @@ const defaultMock =
 describe('Models', () => {
   beforeEach(() => {
     axios.get.mockImplementation(defaultMock());
+    localStorage.clear();
   });
 
   it('renders Models correctly', async () => {
@@ -210,6 +217,84 @@ describe('Models', () => {
       within(usersPanel).getByRole('row', { name: 'User Permissions' }),
     ).toBeInTheDocument();
     await within(usersPanel).findByRole('row', { name: /admin/ });
+  });
+
+  const mainFiles = [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }];
+
+  const renderModelsTab = async () => {
+    const user = userEvent.setup();
+    render(<Models />, { wrapper: AllProvidersWrapperDefault });
+    await screen.findByRole('tab', { name: 'Groups', selected: true });
+    await user.click(screen.getByRole('tab', { name: 'Models' }));
+    return user;
+  };
+
+  it('lists local-only drafts alongside registered models and deletes them after confirmation', async () => {
+    await saveDraft('ns1', 'draft-1', {
+      name: 'scratch project',
+      files: mainFiles,
+    });
+    const user = await renderModelsTab();
+
+    const draftRow = await screen.findByRole('row', {
+      name: /scratch project/,
+    });
+    expect(
+      within(draftRow).getByRole('link', { name: /scratch project/ }),
+    ).toHaveAttribute('href', '/models/ns1/drafts/draft-1/editor');
+    expect(within(draftRow).getByText('local only')).toBeInTheDocument();
+    expect(
+      within(draftRow).getByRole('link', { name: 'Open' }),
+    ).toHaveAttribute('href', '/models/ns1/drafts/draft-1/editor');
+    expect(screen.getByRole('row', { name: /model1/ })).toBeInTheDocument();
+
+    await user.click(within(draftRow).getByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Cancel',
+      }),
+    );
+    expect(await loadDraft('ns1', 'draft-1')).not.toBeNull();
+
+    await user.click(within(draftRow).getByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+    await waitFor(async () =>
+      expect(await loadDraft('ns1', 'draft-1')).toBeNull(),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('row', { name: /scratch project/ }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('prunes local editor state of models that are no longer registered', async () => {
+    await saveModelState('ns1', 'model1', { files: mainFiles });
+    await saveModelState('ns1', 'deleted-elsewhere', { files: mainFiles });
+    await renderModelsTab();
+    await screen.findByRole('row', { name: /model1/ });
+
+    await waitFor(async () =>
+      expect(await loadModelState('ns1', 'deleted-elsewhere')).toBeNull(),
+    );
+    expect(await loadModelState('ns1', 'model1')).not.toBeNull();
+  });
+
+  it('marks registered models with unsaved local edits', async () => {
+    await saveModelState('ns1', 'model1', { files: mainFiles, dirty: true });
+    await renderModelsTab();
+
+    const editedRow = await screen.findByRole('row', { name: /model1/ });
+    expect(within(editedRow).getByText('unsaved changes')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('row', { name: /model0/ })).queryByText(
+        'unsaved changes',
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it('switches namespace and reloads the tab data for the new namespace', async () => {

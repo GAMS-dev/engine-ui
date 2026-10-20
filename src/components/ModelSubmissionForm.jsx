@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect, useCallback } from 'react';
 import { Navigate, useParams } from 'react-router';
 import AlertContext from '../contexts/AlertContext';
 import AuthContext from '../contexts/AuthContext';
@@ -12,14 +12,15 @@ import {
   jobExecutableForRunFile,
   deriveRunFileName,
   stripFileExtension,
+  modelEditorPath,
 } from '../util/util';
+import { OpenEditorLink } from './OpenEditor';
 import InexJSONSelector, { EMPTY_INEX_ERROR } from './InexJSONSelector';
 import EnvironmentVariablesSelector from './EnvironmentVariablesSelector';
 import useEnvVars from '../util/useEnvVars';
 import SubmitButton from './SubmitButton';
 import ClipLoader from './ThemedClipLoader';
 import FileDropZone from './FileDropZone';
-import { useCallback } from 'react';
 
 const ModelSubmissionForm = () => {
   const { namespace, modelname } = useParams();
@@ -342,6 +343,9 @@ const ModelSubmissionForm = () => {
             {submissionErrorMsg}
           </div>
           <fieldset disabled={isSubmitting}>
+            <div className="mb-3">
+              <OpenEditorLink to={modelEditorPath(namespace, modelname)} />
+            </div>
             <div className="mb-3">
               <FileDropZone
                 label={

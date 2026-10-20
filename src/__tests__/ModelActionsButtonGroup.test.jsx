@@ -35,6 +35,32 @@ describe('ModelActionsButtonGroup', () => {
     expect(screen.getByText('Update')).toBeInTheDocument();
   });
 
+  it('links Update to the update form and offers "Open Editor (Beta)" in its portaled dropdown', async () => {
+    const { container } = render(
+      <ModelActionsButtonGroup
+        id="mymodel"
+        namespace={{ name: 'myns', permission: 2 }}
+        server="testserver"
+        setRefresh={vi.fn()}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+
+    expect(screen.getByRole('link', { name: 'Update' })).toHaveAttribute(
+      'href',
+      '/models/myns/mymodel',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'More update options' }),
+    );
+
+    const editorLink = screen.getByRole('link', { name: /Open Editor/ });
+    expect(editorLink).toHaveAttribute('href', '/models/myns/mymodel/editor');
+    expect(editorLink).toHaveTextContent('Beta');
+    // Portaled so the table cell can't clip it.
+    expect(container.contains(editorLink)).toBe(false);
+  });
+
   it('does not show Update/Delete without write permission', () => {
     render(<ModelActionsButtonGroup namespace={{ permission: 4 }} />, {
       wrapper: AllProvidersWrapperDefault,

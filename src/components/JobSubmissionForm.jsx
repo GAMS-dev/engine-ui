@@ -18,7 +18,9 @@ import {
   jobExecutableForRunFile,
   deriveRunFileName,
   stripFileExtension,
+  modelEditorPath,
 } from '../util/util';
+import { OpenEditorLink } from './OpenEditor';
 import JobAccessGroupsSelector from './JobAccessGroupsSelector';
 import InexJSONSelector, { EMPTY_INEX_ERROR } from './InexJSONSelector';
 import EnvironmentVariablesSelector from './EnvironmentVariablesSelector';
@@ -87,6 +89,13 @@ const JobSubmissionForm = ({ newHcJob }) => {
     (serverInfo.in_kubernetes !== true ||
       (!useRawRequests && instance?.isPool === true));
 
+  const namespacePermission =
+    availableNamespaces.find((ns) => ns.name === namespace)?.permission ?? 0;
+  const editorLink = modelEditorPath(
+    namespace,
+    useRegisteredModel && registeredModelName ? registeredModelName : undefined,
+  );
+
   useEffect(() => {
     const getData = async () => {
       const responses = await Promise.allSettled([
@@ -107,15 +116,15 @@ const JobSubmissionForm = ({ newHcJob }) => {
             return;
           }
           const availableNsTmp = response.value.data
-            .filter((ns) =>
-              roles && roles.includes('admin')
-                ? true
-                : ns.permissions.filter(
-                    (perm) =>
-                      perm.username === username && (perm.permission & 1) === 1,
-                  ).length > 0,
-            )
-            .map((ns) => ns.name);
+            .map((ns) => ({
+              name: ns.name,
+              permission:
+                roles && roles.includes('admin')
+                  ? 7
+                  : (ns.permissions.find((perm) => perm.username === username)
+                      ?.permission ?? 0),
+            }))
+            .filter((ns) => (ns.permission & 1) === 1);
           if (availableNsTmp.length === 0) {
             setSubmissionErrorMsg(
               'You do not have permissions to execute models.',
@@ -135,7 +144,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
             return;
           }
           setAvailableNamespaces(availableNsTmp);
-          setNamespace(availableNsTmp[0]);
+          setNamespace(availableNsTmp[0].name);
           return;
         }
         if (response.status !== 'fulfilled') {
@@ -693,8 +702,8 @@ const JobSubmissionForm = ({ newHcJob }) => {
                     isSearchable={true}
                     onChange={(selected) => setNamespace(selected.value)}
                     options={availableNamespaces.map((ns) => ({
-                      value: ns,
-                      label: ns,
+                      value: ns.name,
+                      label: ns.name,
                     }))}
                   />
                 </div>
@@ -714,6 +723,11 @@ const JobSubmissionForm = ({ newHcJob }) => {
                     Use a Registered Model?
                   </label>
                 </div>
+                {(namespacePermission & 2) === 2 && (
+                  <div className="mb-3">
+                    <OpenEditorLink to={editorLink} />
+                  </div>
+                )}
                 {useRegisteredModel && registeredModels.length !== 0 ? (
                   <div className="mb-3">
                     <label htmlFor="registeredModelName">Select a Model</label>

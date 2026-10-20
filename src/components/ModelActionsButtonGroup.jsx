@@ -1,10 +1,10 @@
 import { useContext, useState } from 'react';
-import { Modal, Button } from 'react-bootstrap';
 import axios from 'axios';
 import DownloadLink from './DownloadLink';
-import { getResponseError } from '../util/util';
+import { getResponseError, modelEditorPath } from '../util/util';
 import AlertContext from '../contexts/AlertContext';
-import { Link } from 'react-router';
+import ConfirmModal from './ConfirmModal';
+import { OpenEditorSplitButton } from './OpenEditor';
 
 const ModelActionsButtonGroup = ({ id, namespace, server, setRefresh }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,46 +50,31 @@ const ModelActionsButtonGroup = ({ id, namespace, server, setRefresh }) => {
       )}
       {(namespace.permission & 2) === 2 && (
         <>
-          <Link
+          <OpenEditorSplitButton
+            id={`update-model-toggle-${id}`}
             to={`/models/${encodeURIComponent(namespace.name)}/${encodeURIComponent(id)}`}
-            className="btn btn-sm btn-outline-info"
+            editorTo={modelEditorPath(namespace.name, id)}
+            variant="outline-info"
+            toggleLabel="More update options"
           >
             Update
-          </Link>
+          </OpenEditorSplitButton>
           <button
             className="btn btn-sm btn-outline-danger"
             onClick={() => setShowDeleteModelDialog(true)}
           >
             Delete
           </button>
-          <Modal
+          <ConfirmModal
             show={showDeleteModelDialog}
-            onHide={() => setShowDeleteModelDialog(false)}
+            onCancel={() => setShowDeleteModelDialog(false)}
+            onConfirm={deleteModel}
+            confirmLabel="Delete"
+            disabled={isSubmitting}
           >
-            <Modal.Header closeButton>
-              <Modal.Title>Please Confirm</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              Are you sure you want to delete the model: <code>{id}</code> from
-              the namespace: <code>{namespace.name}</code>? This cannot be
-              undone!
-            </Modal.Body>
-            <Modal.Footer>
-              <Button
-                variant="secondary"
-                onClick={() => setShowDeleteModelDialog(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                onClick={deleteModel}
-                disabled={isSubmitting}
-              >
-                Delete
-              </Button>
-            </Modal.Footer>
-          </Modal>
+            Are you sure you want to delete the model: <code>{id}</code> from
+            the namespace: <code>{namespace.name}</code>? This cannot be undone!
+          </ConfirmModal>
         </>
       )}
     </div>

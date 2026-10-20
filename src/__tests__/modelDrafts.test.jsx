@@ -390,6 +390,7 @@ describe('modelDrafts - registered model state', () => {
   it('prunes state for models no longer in the given existing-names list, and leaves the rest', async () => {
     await saveModelState('global', 'kept', { files: [] });
     await saveModelState('global', 'stale', { files: [] });
+    await saveModelState('global', 'edited', { files: [], dirty: true });
     await saveModelState('other', 'stale', { files: [] });
 
     pruneModelStates('global', ['kept']);
@@ -399,6 +400,8 @@ describe('modelDrafts - registered model state', () => {
     await vi.waitFor(async () =>
       expect(await loadModelState('global', 'stale')).toBeNull(),
     );
+    // Unsaved edits aren't lost, e.g. to an incomplete model list.
+    expect(await loadModelState('global', 'edited')).not.toBeNull();
     // A same-named model in a different namespace is untouched.
     expect(await loadModelState('other', 'stale')).not.toBeNull();
   });

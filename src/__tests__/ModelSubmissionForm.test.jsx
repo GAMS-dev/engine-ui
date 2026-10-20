@@ -137,6 +137,15 @@ describe('ModelSubmissionForm', () => {
       );
     });
 
+    it('links "Open Editor" to the new-model editor route', async () => {
+      render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
+      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+
+      expect(
+        screen.getByRole('link', { name: /Open Editor/i }),
+      ).toHaveAttribute('href', '/models/global/new/editor');
+    });
+
     it('shows an error when fetching user groups fails', async () => {
       axios.get.mockImplementation((url) => {
         if (url === 'testserver/namespaces/global/user-groups') {
@@ -306,6 +315,15 @@ describe('ModelSubmissionForm', () => {
       ).toBeChecked();
       expect(screen.getByText('g1')).toBeInTheDocument();
       expect(screen.getByText(/Enable globbing/i)).toBeInTheDocument();
+    });
+
+    it('links "Open Editor" to the dedicated editor route for this model', async () => {
+      render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
+      await waitFor(() => screen.findByText(/Update model/i));
+
+      expect(
+        screen.getByRole('link', { name: /Open Editor/i }),
+      ).toHaveAttribute('href', '/models/global/transport/editor');
     });
 
     it('does not override pre-filled name fields when a replacement file is uploaded', async () => {
