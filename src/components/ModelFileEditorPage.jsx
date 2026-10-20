@@ -88,7 +88,7 @@ const DEFAULT_SETTINGS = {
   activeName: '',
   groupColors: {},
   clArgs: '',
-  includeGdxRef: true,
+  includeGdx: true,
   textEntries: '',
   streamEntries: '',
   inexJSON: '',
@@ -206,7 +206,7 @@ const ModelFileEditorPage = () => {
     activeName,
     groupColors,
     clArgs,
-    includeGdxRef,
+    includeGdx,
     inexJSON,
     protectModelFiles,
     userGroups,
@@ -763,8 +763,8 @@ const ModelFileEditorPage = () => {
       form.append('stdout_filename', 'log_stdout.txt');
 
       const argTokens = clArgs.trim() ? clArgs.trim().split(/\s+/) : [];
-      if (includeGdxRef) {
-        argTokens.push(`gdx=${baseName}.gdx`, `rf=default`);
+      if (includeGdx) {
+        argTokens.push(`gdx=${baseName}.gdx`);
       }
       argTokens.forEach((arg) => form.append('arguments', arg));
       appendEntryFields(form, settings, false);
@@ -1149,18 +1149,16 @@ const ModelFileEditorPage = () => {
                   </>
                 }
                 onClick={handleRun}
-                toggleLabel="More options (gdx/ref, instance)"
+                toggleLabel="More options (gdx, instance)"
               >
                 <div className="model-editor-run-options">
                   <Form.Check
                     type="switch"
-                    id="includeGdxRef"
-                    label="gdx/ref"
-                    checked={includeGdxRef}
-                    onChange={(e) =>
-                      setSetting('includeGdxRef', e.target.checked)
-                    }
-                    title="Append gdx=<file>.gdx and rf=default for the selected main file"
+                    id="includeGdx"
+                    label="gdx"
+                    checked={includeGdx}
+                    onChange={(e) => setSetting('includeGdx', e.target.checked)}
+                    title="Append gdx=<file>.gdx for the selected main file"
                   />
                   {serverInfo?.in_kubernetes === true &&
                     availableInstances.length > 0 && (

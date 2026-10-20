@@ -995,7 +995,7 @@ describe('ModelFileEditorPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('Run appends gdx=<file>.gdx and rf=default by default', async () => {
+  it('Run appends gdx=<file>.gdx by default', async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
       modelname: 'transport',
@@ -1020,13 +1020,10 @@ describe('ModelFileEditorPage', () => {
 
     await waitFor(() => expect(axios.post).toHaveBeenCalled());
     const formData = axios.post.mock.calls[0][1];
-    expect(formData.getAll('arguments')).toEqual([
-      'gdx=main.gdx',
-      'rf=default',
-    ]);
+    expect(formData.getAll('arguments')).toEqual(['gdx=main.gdx']);
   });
 
-  it('omits gdx/ref args when the toggle is switched off, but keeps typed arguments', async () => {
+  it('omits the gdx arg when the toggle is switched off, but keeps typed arguments', async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
       modelname: 'transport',
@@ -1049,7 +1046,7 @@ describe('ModelFileEditorPage', () => {
 
     await user.type(screen.getByPlaceholderText('Arguments'), 'lo=3   --extra');
     await user.click(screen.getByRole('button', { name: /More options/i }));
-    await user.click(screen.getByLabelText('gdx/ref'));
+    await user.click(screen.getByLabelText('gdx'));
     await user.click(screen.getByRole('button', { name: /^Run$/i }));
 
     await waitFor(() => expect(axios.post).toHaveBeenCalled());
@@ -1310,7 +1307,7 @@ describe('ModelFileEditorPage', () => {
       name: 'resumed project',
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
       clArgs: 'lo=3',
-      includeGdxRef: false,
+      includeGdx: false,
     });
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
@@ -1326,7 +1323,7 @@ describe('ModelFileEditorPage', () => {
     );
     expect(screen.getByPlaceholderText('Arguments')).toHaveValue('lo=3');
     await user.click(screen.getByRole('button', { name: /More options/i }));
-    expect(screen.getByLabelText('gdx/ref')).not.toBeChecked();
+    expect(screen.getByLabelText('gdx')).not.toBeChecked();
     expect(axios.get).not.toHaveBeenCalledWith(
       expect.stringContaining('/models/'),
       expect.anything(),
