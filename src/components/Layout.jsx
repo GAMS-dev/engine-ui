@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
 import Header from './Header';
 import Sidebar from './Sidebar';
@@ -6,6 +6,7 @@ import AuthContext from '../contexts/AuthContext';
 import Jobs from './Jobs';
 import JobSubmissionForm from './JobSubmissionForm';
 import ModelSubmissionForm from './ModelSubmissionForm';
+import ClipLoader from './ThemedClipLoader';
 import UserInvitationForm from './UserInvitationForm';
 import UserChangePassForm from './UserChangePassForm';
 import InstancePoolSubmissionForm from './InstancePoolSubmissionForm';
@@ -14,7 +15,7 @@ import Models from './Models';
 import Users from './Users';
 import { Alert } from './Alert';
 import AlertContext from '../contexts/AlertContext';
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route, Navigate, matchPath, useLocation } from 'react-router';
 import Cleanup from './Cleanup';
 import { getResponseError } from '../util/util';
 import Webhooks from './Webhooks';
@@ -43,12 +44,42 @@ import InstanceSubmissionForm from './InstanceSubmissionForm';
 import AuthProviderForm from './AuthProviderForm';
 import Instances from './Instances';
 
+// Kept out of the main bundle (Monaco, GDX viewer). A failed chunk fetch, e.g.
+// a stale chunk after a redeploy, would otherwise leave a blank page.
+const ModelFileEditorPage = lazy(() =>
+  import('./ModelFileEditorPage').catch(() => ({
+    default: () => (
+      <div className="alert alert-danger mt-3">
+        The editor failed to load, possibly because Engine UI was updated.{' '}
+        <button
+          type="button"
+          className="btn btn-link p-0 align-baseline"
+          onClick={() => window.location.reload()}
+        >
+          Reload the page
+        </button>
+      </div>
+    ),
+  })),
+);
+
+const EDITOR_PATHS = [
+  '/models/:namespace/new/editor',
+  '/models/:namespace/drafts/:draftId/editor',
+  '/models/:namespace/:modelname/editor',
+];
+
 const Layout = () => {
   const [{ server, roles, username }] = useContext(AuthContext);
   const [serverInfo] = useContext(ServerInfoContext);
   const alertHook = useState('');
   const [, setAlertMsg] = alertHook;
   const [licenseExpiration, setLicenseExpiration] = useState(null);
+  const { pathname } = useLocation();
+  // The editor needs the horizontal space; the sidebar shrinks to icons.
+  const sidebarCollapsed = EDITOR_PATHS.some((path) =>
+    matchPath(path, pathname),
+  );
 
   useEffect(() => {
     const fetchEngineLicense = async () => {
@@ -84,7 +115,9 @@ const Layout = () => {
             />
             <div className="container-fluid scroll-content">
               <div className="row flex-nowrap">
-                <div className="sidebar-container">
+                <div
+                  className={`sidebar-container${sidebarCollapsed ? ' collapsed' : ''}`}
+                >
                   <Sidebar />
                 </div>
                 <main className="col" role="main">
@@ -105,6 +138,17 @@ const Layout = () => {
                       path="/models/:namespace/new"
                       element={<ModelSubmissionForm />}
                     />
+                    {EDITOR_PATHS.map((path) => (
+                      <Route
+                        key={path}
+                        path={path}
+                        element={
+                          <Suspense fallback={<ClipLoader />}>
+                            <ModelFileEditorPage />
+                          </Suspense>
+                        }
+                      />
+                    ))}
                     <Route
                       path="/models/:namespace/:modelname"
                       element={<ModelSubmissionForm />}

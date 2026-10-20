@@ -6,6 +6,9 @@ import Layout from '../components/Layout';
 import axios from 'axios';
 
 vi.mock('axios');
+vi.mock('../components/ModelFileEditorPage', () => ({
+  default: () => <div>Model editor</div>,
+}));
 
 describe('Layout', () => {
   beforeEach(() => {
@@ -31,5 +34,26 @@ describe('Layout', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await waitFor(() => screen.findByText('No license'));
+  });
+
+  it('collapses the sidebar only on editor routes', async () => {
+    const renderAt = (path) =>
+      render(<Layout />, {
+        wrapper: ({ children }) => (
+          <AllProvidersWrapperDefault options={{ initialEntries: [path] }}>
+            {children}
+          </AllProvidersWrapperDefault>
+        ),
+      });
+    const sidebar = (container) =>
+      container.querySelector('.sidebar-container');
+
+    const editor = renderAt('/models/global/drafts/d1/editor');
+    expect(await screen.findByText('Model editor')).toBeInTheDocument();
+    expect(sidebar(editor.container)).toHaveClass('collapsed');
+    editor.unmount();
+
+    const models = renderAt('/models/global/mymodel');
+    expect(sidebar(models.container)).not.toHaveClass('collapsed');
   });
 });

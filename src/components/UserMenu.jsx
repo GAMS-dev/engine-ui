@@ -4,6 +4,7 @@ import { User } from 'lucide-react';
 import { Link } from 'react-router';
 import AuthContext from '../contexts/AuthContext';
 import QuotaWidget from './QuotaWidget';
+import PortalMenu from './PortalMenu';
 
 export const UserMenu = () => {
   const [{ username, isIDPManaged }] = useContext(AuthContext);
@@ -20,7 +21,11 @@ export const UserMenu = () => {
             <User className="feather" size={12} />
             <span className="username-container">{username}</span>
           </Dropdown.Toggle>
-          <Dropdown.Menu>
+          <Dropdown.Menu
+            as={PortalMenu}
+            className="user-menu"
+            popperConfig={{ strategy: 'fixed' }}
+          >
             <Dropdown.Item as={Link} to={`/users/${username}`}>
               <small>Usage</small>
             </Dropdown.Item>

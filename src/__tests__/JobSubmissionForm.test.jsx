@@ -1080,7 +1080,7 @@ describe('JobSubmissionForm', () => {
       /Drop data files here \(optional\)/i,
     );
     const tooManyFiles = Array.from(
-      { length: 201 },
+      { length: 501 },
       (_, i) => new File(['x'], `f${i}.txt`, { type: 'text/plain' }),
     );
     await user.upload(dataInput, tooManyFiles);

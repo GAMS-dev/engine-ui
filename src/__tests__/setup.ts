@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom';
 import 'vitest-canvas-mock';
+// jsdom has no IndexedDB, which modelDraftBlobs.js uses.
+import 'fake-indexeddb/auto';
 import { vi } from 'vitest';
 import { configure } from '@testing-library/react';
 

@@ -14,18 +14,21 @@ const getResponseError = (err) => {
 const formatDecimal = (val) =>
   new Intl.NumberFormat('en-US', { style: 'decimal' }).format(val);
 
-const zipAsync = (filesToZip) => {
+const MAX_ZIP_FILE_COUNT = 500;
+// Also the most the editor loads per file (job outputs can be GBs and would
+// hang the tab): a bigger one couldn't be zipped back for Run/Save anyway.
+export const MAX_ZIP_TOTAL_SIZE = 100e6;
+
+const zipFiles = (filesToZip) => {
   if (!JSZip.support.blob) {
     return Promise.reject(
-      new EvalError(
-        'Your browser does not support zipping files. Please zip the files first and try to upload the zip archive instead.',
-      ),
+      new EvalError('Your browser does not support zipping files.'),
     );
   }
-  if (filesToZip.length > 200) {
+  if (filesToZip.length > MAX_ZIP_FILE_COUNT) {
     return Promise.reject(
       new EvalError(
-        'Engine UI does not support uploading more than 200 individual files! Please zip the files first and try to upload the zip archive instead.',
+        `Engine UI does not support zipping more than ${MAX_ZIP_FILE_COUNT} individual files.`,
       ),
     );
   }
@@ -33,10 +36,10 @@ const zipAsync = (filesToZip) => {
   for (let i = 0; i < filesToZip.length; i++) {
     accumulatedFileSize += filesToZip[i].size;
   }
-  if (accumulatedFileSize > 10e7) {
+  if (accumulatedFileSize > MAX_ZIP_TOTAL_SIZE) {
     return Promise.reject(
       new EvalError(
-        'Engine UI does not support uploading individual files larger than 100MB. Please zip the files first and try uploading the zip archive instead.',
+        `Engine UI does not support zipping files larger than ${formatFileSize(MAX_ZIP_TOTAL_SIZE)} in total.`,
       ),
     );
   }
@@ -47,6 +50,206 @@ const zipAsync = (filesToZip) => {
   }
   return dataZip.generateAsync({ type: 'blob', platform: 'UNIX' });
 };
+
+// For upload forms, where the user can zip the files themselves instead.
+const zipAsync = (filesToZip) =>
+  zipFiles(filesToZip).catch((err) => {
+    if (err instanceof EvalError) {
+      throw new EvalError(
+        `${err.message} Please zip the files first and try to upload the zip archive instead.`,
+      );
+    }
+    throw err;
+  });
+
+const classifyFileBytes = (name, bytes) => {
+  try {
+    const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { name, kind: 'text', content };
+  } catch {
+    return {
+      name,
+      kind: name.toLowerCase().endsWith('.gdx') ? 'gdx' : 'binary',
+      bytes,
+    };
+  }
+};
+
+// Rejects anything that is not a plain relative path, so a name (typed or
+// from a crafted zip) can't escape the model folder.
+const isSafeFilePath = (name) => {
+  if (!name || name.includes('\\') || name.startsWith('/')) {
+    return false;
+  }
+  return name
+    .split('/')
+    .every((seg) => seg !== '' && seg !== '.' && seg !== '..');
+};
+
+// Indexes of the `sizes` to load, smallest first, up to MAX_ZIP_TOTAL_SIZE in
+// total: more couldn't be zipped back for Run/Save, and could hang the tab.
+const pickLoadable = (sizes) => {
+  const loadable = new Set();
+  let total = 0;
+  sizes
+    .map((size, i) => [size ?? 0, i])
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([size, i]) => {
+      if (total + size <= MAX_ZIP_TOTAL_SIZE) {
+        total += size;
+        loadable.add(i);
+      }
+    });
+  return loadable;
+};
+
+const oversized = (name, size) => ({ name, kind: 'oversized', size });
+
+const unzipArchive = async (blob) => {
+  const zip = await JSZip.loadAsync(blob);
+  const entries = Object.values(zip.files)
+    .filter((entry) => !entry.dir)
+    // Some (Windows) zip writers use `\` as path separator.
+    .map((entry) => ({ entry, name: entry.name.replace(/\\/g, '/') }))
+    .filter(({ name }) => isSafeFilePath(name));
+  // `_data` is private JSZip API, but the only way to get the size
+  // without decompressing.
+  const sizes = entries.map(({ entry }) => entry._data?.uncompressedSize);
+  const loadable = pickLoadable(sizes);
+  const files = [];
+  for (const [i, { entry, name }] of entries.entries()) {
+    files.push(
+      loadable.has(i)
+        ? classifyFileBytes(name, await entry.async('uint8array'))
+        : oversized(name, sizes[i]),
+    );
+  }
+  return files;
+};
+
+// Dropped folders report each file's location as relativePath/path (with a
+// leading "/" or "./"); `.name` is only the bare filename.
+const editorEntryNameFromFile = (file) =>
+  (
+    file.relativePath ||
+    file.path ||
+    file.webkitRelativePath ||
+    file.name
+  ).replace(/^\.?\/+/, '');
+
+// A single dropped .zip is expanded (kept as one binary entry if it isn't a
+// valid zip).
+const filesToEditorEntries = async (acceptedFiles) => {
+  if (
+    acceptedFiles.length === 1 &&
+    acceptedFiles[0].name.toLowerCase().endsWith('.zip')
+  ) {
+    try {
+      return await unzipArchive(acceptedFiles[0]);
+    } catch {
+      const bytes = new Uint8Array(await acceptedFiles[0].arrayBuffer());
+      return [{ name: acceptedFiles[0].name, kind: 'binary', bytes }];
+    }
+  }
+  const entries = acceptedFiles
+    .map((file) => ({ file, name: editorEntryNameFromFile(file) }))
+    .filter(({ name }) => isSafeFilePath(name));
+  const loadable = pickLoadable(entries.map(({ file }) => file.size));
+  return Promise.all(
+    entries.map(async ({ file, name }, i) =>
+      loadable.has(i)
+        ? classifyFileBytes(name, new Uint8Array(await file.arrayBuffer()))
+        : oversized(name, file.size),
+    ),
+  );
+};
+
+const splitPath = (name) => {
+  const idx = name.lastIndexOf('/');
+  return idx === -1
+    ? { dir: '', base: name }
+    : { dir: name.slice(0, idx), base: name.slice(idx + 1) };
+};
+
+// Merges `incoming` into `prev` by name (last wins), keeping existing order.
+// A new file whose folder already has files is inserted after that folder's
+// last existing file (in incoming order) so a folder never splits into two runs.
+const mergeEditorFiles = (prev, incoming) => {
+  const byName = new Map(prev.map((f) => [f.name, f]));
+  const newNames = new Set(
+    incoming.filter((entry) => !byName.has(entry.name)).map((e) => e.name),
+  );
+  incoming.forEach((entry) => byName.set(entry.name, entry));
+  const existing = [...byName.values()].filter((f) => !newNames.has(f.name));
+
+  const insertAfter = new Map();
+  existing.forEach((f, i) => {
+    const dir = splitPath(f.name).dir;
+    if (dir !== '') {
+      insertAfter.set(dir, i + 1);
+    }
+  });
+
+  const queuedAt = new Map();
+  const appended = [];
+  incoming.forEach((entry) => {
+    if (!newNames.has(entry.name)) {
+      return;
+    }
+    const dir = splitPath(entry.name).dir;
+    const at = dir === '' ? undefined : insertAfter.get(dir);
+    if (at === undefined) {
+      appended.push(entry);
+      return;
+    }
+    if (!queuedAt.has(at)) {
+      queuedAt.set(at, []);
+    }
+    queuedAt.get(at).push(entry);
+  });
+
+  const merged = [];
+  existing.forEach((f, i) => {
+    merged.push(f);
+    if (queuedAt.has(i + 1)) {
+      merged.push(...queuedAt.get(i + 1));
+    }
+  });
+  merged.push(...appended);
+  return merged;
+};
+
+// False for placeholders of files whose bytes aren't in memory.
+const isContentAvailable = (f) => f.kind !== 'oversized' && !f.omitted;
+
+// Converts the editor's files into one upload blob; a lone .zip is passed through.
+const filesToZipBlob = (files) => {
+  const missing = files.find((f) => !isContentAvailable(f));
+  if (missing) {
+    const reason = missing.omitted
+      ? "couldn't be restored from this browser's storage"
+      : `(${formatFileSize(missing.size)}) wasn't loaded, as it's too large (over ${formatFileSize(MAX_ZIP_TOTAL_SIZE)}, alone or with the other files)`;
+    return Promise.reject(
+      new EvalError(
+        `"${missing.name}" ${reason}. Exclude it before running or saving.`,
+      ),
+    );
+  }
+  const fileObjs = files.map((f) =>
+    f.kind === 'text'
+      ? new File([f.content], f.name)
+      : new File([f.bytes], f.name),
+  );
+  if (
+    fileObjs.length === 1 &&
+    files[0].kind !== 'text' &&
+    fileObjs[0].name.toLowerCase().endsWith('.zip')
+  ) {
+    return Promise.resolve(fileObjs[0]);
+  }
+  return zipFiles(fileObjs);
+};
+
 const isActiveJob = (status) =>
   status < 10 && (status === -2 || status === -10 || status >= 0);
 
@@ -308,9 +511,25 @@ const downloadBlob = (blob, filename) => {
   setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
 };
 
+// Omit `model` for a new model.
+const modelEditorPath = (namespace, model) =>
+  `/models/${encodeURIComponent(namespace)}/${model == null ? 'new' : encodeURIComponent(model)}/editor`;
+
+const draftEditorPath = (namespace, draftId) =>
+  `/models/${encodeURIComponent(namespace)}/drafts/${encodeURIComponent(draftId)}/editor`;
+
 export {
+  isContentAvailable,
   downloadBlob,
+  modelEditorPath,
+  draftEditorPath,
   zipAsync,
+  unzipArchive,
+  isSafeFilePath,
+  filesToEditorEntries,
+  splitPath,
+  mergeEditorFiles,
+  filesToZipBlob,
   isActiveJob,
   getResponseError,
   calcRemainingQuota,

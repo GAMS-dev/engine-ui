@@ -4,6 +4,9 @@ $info: #17a2b8;
 
 $border-color: #dee1e6;
 
+$header-height: 77px;
+$header-height-mobile: 56px;
+
 $border-radius-sm: 0.3rem;
 $border-radius: 0.5rem;
 $border-radius-lg: 0.75rem;
@@ -57,7 +60,7 @@ body {
   bottom: 0;
   left: 0;
   z-index: 100;
-  padding: 77px 0 0;
+  padding: $header-height 0 0;
 }
 
 .sidebar-container {
@@ -68,7 +71,7 @@ body {
   position: -webkit-sticky;
   position: sticky;
   top: 0;
-  height: calc(100vh - 77px);
+  height: calc(100vh - #{$header-height});
   padding-top: 0.5rem;
   overflow-x: hidden;
   overflow-y: auto;
@@ -157,18 +160,23 @@ body {
   text-decoration: none;
 }
 
-.sidebar .dropdown-item {
-  padding: 0.25rem 0.75rem;
-}
-
 .sidebar .dropdown-toggle {
   width: 100%;
   text-align: left;
 }
 
-.sidebar .dropdown-menu,
-.nav-top .dropdown-menu {
+// UserMenu's menu is portaled out of .sidebar/.nav-top (see PortalMenu).
+.dropdown-menu.user-menu {
   margin-left: 0.5rem;
+
+  .dropdown-item {
+    padding: 0.25rem 0.75rem;
+  }
+}
+
+// Above the fixed-top header.
+.portal-menu {
+  z-index: $zindex-fixed + 10;
 }
 
 .username-container {
@@ -186,7 +194,7 @@ body {
 // instead of forcing this column (and the whole page) wider than the
 // viewport.
 [role='main'] {
-  padding-top: 77px;
+  padding-top: $header-height;
   min-width: 0;
 }
 
@@ -196,6 +204,454 @@ body {
 
 .sidebar-nav {
   display: flex;
+}
+
+// Lets a flex item shrink below its content size.
+.min-h-0 {
+  min-height: 0;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.model-editor-page {
+  height: calc(100vh - #{$header-height});
+  padding-top: 0.75rem;
+}
+
+.model-editor-toolbar {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+// The Run dropdown holds form controls rather than .dropdown-item rows.
+.model-editor-run-options {
+  width: 16rem;
+  padding: 0.5rem 0.75rem;
+}
+
+// Reads as a plain heading until hovered or focused.
+.model-editor-title-input {
+  width: auto;
+  min-width: 12rem;
+  max-width: 22rem;
+  padding: 0.1rem 0.4rem;
+  font: inherit;
+  border-color: transparent;
+  background-color: transparent;
+
+  &:hover {
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+  }
+}
+
+// Draggable splitter between two panes; useResizableWidth does the resizing.
+// The 1px line sits inside a wider invisible hit area.
+.split-divider {
+  flex: 0 0 auto;
+  position: relative;
+  width: 9px;
+  margin: 0 -4px;
+  z-index: 1;
+  cursor: col-resize;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 4px;
+    width: 1px;
+    background: var(--bs-border-color);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    left: 3px;
+    width: 3px;
+    background: $primary;
+  }
+}
+
+// The growing pane next to a .split-divider; min-width keeps the resizable
+// neighbour from squeezing it away.
+.split-pane-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 300px;
+}
+
+.model-editor-log-panel {
+  flex: 0 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius-sm;
+  padding: 0.5rem;
+}
+
+.model-editor-pre {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  font-size: 0.8rem;
+
+  &.wrap {
+    white-space: pre-wrap;
+  }
+}
+
+.model-file-editor-dropzone-active {
+  outline: 2px dashed $primary;
+  outline-offset: -2px;
+}
+
+// Quick Open (Ctrl/Cmd+P): a Modal styled as a command palette.
+.quick-open-dialog {
+  max-width: 40rem;
+  margin: 10vh auto 0;
+}
+
+.quick-open-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+.quick-open-input {
+  border: none;
+  border-bottom: 1px solid var(--bs-border-color);
+  border-radius: 0;
+  box-shadow: none !important;
+  padding: 0.75rem 1rem;
+}
+
+.quick-open-list {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+// Overlays the editor instead of pushing it down.
+.model-file-editor-search-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius;
+  box-shadow: $box-shadow-lg;
+  max-height: min(60vh, 28rem);
+  overflow-y: auto;
+}
+
+.model-file-editor-search-results li + li {
+  margin-top: 0.125rem;
+}
+
+.model-file-editor-search-result-snippet {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.model-file-editor-search-panel-more {
+  margin-top: 0.4rem;
+}
+
+.model-file-editor-quick-open-button {
+  flex: 0 0 auto;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+// Joined to the button like an InputGroup, but not one: the match toggles are
+// overlaid inside the input's right edge.
+.model-file-editor-search-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  .form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    padding-right: 5.25rem; // room for the toggles
+  }
+}
+
+.model-file-editor-search-toggles {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 0.125rem;
+
+  .model-file-editor-toggle {
+    padding: 0.05rem 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+.model-file-editor-toggle {
+  border: 1px solid transparent;
+  border-radius: $border-radius-sm;
+  background: transparent;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+  }
+
+  &.active {
+    background: rgba($primary, 0.15);
+    border-color: rgba($primary, 0.4);
+    color: $primary;
+  }
+}
+
+.model-file-editor-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba($primary, 0.08);
+  pointer-events: none;
+  font-weight: 500;
+}
+
+.model-file-editor-sidebar {
+  flex: 0 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 0.25rem;
+}
+
+// Opaque padding rather than sidebar padding, so scrolled rows can't show
+// above the sticky filter.
+.model-file-editor-sidebar-filter {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bs-body-bg);
+  padding: 0.25rem 0.5rem 0.3rem;
+}
+
+// Without the filter, the first row needs the top spacing itself.
+.model-file-editor-sidebar > .model-file-editor-row:first-child {
+  margin-top: 0.25rem;
+}
+
+// Base for file rows and group headers.
+.model-file-editor-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bs-tertiary-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba($primary, 0.6);
+    outline-offset: -2px;
+  }
+
+  &.dragging {
+    opacity: 0.4;
+  }
+}
+
+.model-file-editor-group-header {
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  // Always reserved so setting a group color doesn't shift the rows below.
+  border-bottom: 2px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--bs-secondary-color);
+  cursor: grab;
+}
+
+// Strips the native color input's chrome down to a small swatch.
+.model-file-editor-group-color-input {
+  flex: 0 0 auto;
+  width: 0.85rem;
+  height: 0.85rem;
+  padding: 0;
+  border: none;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  opacity: 0.35;
+
+  &:hover,
+  &.set {
+    opacity: 1;
+  }
+}
+
+.model-file-editor-icon-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.5;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  &.danger:hover {
+    color: var(--bs-danger);
+  }
+}
+
+// Shown on hover or focus only (always on touch screens), to keep the tree calm.
+@media (hover: hover) {
+  .model-file-editor-row:not(:hover, :focus-within, .active)
+    .model-file-editor-row-action {
+    opacity: 0;
+  }
+}
+
+.model-file-editor-group-chevron {
+  flex: 0 0 auto;
+  transition: transform 0.15s ease;
+}
+
+.model-file-editor-group-header:not(.collapsed)
+  .model-file-editor-group-chevron {
+  transform: rotate(90deg);
+}
+
+.model-file-editor-group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  // Folder names keep their own case, unlike the header label.
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.model-file-editor-group-count {
+  flex: 0 0 auto;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.model-file-editor-file-row {
+  gap: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8125rem;
+  cursor: grab;
+
+  &.active {
+    background: rgba($primary, 0.12);
+    font-weight: 500;
+  }
+
+  // Excluded from Run/Save.
+  &.excluded {
+    opacity: 0.65;
+
+    .model-file-editor-tab-name {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.model-file-editor-file-row-nested {
+  padding-left: 1.5rem;
+}
+
+.model-file-editor-tab-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Unsaved changes.
+.model-file-editor-file-row.modified .model-file-editor-tab-name,
+.model-file-editor-group-header.modified .model-file-editor-group-name {
+  font-style: italic;
+}
+
+// Insertion marker showing which side of the row a drop will land on.
+.model-file-editor-row.drop-before::before,
+.model-file-editor-row.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0.25rem;
+  right: 0.25rem;
+  height: 2px;
+  background: $primary;
+  pointer-events: none;
+}
+
+.model-file-editor-row.drop-before::before {
+  top: -1px;
+}
+
+.model-file-editor-row.drop-after::after {
+  bottom: -1px;
+}
+
+// GdxViewer's iframe sizes itself as a percentage of this height.
+.model-file-editor-pane {
+  height: 100%;
+  min-height: 0;
+}
+
+.model-file-editor-editor-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.2rem 0.4rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+// Works around microsoft/monaco-editor#5208: a find-widget tooltip that wraps
+// to two lines flickers endlessly. Monaco sets pre-wrap inline.
+.monaco-hover.workbench-hover .hover-contents {
+  white-space: nowrap !important;
 }
 
 .max-main-width {
@@ -218,7 +674,11 @@ body {
   [role='main'] {
     -webkit-overflow-scrolling: touch;
     overflow: auto;
-    padding-top: 56px;
+    padding-top: $header-height-mobile;
+  }
+
+  .model-editor-page {
+    height: calc(100vh - #{$header-height-mobile});
   }
 
   .nav-top {
@@ -275,6 +735,21 @@ body {
 @media only screen and (min-width: 768px) {
   .sidebar-container {
     width: 170px;
+  }
+
+  // Icon rail; the text stays available to screen readers.
+  .sidebar-container.collapsed {
+    width: 52px;
+
+    .nav-link-text,
+    .username-container {
+      @include visually-hidden;
+    }
+
+    .nav-block {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
   }
 
   .sidebar {
