@@ -171,6 +171,21 @@ const splitPath = (name) => {
     : { dir: name.slice(0, idx), base: name.slice(idx + 1) };
 };
 
+// Makes each directory's files contiguous, keeping first-appearance order.
+const groupFilesByDirectory = (files) => {
+  const dirOrder = [];
+  const byDir = new Map();
+  files.forEach((f) => {
+    const { dir } = splitPath(f.name);
+    if (!byDir.has(dir)) {
+      byDir.set(dir, []);
+      dirOrder.push(dir);
+    }
+    byDir.get(dir).push(f);
+  });
+  return dirOrder.flatMap((dir) => byDir.get(dir));
+};
+
 // Merges `incoming` into `prev` by name (last wins), keeping existing order.
 // A new file whose folder already has files is inserted after that folder's
 // last existing file (in incoming order) so a folder never splits into two runs.
@@ -215,7 +230,7 @@ const mergeEditorFiles = (prev, incoming) => {
       merged.push(...queuedAt.get(i + 1));
     }
   });
-  merged.push(...appended);
+  merged.push(...groupFilesByDirectory(appended));
   return merged;
 };
 
@@ -529,6 +544,7 @@ export {
   filesToEditorEntries,
   splitPath,
   mergeEditorFiles,
+  groupFilesByDirectory,
   filesToZipBlob,
   isActiveJob,
   getResponseError,

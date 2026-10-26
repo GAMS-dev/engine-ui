@@ -30,6 +30,7 @@ import {
   filesToEditorEntries,
   splitPath,
   mergeEditorFiles,
+  groupFilesByDirectory,
   isSafeFilePath,
   MAX_ZIP_TOTAL_SIZE,
   isContentAvailable,
@@ -146,22 +147,6 @@ const ensureNonEmpty = (files) =>
   files.length > 0
     ? files
     : [{ name: nextUntitledName(files), kind: 'text', content: '' }];
-
-// Makes each directory's files contiguous, keeping first-appearance order.
-// Only applied on mount so it never fights the user's own reordering.
-const groupFilesByDirectory = (files) => {
-  const dirOrder = [];
-  const byDir = new Map();
-  files.forEach((f) => {
-    const { dir } = splitPath(f.name);
-    if (!byDir.has(dir)) {
-      byDir.set(dir, []);
-      dirOrder.push(dir);
-    }
-    byDir.get(dir).push(f);
-  });
-  return dirOrder.flatMap((dir) => byDir.get(dir));
-};
 
 // Moves `sourceName` to just before (side: 'before') or after (side: 'after')
 // `targetName`, leaving every other file's relative order untouched.

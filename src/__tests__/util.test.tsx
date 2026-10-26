@@ -456,6 +456,40 @@ describe('mergeEditorFiles', () => {
 
     expect(names(merged)).toEqual(['root.gms', 'new/a.gdx', 'new/b.gdx']);
   });
+
+  it('keeps each new folder contiguous when subfolder files arrive interleaved', () => {
+    const merged = mergeEditorFiles(
+      [f('root.gms')],
+      [f('src/a.gms'), f('src/sub/x.gms'), f('src/b.gms')],
+    );
+
+    expect(names(merged)).toEqual([
+      'root.gms',
+      'src/a.gms',
+      'src/b.gms',
+      'src/sub/x.gms',
+    ]);
+  });
+  it('keeps new folders contiguous alongside files joining an existing one', () => {
+    const merged = mergeEditorFiles(
+      [f('src/a.gms'), f('root.gms')],
+      [
+        f('src/new.gms'),
+        f('other/a.gms'),
+        f('src/sub/x.gms'),
+        f('other/b.gms'),
+      ],
+    );
+
+    expect(names(merged)).toEqual([
+      'src/a.gms',
+      'src/new.gms',
+      'root.gms',
+      'other/a.gms',
+      'other/b.gms',
+      'src/sub/x.gms',
+    ]);
+  });
 });
 
 describe('filesToZipBlob', () => {
