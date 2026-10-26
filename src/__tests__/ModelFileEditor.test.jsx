@@ -314,22 +314,26 @@ describe('ModelFileEditor', () => {
     expect(tabs[0]).toHaveClass('active');
   });
 
-  it('falls back to a new blank file when closing the last remaining tab', async () => {
-    render(
-      <ModelFileEditor
-        initialFiles={[{ name: 'a.gms', kind: 'text', content: 'x = 1;' }]}
-        onChange={() => {}}
-      />,
-    );
-    await user.click(screen.getByLabelText('Remove a.gms'));
+  it('empties the tab list when closing the last tab, and double-clicking adds a new file', async () => {
+    const onChange = vi.fn();
+    render(<ModelFileEditor initialFiles={[]} onChange={onChange} />);
+    await user.click(await screen.findByLabelText('Remove untitled-1.gms'));
     await user.click(
       await screen.findByRole('button', { name: 'Remove File' }),
     );
 
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    disposeModelLog.length = 0;
+    await user.dblClick(screen.getByText(/Double-click here to add a file/));
+
     const tabs = await screen.findAllByRole('tab');
     expect(tabs).toHaveLength(1);
-    expect(tabs[0]).toHaveTextContent('untitled-1.gms');
     expect(tabs[0]).toHaveClass('active');
+    expect(screen.getByDisplayValue('untitled-1.gms')).toBeInTheDocument();
+    expect(screen.getByTestId('monaco-editor')).toBeInTheDocument();
+    expect(disposeModelLog).toEqual([]);
+    expect(screen.queryByText(/Double-click here/)).toBeNull();
   });
 
   it('deletes a file when its tab close icon is clicked and confirmed via the dialog', async () => {
@@ -439,7 +443,7 @@ describe('ModelFileEditor', () => {
     expect(screen.getByRole('tab', { name: /two\.gms/ })).toBeInTheDocument();
   });
 
-  it('switches to a remaining tab when closing a group that contained the active tab, and falls back to a new blank file when it was the last group', async () => {
+  it('empties the tab list when closing the last group', async () => {
     render(
       <ModelFileEditor
         initialFiles={[
@@ -455,10 +459,10 @@ describe('ModelFileEditor', () => {
       await screen.findByRole('button', { name: 'Remove Files' }),
     );
 
-    const tabs = await screen.findAllByRole('tab');
-    expect(tabs).toHaveLength(1);
-    expect(tabs[0]).toHaveTextContent('untitled-1.gms');
-    expect(tabs[0]).toHaveClass('active');
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    expect(
+      screen.getByText(/Double-click here to add a file/),
+    ).toBeInTheDocument();
   });
 
   it("downloads a single tab's own file with its own content and just its base filename", async () => {

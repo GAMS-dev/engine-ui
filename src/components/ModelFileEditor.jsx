@@ -684,10 +684,10 @@ const ModelFileEditor = ({
   const confirmCloseFile = () => {
     const name = fileToClose;
     setFileToClose(null);
-    const nextFiles = ensureNonEmpty(files.filter((f) => f.name !== name));
+    const nextFiles = files.filter((f) => f.name !== name);
     mutateFiles(() => nextFiles);
     if (activeName === name) {
-      switchActiveTab(nextFiles[0].name);
+      switchActiveTab(nextFiles[0]?.name ?? '');
     }
     releaseFiles([name]);
   };
@@ -696,12 +696,10 @@ const ModelFileEditor = ({
     const dir = groupToClose;
     setGroupToClose(null);
     const groupFiles = filesInDir(files, dir);
-    const nextFiles = ensureNonEmpty(
-      files.filter((f) => splitPath(f.name).dir !== dir),
-    );
+    const nextFiles = files.filter((f) => splitPath(f.name).dir !== dir);
     mutateFiles(() => nextFiles);
     if (groupFiles.some((f) => f.name === activeName)) {
-      switchActiveTab(nextFiles[0].name);
+      switchActiveTab(nextFiles[0]?.name ?? '');
     }
     releaseFiles(groupFiles.map((f) => f.name));
   };
@@ -1124,6 +1122,11 @@ const ModelFileEditor = ({
             )}
             {sidebarFilterQuery && sidebarRows.length === 0 && (
               <div className="p-2 text-muted small">No matching tabs</div>
+            )}
+            {files.length === 0 && (
+              <div className="p-2 text-muted small">
+                Double-click here to add a file, or drop files.
+              </div>
             )}
             {sidebarRows.map((row) => {
               if (row.type === 'group') {
