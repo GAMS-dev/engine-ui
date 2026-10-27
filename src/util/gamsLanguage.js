@@ -1741,7 +1741,7 @@ const parseDeclaration = (text, startPos, symbols, isTable) => {
     }
 
     if (phase === 'header') {
-      const afterWs = pos + rest.match(/^[ \t]*/)[0].length;
+      const afterWs = pos + rest.match(/^[ \t\r]*/)[0].length;
       const ch = text[afterWs];
       if (afterWs >= lineEnd) {
         pos = nextLine;

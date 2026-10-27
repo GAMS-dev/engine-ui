@@ -1638,6 +1638,25 @@ describe('createGamsHoverProvider', () => {
     expect(hoverTextAt(text, line, 'idx')).toBe(expected);
   });
 
+  it('resolves symbols in a file with CRLF line endings', () => {
+    const text = ['Set', "   idx 'canning plants' / a /;", 'x(idx) = 1;'].join(
+      '\r\n',
+    );
+    const position = positionOf(text, 3, 'idx');
+    expect(hoverTextAt(text, 3, 'idx')).toBe('canning plants');
+    expect(
+      createGamsDefinitionProvider(makeFakeMonaco()).provideDefinition(
+        makeModel(text),
+        position,
+      ).range,
+    ).toEqual({
+      startLineNumber: 2,
+      startColumn: 4,
+      endLineNumber: 2,
+      endColumn: 7,
+    });
+  });
+
   it('gives each symbol in a multi-symbol block its own description', () => {
     const text = [
       'Sets',
