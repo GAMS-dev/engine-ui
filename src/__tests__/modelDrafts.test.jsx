@@ -1,4 +1,5 @@
 import {
+  draftScope,
   listDrafts,
   loadDraft,
   saveDraft,
@@ -225,6 +226,41 @@ describe('modelDrafts', () => {
 
     expect(listDrafts('global').map((d) => d.name)).toEqual(['in global']);
     expect(listDrafts('other').map((d) => d.name)).toEqual(['in other']);
+  });
+
+  it('scopes drafts and model state by server and user', async () => {
+    const mine = draftScope('https://a.example/api', 'alice', 'global');
+
+    await saveDraft(mine, 'a', {
+      name: 'mine',
+      files: [
+        { name: 'data.gdx', kind: 'gdx', bytes: new Uint8Array([1, 2, 3]) },
+      ],
+    });
+    await saveModelState(mine, 'transport', { files: [], dirty: true });
+
+    for (const other of [
+      draftScope('https://a.example/api', 'bob', 'global'),
+      draftScope('https://b.example/api', 'alice', 'global'),
+    ]) {
+      expect(listDrafts(other)).toEqual([]);
+      expect(await loadDraft(other, 'a')).toBeNull();
+      expect(await loadModelState(other, 'transport')).toBeNull();
+      expect(listUnsavedModelStateNames(other)).toEqual(new Set());
+    }
+    expect(Array.from((await loadDraft(mine, 'a')).files[0].bytes)).toEqual([
+      1, 2, 3,
+    ]);
+  });
+
+  it("doesn't let a scope's parts run into each other", async () => {
+    await saveDraft(draftScope('s', 'u', 'ns:x'), 'a', {
+      name: 'colon',
+      files: [],
+    });
+
+    expect(listDrafts(draftScope('s', 'u', 'ns'))).toEqual([]);
+    expect(listDrafts(draftScope('s', 'u:ns', 'x'))).toEqual([]);
   });
 
   it('lists drafts newest-first', async () => {

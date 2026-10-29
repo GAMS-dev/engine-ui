@@ -23,6 +23,7 @@ import {
   draftEditorPath,
 } from '../util/util';
 import {
+  draftScope,
   listDrafts,
   deleteDraft,
   pruneModelStates,
@@ -38,7 +39,7 @@ import ConfirmModal from './ConfirmModal';
 import { OpenEditorSplitButton } from './OpenEditor';
 
 // Its own component, so the dialog doesn't re-render (and re-sort) the table.
-const DraftActionsButtonGroup = ({ namespace, draftId, onDeleted }) => {
+const DraftActionsButtonGroup = ({ namespace, scope, draftId, onDeleted }) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   return (
     <div className="d-flex gap-1">
@@ -60,7 +61,7 @@ const DraftActionsButtonGroup = ({ namespace, draftId, onDeleted }) => {
         onCancel={() => setShowDeleteDialog(false)}
         onConfirm={() => {
           setShowDeleteDialog(false);
-          deleteDraft(namespace, draftId);
+          deleteDraft(scope, draftId);
           onDeleted(draftId);
         }}
         confirmLabel="Delete"
@@ -105,12 +106,13 @@ const Models = () => {
   // remounts this page on the way back.
   const [drafts, setDrafts] = useState([]);
   const [unsavedModelNames, setUnsavedModelNames] = useState(new Set());
+  const scope = draftScope(server, username, namespace.name);
   useEffect(() => {
-    setDrafts(namespace.name ? listDrafts(namespace.name) : []);
+    setDrafts(namespace.name ? listDrafts(scope) : []);
     setUnsavedModelNames(
-      namespace.name ? listUnsavedModelStateNames(namespace.name) : new Set(),
+      namespace.name ? listUnsavedModelStateNames(scope) : new Set(),
     );
-  }, [namespace.name]);
+  }, [namespace.name, scope]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -237,7 +239,7 @@ const Models = () => {
       }
       // Drop local editor state of models that are no longer registered.
       pruneModelStates(
-        namespace.name,
+        scope,
         nsReq.data.map((model) => model.name),
       );
       setIsLoading(false);
@@ -258,7 +260,15 @@ const Models = () => {
       navigate('/models/' + encodeURIComponent(namespace.name));
       fetchModelsData();
     }
-  }, [server, namespace, navigate, refreshModels, setAlertMsg, tabSelected]);
+  }, [
+    server,
+    namespace,
+    scope,
+    navigate,
+    refreshModels,
+    setAlertMsg,
+    tabSelected,
+  ]);
 
   const updateNamespace = (e) => {
     if (e.target.dataset.ns) {
@@ -510,6 +520,7 @@ const Models = () => {
                           isDraft ? (
                             <DraftActionsButtonGroup
                               namespace={namespace.name}
+                              scope={scope}
                               draftId={draftId}
                               onDeleted={handleDraftDeleted}
                             />

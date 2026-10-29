@@ -5,6 +5,7 @@ import { AllProvidersWrapperDefault } from './utils/testUtils';
 
 import Models from '../components/Models';
 import {
+  draftScope,
   saveDraft,
   loadDraft,
   saveModelState,
@@ -87,6 +88,8 @@ const defaultMock =
     }
   };
 
+// The server and user renderWithProviders logs in as by default.
+const scope = (namespace) => draftScope('testserver', 'admin', namespace);
 describe('Models', () => {
   beforeEach(() => {
     axios.get.mockImplementation(defaultMock());
@@ -230,7 +233,7 @@ describe('Models', () => {
   };
 
   it('lists local-only drafts alongside registered models and deletes them after confirmation', async () => {
-    await saveDraft('ns1', 'draft-1', {
+    await saveDraft(scope('ns1'), 'draft-1', {
       name: 'scratch project',
       files: mainFiles,
     });
@@ -254,7 +257,7 @@ describe('Models', () => {
         name: 'Cancel',
       }),
     );
-    expect(await loadDraft('ns1', 'draft-1')).not.toBeNull();
+    expect(await loadDraft(scope('ns1'), 'draft-1')).not.toBeNull();
 
     await user.click(within(draftRow).getByRole('button', { name: 'Delete' }));
     await user.click(
@@ -263,7 +266,7 @@ describe('Models', () => {
       }),
     );
     await waitFor(async () =>
-      expect(await loadDraft('ns1', 'draft-1')).toBeNull(),
+      expect(await loadDraft(scope('ns1'), 'draft-1')).toBeNull(),
     );
     await waitFor(() =>
       expect(
@@ -273,19 +276,26 @@ describe('Models', () => {
   });
 
   it('prunes local editor state of models that are no longer registered', async () => {
-    await saveModelState('ns1', 'model1', { files: mainFiles });
-    await saveModelState('ns1', 'deleted-elsewhere', { files: mainFiles });
+    await saveModelState(scope('ns1'), 'model1', { files: mainFiles });
+    await saveModelState(scope('ns1'), 'deleted-elsewhere', {
+      files: mainFiles,
+    });
     await renderModelsTab();
     await screen.findByRole('row', { name: /model1/ });
 
     await waitFor(async () =>
-      expect(await loadModelState('ns1', 'deleted-elsewhere')).toBeNull(),
+      expect(
+        await loadModelState(scope('ns1'), 'deleted-elsewhere'),
+      ).toBeNull(),
     );
-    expect(await loadModelState('ns1', 'model1')).not.toBeNull();
+    expect(await loadModelState(scope('ns1'), 'model1')).not.toBeNull();
   });
 
   it('marks registered models with unsaved local edits', async () => {
-    await saveModelState('ns1', 'model1', { files: mainFiles, dirty: true });
+    await saveModelState(scope('ns1'), 'model1', {
+      files: mainFiles,
+      dirty: true,
+    });
     await renderModelsTab();
 
     const editedRow = await screen.findByRole('row', { name: /model1/ });

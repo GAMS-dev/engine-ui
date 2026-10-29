@@ -1,17 +1,23 @@
 // Browser-local storage for unregistered model drafts and for unsaved editor
-// state of registered models, scoped per namespace. Metadata and text go to
-// localStorage; binary/gdx bytes go to IndexedDB (see modelDraftBlobs.js).
+// state of registered models, scoped per server, user and namespace (see
+// draftScope). Metadata and text go to localStorage; binary/gdx bytes go to
+// IndexedDB (see modelDraftBlobs.js).
 import { putBlob, getBlob, deleteBlobsForDraft } from './modelDraftBlobs';
 import { isContentAvailable } from './util';
 
 const DRAFT_KEY_PREFIX = 'engine-ui:model-draft:';
 const MODEL_STATE_KEY_PREFIX = 'engine-ui:model-state:';
 
-const draftKey = (namespace, draftId) =>
-  `${DRAFT_KEY_PREFIX}${namespace}:${draftId}`;
+// So another user of the same browser, or the same user on another server,
+// doesn't see these drafts. Encoded, so no part can contain the `:` separator
+// and a prefix scan can't match another scope.
+const draftScope = (server, username, namespace) =>
+  [server, username, namespace].map(encodeURIComponent).join(':');
 
-const modelStateKey = (namespace, modelname) =>
-  `${MODEL_STATE_KEY_PREFIX}${namespace}:${modelname}`;
+const draftKey = (scope, draftId) => `${DRAFT_KEY_PREFIX}${scope}:${draftId}`;
+
+const modelStateKey = (scope, modelname) =>
+  `${MODEL_STATE_KEY_PREFIX}${scope}:${modelname}`;
 
 // Blob-storage id for a registered model's state; can't collide with a
 // draft's UUID.
@@ -51,7 +57,7 @@ const placeholder = (f, omitted) => ({
   excluded: f.excluded,
 });
 
-const toDraftFiles = async (namespace, draftId, files, generation) => {
+const toDraftFiles = async (scope, draftId, files, generation) => {
   const storedNames = new Set();
   const draftFiles = await Promise.all(
     (files ?? []).map(async (f) => {
@@ -67,10 +73,10 @@ const toDraftFiles = async (namespace, draftId, files, generation) => {
       if (!isContentAvailable(f)) {
         return placeholder(f, f.omitted);
       }
-      const blobId = JSON.stringify([namespace, draftId, f.name, generation]);
+      const blobId = JSON.stringify([scope, draftId, f.name, generation]);
       try {
         if (storedBlobs.get(f.bytes) !== blobId) {
-          await putBlob(namespace, draftId, f.name, f.bytes);
+          await putBlob(scope, draftId, f.name, f.bytes);
           storedBlobs.set(f.bytes, blobId);
         }
         storedNames.add(f.name);
@@ -87,17 +93,17 @@ const toDraftFiles = async (namespace, draftId, files, generation) => {
     }),
   );
   // Drops blobs of files that were closed or renamed since the last save.
-  await deleteBlobsForDraft(namespace, draftId, storedNames).catch(() => {});
+  await deleteBlobsForDraft(scope, draftId, storedNames).catch(() => {});
   return draftFiles;
 };
 
-const fromDraftFiles = (namespace, draftId, draftFiles) =>
+const fromDraftFiles = (scope, draftId, draftFiles) =>
   Promise.all(
     (draftFiles ?? []).map(async (f) => {
       if (f.kind === 'text' || !isContentAvailable(f)) {
         return f;
       }
-      const bytes = await getBlob(namespace, draftId, f.name).catch(() => null);
+      const bytes = await getBlob(scope, draftId, f.name).catch(() => null);
       if (!bytes) {
         return placeholder(f, true);
       }
@@ -112,7 +118,7 @@ const fromDraftFiles = (namespace, draftId, draftFiles) =>
   );
 
 // A record's metadata lives under `key`, its bytes under `blobDraftId`.
-const readRecord = async (key, namespace, blobDraftId) => {
+const readRecord = async (key, scope, blobDraftId) => {
   try {
     const parsed = JSON.parse(localStorage.getItem(key));
     if (!parsed) {
@@ -120,7 +126,7 @@ const readRecord = async (key, namespace, blobDraftId) => {
     }
     return {
       ...parsed,
-      files: await fromDraftFiles(namespace, blobDraftId, parsed.files),
+      files: await fromDraftFiles(scope, blobDraftId, parsed.files),
     };
   } catch {
     return null;
@@ -129,11 +135,11 @@ const readRecord = async (key, namespace, blobDraftId) => {
 
 // Resolves to null if the record was deleted meanwhile; rejects when
 // localStorage is full.
-const writeRecord = (key, namespace, blobDraftId, data) => {
+const writeRecord = (key, scope, blobDraftId, data) => {
   const generation = generationOf(key);
   return serialized(key, async () => {
     const files = await toDraftFiles(
-      namespace,
+      scope,
       blobDraftId,
       data.files,
       generation,
@@ -141,18 +147,18 @@ const writeRecord = (key, namespace, blobDraftId, data) => {
     if (generationOf(key) !== generation) {
       return null;
     }
-    const record = { ...data, files, namespace, updatedAt: Date.now() };
+    const record = { ...data, files, updatedAt: Date.now() };
     localStorage.setItem(key, JSON.stringify(record));
     return record;
   });
 };
 
-const removeRecord = (key, namespace, blobDraftId) => {
+const removeRecord = (key, scope, blobDraftId) => {
   localStorage.removeItem(key);
   generations.set(key, generationOf(key) + 1);
   // Best-effort: an orphaned blob is never looked up again.
   return serialized(key, () =>
-    deleteBlobsForDraft(namespace, blobDraftId).catch(() => {}),
+    deleteBlobsForDraft(scope, blobDraftId).catch(() => {}),
   );
 };
 
@@ -176,68 +182,69 @@ const scanRecords = (prefix) => {
 };
 
 // Metadata only (no file bytes), newest first.
-const listDrafts = (namespace) =>
-  scanRecords(`${DRAFT_KEY_PREFIX}${namespace}:`)
+const listDrafts = (scope) =>
+  scanRecords(`${DRAFT_KEY_PREFIX}${scope}:`)
     .map(([, parsed]) => parsed)
     .filter((parsed) => parsed?.id)
     .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
 
-const loadDraft = (namespace, draftId) =>
-  readRecord(draftKey(namespace, draftId), namespace, draftId);
+const loadDraft = (scope, draftId) =>
+  readRecord(draftKey(scope, draftId), scope, draftId);
 
-const saveDraft = (namespace, draftId, data) =>
-  writeRecord(draftKey(namespace, draftId), namespace, draftId, {
+const saveDraft = (scope, draftId, data) =>
+  writeRecord(draftKey(scope, draftId), scope, draftId, {
     ...data,
     id: draftId,
   });
 
-const deleteDraft = (namespace, draftId) =>
-  removeRecord(draftKey(namespace, draftId), namespace, draftId);
+const deleteDraft = (scope, draftId) =>
+  removeRecord(draftKey(scope, draftId), scope, draftId);
 
-const loadModelState = (namespace, modelname) =>
+const loadModelState = (scope, modelname) =>
   readRecord(
-    modelStateKey(namespace, modelname),
-    namespace,
+    modelStateKey(scope, modelname),
+    scope,
     modelStateBlobId(modelname),
   );
 
-const saveModelState = (namespace, modelname, data) =>
+const saveModelState = (scope, modelname, data) =>
   writeRecord(
-    modelStateKey(namespace, modelname),
-    namespace,
+    modelStateKey(scope, modelname),
+    scope,
     modelStateBlobId(modelname),
     { ...data, modelname },
   );
 
-const deleteModelState = (namespace, modelname) =>
+const deleteModelState = (scope, modelname) =>
   removeRecord(
-    modelStateKey(namespace, modelname),
-    namespace,
+    modelStateKey(scope, modelname),
+    scope,
     modelStateBlobId(modelname),
   );
 
 // Names of models whose local state has unsaved changes. The state itself
 // outlives a save, so this goes by each record's `dirty` flag.
-const listUnsavedModelStateNames = (namespace) =>
+const listUnsavedModelStateNames = (scope) =>
   new Set(
-    scanRecords(`${MODEL_STATE_KEY_PREFIX}${namespace}:`)
+    scanRecords(`${MODEL_STATE_KEY_PREFIX}${scope}:`)
       .filter(([, parsed]) => parsed?.dirty)
       .map(([modelname]) => modelname),
   );
 
 // Removes state for models that no longer exist on the server, e.g. ones
 // deleted from another session. Unsaved edits are kept.
-const pruneModelStates = (namespace, existingModelNames) => {
+const pruneModelStates = (scope, existingModelNames) => {
   const keep = new Set(existingModelNames);
-  scanRecords(`${MODEL_STATE_KEY_PREFIX}${namespace}:`)
+  scanRecords(`${MODEL_STATE_KEY_PREFIX}${scope}:`)
     .filter(([modelname, parsed]) => !keep.has(modelname) && !parsed?.dirty)
     .map(([modelname]) => modelname)
     .forEach((modelname) => {
-      deleteModelState(namespace, modelname).catch(() => {});
+      deleteModelState(scope, modelname).catch(() => {});
     });
 };
 
 export {
+  draftScope,
   listDrafts,
   loadDraft,
   saveDraft,

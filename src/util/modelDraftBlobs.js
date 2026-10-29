@@ -6,8 +6,7 @@ const STORE_NAME = 'fileBlobs';
 
 // Flat string keys let deleteBlobsForDraft find a draft's blobs with one
 // key-range scan.
-const blobKey = (namespace, draftId, fileName) =>
-  `${namespace}:${draftId}:${fileName}`;
+const blobKey = (scope, draftId, fileName) => `${scope}:${draftId}:${fileName}`;
 
 let dbPromise;
 function openDb() {
@@ -48,30 +47,30 @@ const txDone = (tx) =>
     tx.onabort = () => reject(tx.error);
   });
 
-async function putBlob(namespace, draftId, fileName, bytes) {
+async function putBlob(scope, draftId, fileName, bytes) {
   const db = await openDb();
   const tx = db.transaction(STORE_NAME, 'readwrite');
   tx.objectStore(STORE_NAME).put({
-    key: blobKey(namespace, draftId, fileName),
+    key: blobKey(scope, draftId, fileName),
     bytes,
   });
   await txDone(tx);
 }
 
-async function getBlob(namespace, draftId, fileName) {
+async function getBlob(scope, draftId, fileName) {
   const db = await openDb();
   const tx = db.transaction(STORE_NAME, 'readonly');
   const result = await requestToPromise(
-    tx.objectStore(STORE_NAME).get(blobKey(namespace, draftId, fileName)),
+    tx.objectStore(STORE_NAME).get(blobKey(scope, draftId, fileName)),
   );
   return result?.bytes ?? null;
 }
 
 // Deletes every blob of a draft except those for file names in `keepNames`.
-async function deleteBlobsForDraft(namespace, draftId, keepNames = new Set()) {
+async function deleteBlobsForDraft(scope, draftId, keepNames = new Set()) {
   const db = await openDb();
   const tx = db.transaction(STORE_NAME, 'readwrite');
-  const prefix = `${namespace}:${draftId}:`;
+  const prefix = `${scope}:${draftId}:`;
   const range = IDBKeyRange.bound(prefix, `${prefix}￿`);
   await new Promise((resolve, reject) => {
     const cursorReq = tx.objectStore(STORE_NAME).openCursor(range);

@@ -29,6 +29,7 @@ import ConfirmModal from './ConfirmModal';
 import ModelFileEditor from './ModelFileEditor';
 import { InexJSONSelector } from './InexJSONSelector';
 import {
+  draftScope,
   listDrafts,
   loadDraft,
   saveDraft,
@@ -196,6 +197,7 @@ const ModelFileEditorPage = () => {
   const { namespace, modelname, draftId: routeDraftId } = useParams();
   const navigate = useNavigate();
   const [{ server, username }] = useContext(AuthContext);
+  const scope = draftScope(server, username, namespace);
   const [, setAlertMsg] = useContext(AlertContext);
   const [serverInfo] = useContext(ServerInfoContext);
   const [userSettings] = useContext(UserSettingsContext);
@@ -323,7 +325,7 @@ const ModelFileEditorPage = () => {
       setIsLoadingFiles(true);
       let session = { files: [] };
       if (routeDraftId) {
-        const draft = await loadDraft(namespace, routeDraftId);
+        const draft = await loadDraft(scope, routeDraftId);
         if (draft) {
           session = {
             files: draft.files,
@@ -337,7 +339,7 @@ const ModelFileEditorPage = () => {
           );
         }
       } else if (modelname) {
-        const persisted = await loadModelState(namespace, modelname);
+        const persisted = await loadModelState(scope, modelname);
         if (persisted) {
           session = {
             files: persisted.files,
@@ -372,7 +374,7 @@ const ModelFileEditorPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [server, namespace, modelname, routeDraftId, setAlertMsg]);
+  }, [server, namespace, scope, modelname, routeDraftId, setAlertMsg]);
 
   useEffect(() => {
     let cancelled = false;
@@ -461,7 +463,7 @@ const ModelFileEditorPage = () => {
     let cancelled = false;
     const timer = setTimeout(async () => {
       if (!draftId) {
-        const existing = listDrafts(namespace).find(
+        const existing = listDrafts(scope).find(
           (d) =>
             d.name?.trim() === trimmedName &&
             d.id !== pendingDraftIdRef.current,
@@ -475,7 +477,7 @@ const ModelFileEditorPage = () => {
       }
       const id = draftId ?? (pendingDraftIdRef.current ??= crypto.randomUUID());
       const saved = await saveLocally(() =>
-        saveDraft(namespace, id, { ...settings, name: trimmedName, files }),
+        saveDraft(scope, id, { ...settings, name: trimmedName, files }),
       );
       if (!saved || cancelled || draftId) {
         return;
@@ -491,6 +493,7 @@ const ModelFileEditorPage = () => {
   }, [
     effectiveModelName,
     namespace,
+    scope,
     draftId,
     duplicateDraft,
     projectName,
@@ -513,7 +516,7 @@ const ModelFileEditorPage = () => {
     }
     const timer = setTimeout(() => {
       saveLocally(() =>
-        saveModelState(namespace, effectiveModelName, {
+        saveModelState(scope, effectiveModelName, {
           ...settings,
           files,
           // Lets the Models list flag models with unsaved changes.
@@ -524,7 +527,7 @@ const ModelFileEditorPage = () => {
     return () => clearTimeout(timer);
   }, [
     effectiveModelName,
-    namespace,
+    scope,
     files,
     isLoadingFiles,
     loadFailed,
@@ -540,7 +543,7 @@ const ModelFileEditorPage = () => {
 
   // Frees the name for this project; the draft effect then retries.
   const handleDiscardDuplicateDraft = async () => {
-    await deleteDraft(namespace, duplicateDraft.id);
+    await deleteDraft(scope, duplicateDraft.id);
     setDuplicateDraft(null);
   };
 
@@ -898,7 +901,7 @@ const ModelFileEditorPage = () => {
       setSavedFiles(uploaded);
       const savedDraftId = draftId ?? pendingDraftIdRef.current;
       if (savedDraftId) {
-        await deleteDraft(namespace, savedDraftId);
+        await deleteDraft(scope, savedDraftId);
       }
       loadedRouteRef.current = routeKey(namespace, trimmed, null);
       navigate(modelEditorPath(namespace, trimmed), { replace: true });
@@ -918,9 +921,9 @@ const ModelFileEditorPage = () => {
         await axios.delete(
           `${server}/namespaces/${encodeURIComponent(namespace)}/models/${encodeURIComponent(effectiveModelName)}`,
         );
-        await deleteModelState(namespace, effectiveModelName);
+        await deleteModelState(scope, effectiveModelName);
       } else if (draftId) {
-        await deleteDraft(namespace, draftId);
+        await deleteDraft(scope, draftId);
       }
       setShowDeleteDialog(false);
       setAlertMsg(
@@ -954,7 +957,7 @@ const ModelFileEditorPage = () => {
         );
         return;
       }
-      await deleteModelState(namespace, effectiveModelName);
+      await deleteModelState(scope, effectiveModelName);
       setLoadFailed(false);
       setFiles(serverModel.files);
       setSettings(serverModel.settings);

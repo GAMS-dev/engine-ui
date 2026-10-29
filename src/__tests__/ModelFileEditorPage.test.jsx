@@ -15,6 +15,7 @@ import { AllProvidersWrapperDefault } from './utils/testUtils';
 import ModelFileEditorPage from '../components/ModelFileEditorPage';
 import AlertContext from '../contexts/AlertContext';
 import {
+  draftScope,
   listDrafts,
   loadDraft,
   saveDraft,
@@ -117,6 +118,8 @@ const defaultWrapper = (options = {}) => {
 const openMoreActions = (user) =>
   user.click(screen.getByRole('button', { name: /more actions/i }));
 
+// The server and user renderWithProviders logs in as by default.
+const scope = (namespace) => draftScope('testserver', 'admin', namespace);
 describe('ModelFileEditorPage', () => {
   let user;
 
@@ -225,7 +228,7 @@ describe('ModelFileEditorPage', () => {
 
       // The local copy is kept, but no longer flagged dirty.
       await waitFor(async () => {
-        const state = await loadModelState('global', 'transport');
+        const state = await loadModelState(scope('global'), 'transport');
         expect(state?.dirty).toBe(false);
       });
     });
@@ -299,11 +302,13 @@ describe('ModelFileEditorPage', () => {
     await screen.findByRole('button', { name: 'Save Model' });
 
     await waitPastAutoSave();
-    expect(await loadModelState('global', 'transport')).toBeNull();
+    expect(await loadModelState(scope('global'), 'transport')).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'mark-dirty' }));
     await waitFor(async () =>
-      expect((await loadModelState('global', 'transport'))?.dirty).toBe(true),
+      expect((await loadModelState(scope('global'), 'transport'))?.dirty).toBe(
+        true,
+      ),
     );
   });
 
@@ -430,7 +435,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it('skips files whose content is not available in this browser when downloading', async () => {
-    await saveModelState('global', 'transport', {
+    await saveModelState(scope('global'), 'transport', {
       files: [
         { name: 'main.gms', kind: 'text', content: 'x = 1;' },
         { name: 'data.gdx', kind: 'gdx', size: 2048, omitted: true },
@@ -1227,7 +1232,9 @@ describe('ModelFileEditorPage', () => {
     const draftUrl = navigateSpy.mock.calls[0][0];
     const draftId = draftUrl.split('/').at(-2);
     const stored = JSON.parse(
-      localStorage.getItem(`engine-ui:model-draft:global:${draftId}`),
+      localStorage.getItem(
+        `engine-ui:model-draft:${scope('global')}:${draftId}`,
+      ),
     );
     expect(stored.name).toBe('scratch');
     expect(stored.files.map((f) => f.name)).toContain('model.gms');
@@ -1258,14 +1265,14 @@ describe('ModelFileEditorPage', () => {
     await user.click(screen.getByText('switch-to-main-gms'));
     await waitFor(
       async () =>
-        expect((await loadDraft('global', draftId)).activeName).toBe(
+        expect((await loadDraft(scope('global'), draftId)).activeName).toBe(
           'main.gms',
         ),
       { timeout: 3000 },
     );
     expect(screen.getByText('model.gms')).toBeInTheDocument();
     expect(
-      (await loadDraft('global', draftId)).files.map((f) => f.name),
+      (await loadDraft(scope('global'), draftId)).files.map((f) => f.name),
     ).toEqual(['model.gms']);
   });
 
@@ -1298,12 +1305,12 @@ describe('ModelFileEditorPage', () => {
     expect(
       screen.queryByText(/Local model already exists/i),
     ).not.toBeInTheDocument();
-    expect(listDrafts('global')).toHaveLength(1);
+    expect(listDrafts(scope('global'))).toHaveLength(1);
     slowCleanup.mockRestore();
   });
 
   it('resumes an existing local draft from its route param', async () => {
-    await saveDraft('global', 'draft-1', {
+    await saveDraft(scope('global'), 'draft-1', {
       name: 'resumed project',
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
       clArgs: 'lo=3',
@@ -1331,7 +1338,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it("resumes an existing local draft's active tab", async () => {
-    await saveDraft('global', 'draft-2', {
+    await saveDraft(scope('global'), 'draft-2', {
       name: 'resumed project',
       files: [
         { name: 'main.gms', kind: 'text', content: 'x = 1;' },
@@ -1359,7 +1366,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it('asks whether to discard or re-open when a local draft with the same name already exists', async () => {
-    await saveDraft('global', 'existing-1', {
+    await saveDraft(scope('global'), 'existing-1', {
       name: 'New Model',
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
     });
@@ -1376,7 +1383,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it('re-opens the existing draft when chosen from the duplicate-name prompt', async () => {
-    await saveDraft('global', 'existing-2', {
+    await saveDraft(scope('global'), 'existing-2', {
       name: 'New Model',
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
     });
@@ -1395,7 +1402,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it('discards the existing draft and continues creating this one when chosen from the duplicate-name prompt', async () => {
-    await saveDraft('global', 'existing-3', {
+    await saveDraft(scope('global'), 'existing-3', {
       name: 'New Model',
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
     });
@@ -1410,7 +1417,9 @@ describe('ModelFileEditorPage', () => {
     );
 
     expect(
-      localStorage.getItem('engine-ui:model-draft:global:existing-3'),
+      localStorage.getItem(
+        `engine-ui:model-draft:${scope('global')}:existing-3`,
+      ),
     ).toBeNull();
 
     await waitFor(
@@ -1447,7 +1456,9 @@ describe('ModelFileEditorPage', () => {
     const draftId = draftUrl.split('/').at(-2);
     await waitFor(() => {
       const stored = JSON.parse(
-        localStorage.getItem(`engine-ui:model-draft:global:${draftId}`),
+        localStorage.getItem(
+          `engine-ui:model-draft:${scope('global')}:${draftId}`,
+        ),
       );
       expect(stored.activeName).toBe('main.gms');
     });
@@ -1556,7 +1567,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it("resumes a registered model's persisted local editor state instead of re-fetching its files from the server", async () => {
-    await saveModelState('global', 'transport', {
+    await saveModelState(scope('global'), 'transport', {
       files: [
         { name: 'main.gms', kind: 'text', content: 'x = 2; /* edited */' },
       ],
@@ -1584,7 +1595,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it('shows the unsaved-changes asterisk right away when opening a registered model that has local edits', async () => {
-    await saveModelState('global', 'transport', {
+    await saveModelState(scope('global'), 'transport', {
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 2;' }],
       dirty: true,
     });
@@ -1604,7 +1615,7 @@ describe('ModelFileEditorPage', () => {
   });
 
   it('does not show the unsaved-changes asterisk when resuming local state that is no longer dirty (already saved last session)', async () => {
-    await saveModelState('global', 'transport', {
+    await saveModelState(scope('global'), 'transport', {
       files: [{ name: 'main.gms', kind: 'text', content: 'x = 2;' }],
       dirty: false,
     });
@@ -1653,7 +1664,7 @@ describe('ModelFileEditorPage', () => {
     rerender(<ModelFileEditorPage />);
     await waitPastAutoSave();
 
-    expect(await loadModelState('global', 'other')).toBeNull();
+    expect(await loadModelState(scope('global'), 'other')).toBeNull();
   });
 
   it('auto-persists local edits for a registered model, keyed by its model name', async () => {
@@ -1678,7 +1689,7 @@ describe('ModelFileEditorPage', () => {
     );
 
     await waitFor(async () => {
-      const state = await loadModelState('global', 'transport');
+      const state = await loadModelState(scope('global'), 'transport');
       expect(state?.files.map((f) => f.name)).toContain('model.gms');
     });
     expect(navigateSpy).not.toHaveBeenCalled();
@@ -1776,7 +1787,7 @@ describe('ModelFileEditorPage', () => {
     });
 
     it("also clears the registered model's persisted local editor state when deleted", async () => {
-      await saveModelState('global', 'transport', {
+      await saveModelState(scope('global'), 'transport', {
         files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
       });
       vi.mocked(useParams).mockReturnValue({
@@ -1801,12 +1812,12 @@ describe('ModelFileEditorPage', () => {
       await user.click(deleteButtons[deleteButtons.length - 1]);
 
       await waitFor(async () =>
-        expect(await loadModelState('global', 'transport')).toBeNull(),
+        expect(await loadModelState(scope('global'), 'transport')).toBeNull(),
       );
     });
 
     it('deletes a local draft after confirmation, then leaves for the namespace', async () => {
-      await saveDraft('global', 'draft-to-delete', {
+      await saveDraft(scope('global'), 'draft-to-delete', {
         name: 'scratch project',
         files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
       });
@@ -1835,7 +1846,9 @@ describe('ModelFileEditorPage', () => {
 
       await waitFor(() =>
         expect(
-          localStorage.getItem('engine-ui:model-draft:global:draft-to-delete'),
+          localStorage.getItem(
+            `engine-ui:model-draft:${scope('global')}:draft-to-delete`,
+          ),
         ).toBeNull(),
       );
       expect(axios.delete).not.toHaveBeenCalled();
@@ -1891,7 +1904,9 @@ describe('ModelFileEditorPage', () => {
       await user.click(screen.getByRole('button', { name: 'mark-dirty' }));
       expect(await screen.findByText('global/transport*')).toBeInTheDocument();
       await waitFor(async () =>
-        expect(await loadModelState('global', 'transport')).not.toBeNull(),
+        expect(
+          await loadModelState(scope('global'), 'transport'),
+        ).not.toBeNull(),
       );
 
       await openMoreActions(user);
@@ -1908,14 +1923,14 @@ describe('ModelFileEditorPage', () => {
       expect(screen.getByText('main.gms')).toBeInTheDocument();
       expect(screen.queryByText('model.gms')).not.toBeInTheDocument();
       expect(screen.queryByText('global/transport*')).not.toBeInTheDocument();
-      expect(await loadModelState('global', 'transport')).toBeNull();
+      expect(await loadModelState(scope('global'), 'transport')).toBeNull();
       expect(setAlertMsg).toHaveBeenCalledWith(
         'success:Editor reset to the latest saved version.',
       );
     });
 
     it('keeps the local state when the server copy cannot be loaded', async () => {
-      await saveModelState('global', 'transport', {
+      await saveModelState(scope('global'), 'transport', {
         files: [{ name: 'main.gms', kind: 'text', content: 'x = 2;' }],
         dirty: true,
       });
@@ -1943,7 +1958,7 @@ describe('ModelFileEditorPage', () => {
           expect.stringContaining("hasn't been reset"),
         ),
       );
-      expect(await loadModelState('global', 'transport')).not.toBeNull();
+      expect(await loadModelState(scope('global'), 'transport')).not.toBeNull();
       expect(screen.getByText('global/transport*')).toBeInTheDocument();
     });
 
