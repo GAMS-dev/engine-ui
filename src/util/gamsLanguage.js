@@ -1336,11 +1336,13 @@ const commentRules = (eolNext) => [
   [/.*$/, action('comment', eolNext)],
 ];
 
-// The rest of a directive line: its own syntax, never a GAMS statement.
+// The rest of a directive line: its own syntax, never a GAMS statement. The
+// `regex` segment only makes Monaco skip brackets (`string` would also stop
+// suggestions and quote auto-closing).
 const directiveArgumentRules = (eolNext) => [
   ...eolSplit('\\$\\s*\\w+', 'keyword.directive', eolNext),
   ...eolSplit('(%\\$)(\\s*\\w+)', [SUBSTITUTED, 'keyword.directive'], eolNext),
-  ...runRules('$', 'meta.directive', eolNext),
+  ...runRules('$', 'meta.directive.regex', eolNext),
 ];
 
 const embeddedOpener = (source, language, state) => [

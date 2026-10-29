@@ -521,6 +521,35 @@ describe('gamsMonarchLanguage dollar directives', () => {
     expect(action.next).toBe('@pop');
   });
 
+  it('leaves brackets in comments, strings and directive arguments to be skipped by bracket matching', () => {
+    // Monaco skips brackets in tokens it classifies by these names.
+    const ignoresBrackets = (type) =>
+      /\b(?:comment|string|regex|regexp)\b/.test(type);
+    const text = [
+      '$title A Problem (TRNSPORT,SEQ=1)',
+      '* a comment (open',
+      "Set i 'plants (a' / a /;",
+      '$if exist (a.gdx) $log loaded (partial',
+      'x(i) = (1 + 2);',
+    ].join('\n');
+    const bracketTokens = meaningfulTokens(text).filter(([, value]) =>
+      /[()]/.test(value),
+    );
+    expect(
+      bracketTokens.map(([type, value]) => [value, ignoresBrackets(type)]),
+    ).toEqual([
+      [' A Problem (TRNSPORT,SEQ=1)', true],
+      [' a comment (open', true],
+      ["'plants (a'", true],
+      [' exist (a.gdx) ', true],
+      [' loaded (partial', true],
+      ['(', false],
+      [')', false],
+      ['(', false],
+      [')', false],
+    ]);
+  });
+
   // https://www.gams.com/latest/docs/UG_DollarControlOptions.html
   it('recognizes a directive prefixed with an extra $ anywhere on the line', () => {
     expect(
@@ -533,14 +562,14 @@ describe('gamsMonarchLanguage dollar directives', () => {
       ['delimiter', '/'],
       ['delimiter', ';'],
       ['keyword.directive', '$$set'],
-      ['meta.directive', ' test 123'],
+      ['meta.directive.regex', ' test 123'],
     ]);
   });
 
   it('does not mistake a bare word matching a declaration keyword inside a dollar condition for an actual declaration', () => {
     expect(meaningfulTokens('$if not set INPUT')).toEqual([
       ['keyword.directive', '$if'],
-      ['meta.directive', ' not set INPUT'],
+      ['meta.directive.regex', ' not set INPUT'],
     ]);
   });
 
@@ -549,16 +578,16 @@ describe('gamsMonarchLanguage dollar directives', () => {
       meaningfulTokens('$if not set INPUT $setglobal INPUT default'),
     ).toEqual([
       ['keyword.directive', '$if'],
-      ['meta.directive', ' not set INPUT '],
+      ['meta.directive.regex', ' not set INPUT '],
       ['keyword.directive', '$setglobal'],
-      ['meta.directive', ' INPUT default'],
+      ['meta.directive.regex', ' INPUT default'],
     ]);
   });
 
   it('colors a %compile-time% substitution symbol within a directive distinctly from the plain text around it', () => {
     expect(meaningfulTokens('$if not exist %INPUT_FILE%')).toEqual([
       ['keyword.directive', '$if'],
-      ['meta.directive', ' not exist '],
+      ['meta.directive.regex', ' not exist '],
       ['variable.predefined', '%INPUT_FILE%'],
     ]);
   });
@@ -569,7 +598,7 @@ describe('gamsMonarchLanguage dollar directives', () => {
     ).toEqual([
       ['keyword.directive', '$macro'],
       ['support.function', 'put_slog'],
-      ['meta.directive', " put_utility logfile 'log' /"],
+      ['meta.directive.regex', " put_utility logfile 'log' /"],
     ]);
   });
 
@@ -595,7 +624,7 @@ describe('gamsMonarchLanguage dollar directives', () => {
       '$onecho > out.txt',
       [
         ['keyword.directive', '$onecho'],
-        ['meta.directive', ' > out.txt'],
+        ['meta.directive.regex', ' > out.txt'],
       ],
       '$offecho',
       '$offPut',
@@ -856,7 +885,7 @@ describe('gamsMonarchLanguage symbol declarations', () => {
       ['identifier', 'rel(Ua,Ub,Uc)'],
       ['delimiter', '/'],
       ['keyword.directive', '$if'],
-      ['meta.directive', ' exist '],
+      ['meta.directive.regex', ' exist '],
       ['variable.predefined', '%DATA_FILE%'],
       ['keyword.directive', '$include'],
       ['variable.predefined', '%DATA_FILE%'],
@@ -1344,9 +1373,9 @@ describe('gamsMonarchLanguage %substitutions%', () => {
       [
         sub('%$'),
         ['keyword.directive', 'if'],
-        ['meta.directive', ' set x '],
+        ['meta.directive.regex', ' set x '],
         ['keyword.directive', '$set'],
-        ['meta.directive', ' y '],
+        ['meta.directive.regex', ' y '],
         sub('%1'),
       ],
     ],
@@ -1354,10 +1383,10 @@ describe('gamsMonarchLanguage %substitutions%', () => {
       '$if exist x.inc %$include x.inc',
       [
         ['keyword.directive', '$if'],
-        ['meta.directive', ' exist x.inc '],
+        ['meta.directive.regex', ' exist x.inc '],
         sub('%$'),
         ['keyword.directive', 'include'],
-        ['meta.directive', ' x.inc'],
+        ['meta.directive.regex', ' x.inc'],
       ],
     ],
     ["display '% %x %';", [kw('display'), str("'% %x %'"), delim(';')]],
