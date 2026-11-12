@@ -12,6 +12,8 @@ import {
 import SubmitButton from './SubmitButton';
 import ClipLoader from './ThemedClipLoader';
 import UserSettingsContext from '../contexts/UserSettingsContext';
+import InstancePoolAutoscalingFields from './InstancePoolAutoscalingFields';
+import { AUTOSCALING_KEYS, poolSettingsPayload } from '../util/instancePools';
 
 const InstancePoolSubmissionForm = () => {
   const [, setAlertMsg] = useContext(AlertContext);
@@ -25,6 +27,8 @@ const InstancePoolSubmissionForm = () => {
   const [availableInstances, setAvailableInstances] = useState([]);
   const [instanceReq, setInstanceReq] = useState('');
   const [sizeReq, setSizeReq] = useState(1);
+  const [autoscaling, setAutoscaling] = useState({});
+  const [smart, setSmart] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [poolUpdated, setPoolUpdated] = useState(false);
@@ -63,7 +67,7 @@ const InstancePoolSubmissionForm = () => {
       const payload = {
         label: poolLabel,
         instance: instanceReq.value,
-        size: sizeReq,
+        ...poolSettingsPayload(sizeReq, autoscaling, smart),
       };
       await axios.post(`${server}/usage/pools`, payload);
       setAlertMsg('success:Instance Pool added successfully');
@@ -71,7 +75,7 @@ const InstancePoolSubmissionForm = () => {
     } catch (err) {
       if (err.response && err.response.data && err.response.data.errors) {
         const formErrorsTmp = {};
-        ['label', 'instance', 'size'].forEach((key) => {
+        ['label', 'instance', 'size', ...AUTOSCALING_KEYS].forEach((key) => {
           if (err.response.data?.errors?.[key] != null) {
             formErrorsTmp[key] = err.response.data.errors[key];
           }
@@ -172,6 +176,14 @@ const InstancePoolSubmissionForm = () => {
                 {formErrors.size ? formErrors.size : ''}
               </div>
             </div>
+            <InstancePoolAutoscalingFields
+              size={sizeReq}
+              values={autoscaling}
+              setValues={setAutoscaling}
+              smart={smart}
+              setSmart={setSmart}
+              formErrors={formErrors}
+            />
           </fieldset>
           <div className="mt-3">
             <SubmitButton isSubmitting={isSubmitting}>

@@ -27,8 +27,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
         poolIsCanceling={true}
         hasPoolWritePerm={true}
         instancePoolsEnabled={true}
-        poolSize={2}
-        poolSizeCurrent={2}
+        poolSettings={{ size: 2, min_size: 2, max_size: 2 }}
       />,
       {
         wrapper: AllProvidersWrapperDefault,
@@ -36,73 +35,35 @@ describe('InstancePoolsActionsButtonGroup', () => {
     );
     expect(screen.getByText('Shutting down...')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Change Size' }),
+      screen.queryByRole('button', { name: 'Edit' }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Delete' }),
     ).not.toBeInTheDocument();
   });
 
-  it('shows a scaling up message when the pool is growing, independent of Delete', () => {
-    render(
-      <InstancePoolsActionsButtonGroup
-        isPool={true}
-        poolIsCanceling={false}
-        hasPoolWritePerm={true}
-        instancePoolsEnabled={true}
-        poolSize={5}
-        poolSizeCurrent={2}
-      />,
-      {
-        wrapper: AllProvidersWrapperDefault,
-      },
-    );
-    expect(screen.getByText(/Scaling up/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Change Size' }),
-    ).not.toBeInTheDocument();
-    // Delete is independent of the scaling state.
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
-  });
-
-  it('shows a scaling down message when the pool is shrinking', () => {
-    render(
-      <InstancePoolsActionsButtonGroup
-        isPool={true}
-        poolIsCanceling={false}
-        poolSize={1}
-        poolSizeCurrent={5}
-      />,
-      {
-        wrapper: AllProvidersWrapperDefault,
-      },
-    );
-    expect(screen.getByText(/Scaling down/)).toBeInTheDocument();
-  });
-
-  it('does not show Change Size or Delete without write permission', () => {
+  it('does not show Edit or Delete without write permission', () => {
     render(
       <InstancePoolsActionsButtonGroup
         isPool={true}
         poolIsCanceling={false}
         instancePoolsEnabled={true}
         hasPoolWritePerm={false}
-        poolSize={2}
-        poolSizeCurrent={2}
+        poolSettings={{ size: 2, min_size: 2, max_size: 2 }}
       />,
       {
         wrapper: AllProvidersWrapperDefault,
       },
     );
     expect(
-      screen.queryByRole('button', { name: 'Change Size' }),
+      screen.queryByRole('button', { name: 'Edit' }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Delete' }),
     ).not.toBeInTheDocument();
   });
 
-  it('opens the Change Size dialog with the current size prefilled, then scales the pool successfully', async () => {
+  it('opens the Edit dialog with the current settings prefilled, then updates the pool successfully', async () => {
     axios.put.mockResolvedValueOnce({ status: 200 });
     const setRefresh = vi.fn();
     const setAlertMsg = vi.fn();
@@ -116,8 +77,14 @@ describe('InstancePoolsActionsButtonGroup', () => {
           poolIsCanceling={false}
           instancePoolsEnabled={true}
           hasPoolWritePerm={true}
-          poolSize={2}
-          poolSizeCurrent={2}
+          poolSettings={{
+            size: 2,
+            min_size: 0,
+            max_size: 4,
+            idle_timeout: 10,
+            scale_up_queue_length: 0,
+            scale_up_delay: 1,
+          }}
           setRefresh={setRefresh}
         />
       </AlertContext.Provider>,
@@ -125,32 +92,75 @@ describe('InstancePoolsActionsButtonGroup', () => {
         wrapper: AllProvidersWrapperDefault,
       },
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Change Size' }));
-    expect(screen.getByText('Update Instance Pool Size')).toBeInTheDocument();
-    const input = screen.getByLabelText('New Size');
-    expect(input.value).toEqual('2');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByText('Update Instance Pool')).toBeInTheDocument();
+    expect(screen.getByLabelText('Smart pool')).toBeChecked();
+    expect(screen.getByLabelText('Size').value).toEqual('2');
+    expect(screen.getByLabelText('Maximum Size').value).toEqual('4');
 
-    fireEvent.change(input, { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Maximum Size'), {
+      target: { value: '7' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));
 
     await waitFor(() =>
       expect(axios.put).toHaveBeenCalledWith('testserver/usage/pools', {
         label: 'pool-1',
-        size: '7',
+        max_size: '7',
       }),
     );
     expect(setAlertMsg).toHaveBeenCalledWith(
-      'success:Instance Pool scaled successfully',
+      'success:Instance Pool updated successfully',
     );
     expect(setRefresh).toHaveBeenCalled();
     await waitFor(() =>
       expect(
-        screen.queryByText('Update Instance Pool Size'),
+        screen.queryByText('Update Instance Pool'),
       ).not.toBeInTheDocument(),
     );
   });
 
-  it('shows scaling error messages, including the 403/404-specific one, and keeps the dialog open', async () => {
+  it('pins a pool to its size when Smart pool is turned off', async () => {
+    axios.put.mockResolvedValueOnce({ status: 200 });
+
+    render(
+      <InstancePoolsActionsButtonGroup
+        label="pool-1"
+        server="testserver"
+        isPool={true}
+        poolIsCanceling={false}
+        instancePoolsEnabled={true}
+        hasPoolWritePerm={true}
+        poolSettings={{
+          size: 2,
+          min_size: 0,
+          max_size: 4,
+          idle_timeout: 10,
+          scale_up_queue_length: 0,
+          scale_up_delay: 1,
+        }}
+        setRefresh={vi.fn()}
+      />,
+      {
+        wrapper: AllProvidersWrapperDefault,
+      },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByLabelText('Smart pool'));
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+
+    await waitFor(() =>
+      expect(axios.put).toHaveBeenCalledWith('testserver/usage/pools', {
+        label: 'pool-1',
+        min_size: 2,
+        max_size: 2,
+        idle_timeout: 0,
+        scale_up_delay: 0,
+      }),
+    );
+  });
+
+  it('shows update error messages, including the 403/404-specific one, and keeps the dialog open', async () => {
     axios.put.mockRejectedValueOnce(
       Object.assign(new Error('forbidden'), { response: { status: 404 } }),
     );
@@ -163,20 +173,19 @@ describe('InstancePoolsActionsButtonGroup', () => {
         poolIsCanceling={false}
         instancePoolsEnabled={true}
         hasPoolWritePerm={true}
-        poolSize={2}
-        poolSizeCurrent={2}
+        poolSettings={{ size: 2, min_size: 2, max_size: 2 }}
       />,
       {
         wrapper: AllProvidersWrapperDefault,
       },
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Change Size' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));
 
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems scaling instance pool. Error message: You are not allowed to scale this instance pool.',
+          'Problems updating instance pool. Error message: You are not allowed to update this instance pool.',
         ),
       ).toBeInTheDocument(),
     );
@@ -191,7 +200,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems scaling instance pool. Error message: Test error',
+          'Problems updating instance pool. Error message: Test error',
         ),
       ).toBeInTheDocument(),
     );

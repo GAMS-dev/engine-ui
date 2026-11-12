@@ -49,6 +49,12 @@ const makePool = (overrides = {}) => ({
   size: 2,
   size_active: 2,
   size_busy: 0,
+  size_pending: 0,
+  min_size: 2,
+  max_size: 2,
+  idle_timeout: 0,
+  scale_up_queue_length: 0,
+  scale_up_delay: 0,
   cancelling: false,
   ...overrides,
 });
@@ -132,6 +138,7 @@ describe('InstancePools Component', () => {
             size: 0,
             size_active: 0,
             size_busy: 0,
+            size_pending: 0,
             cancelling: false,
           },
         ],
@@ -141,7 +148,7 @@ describe('InstancePools Component', () => {
       wrapper: AllProvidersWrapperEnabled,
     });
 
-    await waitFor(() => screen.findByText('Change Size'));
+    await waitFor(() => screen.findByText('Edit'));
   });
 
   it('inviter role fetches the user list and grants write permission to invited, non-deleted owners', async () => {
@@ -175,11 +182,9 @@ describe('InstancePools Component', () => {
     expect(axios.get).toHaveBeenNthCalledWith(2, 'testserver/users/');
 
     // bob (the pool owner) is a non-deleted invitee, so write permission is
-    // granted and the "Change Size" action renders.
+    // granted and the "Edit" action renders.
     await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Change Size' }),
-      ).toBeInTheDocument(),
+      expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument(),
     );
   });
 
@@ -215,7 +220,7 @@ describe('InstancePools Component', () => {
     // eve was filtered out of the invitee list (deleted === true), and the
     // logged-in user is not an admin, so no write actions should render.
     expect(
-      screen.queryByRole('button', { name: 'Change Size' }),
+      screen.queryByRole('button', { name: 'Edit' }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Delete' }),
@@ -448,6 +453,43 @@ describe('InstancePools Component', () => {
           'Are you sure that you want to enable instance pools?',
         ),
       ).not.toBeInTheDocument(),
+    );
+  });
+
+  it.each([
+    [
+      'resizes a fixed pool',
+      false,
+      { size: '3', min_size: '3', max_size: '3' },
+    ],
+    [
+      'turns a pool into a smart pool',
+      true,
+      { min_size: 1, max_size: '5', idle_timeout: 10, scale_up_delay: 1 },
+    ],
+  ])('%s, sending only changed settings', async (_, smart, expected) => {
+    axios.get.mockResolvedValue({
+      status: 200,
+      data: { instance_pools_available: [makePool()] },
+    });
+    axios.put.mockResolvedValue({ data: {} });
+    render(<InstancePools />, { wrapper: AllProvidersWrapperEnabled });
+
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const [key, value] = smart ? [/^Maximum Size$/i, '5'] : [/^Size$/i, '3'];
+    if (smart) {
+      await user.click(screen.getByLabelText(/Smart pool/i));
+    }
+    const input = screen.getByLabelText(key);
+    await user.clear(input);
+    await user.type(input, value);
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+
+    await waitFor(() =>
+      expect(axios.put).toHaveBeenCalledWith('testserver/usage/pools', {
+        label: 'test123',
+        ...expected,
+      }),
     );
   });
 });

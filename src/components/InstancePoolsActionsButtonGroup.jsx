@@ -6,14 +6,15 @@ import axios from 'axios';
 import { Link } from 'react-router';
 import AlertContext from '../contexts/AlertContext';
 import { useEffect } from 'react';
+import InstancePoolAutoscalingFields from './InstancePoolAutoscalingFields';
+import { isSmartPool, poolSettingsPayload } from '../util/instancePools';
 
 const InstancePoolsActionsButtonGroup = ({
   label,
   server,
   setRefresh,
   isPool,
-  poolSize,
-  poolSizeCurrent,
+  poolSettings,
   poolIsCanceling,
   instancePoolsEnabled,
   hasPoolWritePerm,
@@ -22,7 +23,8 @@ const InstancePoolsActionsButtonGroup = ({
 
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showScalePoolDialog, setShowScalePoolDialog] = useState(false);
-  const [newPoolSize, setNewPoolSize] = useState(poolSize);
+  const [newPoolSettings, setNewPoolSettings] = useState({});
+  const [smart, setSmart] = useState(false);
   const [submissionErrorMsg, setSubmissionErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -60,9 +62,15 @@ const InstancePoolsActionsButtonGroup = ({
     try {
       await axios.put(`${server}/usage/pools`, {
         label: label,
-        size: newPoolSize,
+        ...Object.fromEntries(
+          Object.entries(
+            poolSettingsPayload(newPoolSettings.size, newPoolSettings, smart),
+          ).filter(
+            ([key, value]) => String(value) !== String(poolSettings[key]),
+          ),
+        ),
       });
-      setAlertMsg('success:Instance Pool scaled successfully');
+      setAlertMsg('success:Instance Pool updated successfully');
       setShowScalePoolDialog(false);
       setRefresh((refreshCnt) => ({
         refresh: refreshCnt + 1,
@@ -70,10 +78,10 @@ const InstancePoolsActionsButtonGroup = ({
     } catch (err) {
       let responseErrorMsg = getResponseError(err);
       if (isPool && err.response?.status === 404) {
-        responseErrorMsg = 'You are not allowed to scale this instance pool.';
+        responseErrorMsg = 'You are not allowed to update this instance pool.';
       }
       setSubmissionErrorMsg(
-        `Problems scaling instance pool. Error message: ${responseErrorMsg}`,
+        `Problems updating instance pool. Error message: ${responseErrorMsg}`,
       );
     }
     setIsSubmitting(false);
@@ -85,22 +93,19 @@ const InstancePoolsActionsButtonGroup = ({
         poolIsCanceling ? (
           <small className="me-3">Shutting down...</small>
         ) : (
-          <>
-            {poolSizeCurrent !== poolSize ? (
-              <small className="me-3">
-                Scaling {poolSizeCurrent < poolSize ? 'up' : 'down'}...
-              </small>
-            ) : instancePoolsEnabled && hasPoolWritePerm ? (
-              <button
-                className="btn btn-sm btn-outline-info"
-                onClick={() => setShowScalePoolDialog(true)}
-              >
-                Change Size
-              </button>
-            ) : (
-              <></>
-            )}
-          </>
+          instancePoolsEnabled &&
+          hasPoolWritePerm && (
+            <button
+              className="btn btn-sm btn-outline-info"
+              onClick={() => {
+                setNewPoolSettings(poolSettings);
+                setSmart(isSmartPool(poolSettings));
+                setShowScalePoolDialog(true);
+              }}
+            >
+              Edit
+            </button>
+          )
         )
       ) : (
         <Link
@@ -122,6 +127,7 @@ const InstancePoolsActionsButtonGroup = ({
       )}
       <Modal
         show={showScalePoolDialog}
+        size="lg"
         onHide={() => setShowScalePoolDialog(false)}
       >
         <form
@@ -132,7 +138,7 @@ const InstancePoolsActionsButtonGroup = ({
           }}
         >
           <Modal.Header closeButton>
-            <Modal.Title>Update Instance Pool Size</Modal.Title>
+            <Modal.Title>Update Instance Pool</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <div
@@ -143,17 +149,29 @@ const InstancePoolsActionsButtonGroup = ({
             </div>
             <fieldset disabled={isSubmitting}>
               <div className="mb-3">
-                <label htmlFor="newPoolSize">New Size</label>
+                <label htmlFor="newPoolSize">Size</label>
                 <input
                   type="number"
                   id="newPoolSize"
                   className="form-control"
                   min="0"
-                  value={newPoolSize}
+                  value={newPoolSettings.size}
                   required
-                  onChange={(e) => setNewPoolSize(e.target.value)}
+                  onChange={(e) =>
+                    setNewPoolSettings({
+                      ...newPoolSettings,
+                      size: e.target.value,
+                    })
+                  }
                 />
               </div>
+              <InstancePoolAutoscalingFields
+                size={newPoolSettings.size}
+                values={newPoolSettings}
+                setValues={setNewPoolSettings}
+                smart={smart}
+                setSmart={setSmart}
+              />
             </fieldset>
           </Modal.Body>
           <Modal.Footer>

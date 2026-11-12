@@ -7,6 +7,7 @@ import AlertContext from '../contexts/AlertContext';
 import Table from './Table';
 import { formatInstancesSelectInput, getResponseError } from '../util/util';
 import InstancePoolsActionsButtonGroup from './InstancePoolsActionsButtonGroup';
+import { AUTOSCALING_KEYS } from '../util/instancePools';
 import axios from 'axios';
 import SubmitButton from './SubmitButton';
 import { UserLink } from './UserLink';
@@ -172,8 +173,26 @@ const InstancePools = () => {
                 )[0].label,
             },
             {
-              field: 'size',
+              field: 'size,min_size,max_size',
               column: 'Size',
+              sorter: 'numerical',
+              displayer: (size, minSize, maxSize) => (
+                <span className="text-nowrap">
+                  {size}
+                  {minSize !== maxSize && (
+                    <span
+                      className="badge rounded-pill bg-secondary ms-2"
+                      title="Smart pool: minimum and maximum size"
+                    >
+                      Smart {minSize}&ndash;{maxSize}
+                    </span>
+                  )}
+                </span>
+              ),
+            },
+            {
+              field: 'size_pending',
+              column: 'Pending Workers',
               sorter: 'numerical',
               displayer: Number,
             },
@@ -190,9 +209,9 @@ const InstancePools = () => {
               displayer: Number,
             },
             {
-              field: 'id,label,owner,size,size_active,cancelling',
+              field: `id,label,owner,cancelling,size,${AUTOSCALING_KEYS}`,
               column: 'Actions',
-              displayer: (_, label, owner, size, currentSize, isCanceling) => (
+              displayer: (_, label, owner, isCanceling, ...settings) => (
                 <InstancePoolsActionsButtonGroup
                   server={server}
                   label={label}
@@ -201,8 +220,12 @@ const InstancePools = () => {
                     roles?.includes('admin') === true ||
                     userInvitees.includes(owner.username)
                   }
-                  poolSize={size}
-                  poolSizeCurrent={currentSize}
+                  poolSettings={Object.fromEntries(
+                    ['size', ...AUTOSCALING_KEYS].map((key, i) => [
+                      key,
+                      settings[i],
+                    ]),
+                  )}
                   poolIsCanceling={isCanceling}
                   instancePoolsEnabled={instancePoolsEnabled}
                   setRefresh={setRefresh}

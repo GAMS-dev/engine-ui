@@ -217,6 +217,11 @@ describe('InstancePoolSubmissionForm', () => {
       label: 'new-pool',
       instance: 'TestInstance',
       size: '4',
+      min_size: '4',
+      max_size: '4',
+      idle_timeout: 0,
+      scale_up_queue_length: 0,
+      scale_up_delay: 0,
     });
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
@@ -225,6 +230,41 @@ describe('InstancePoolSubmissionForm', () => {
     );
     await waitFor(() =>
       expect(screen.getByText('navigated to pools')).toBeInTheDocument(),
+    );
+  });
+
+  it('submits a smart pool with defaults for its size and adjusted advanced settings', async () => {
+    axios.post.mockResolvedValue({ data: {} });
+
+    render(<InstancePoolSubmissionForm />, { wrapper: AllProvidersWrapper });
+    await waitFor(() => screen.findByText(/Pool Label/));
+
+    await user.type(screen.getByLabelText(/Pool Label/i), 'smart-pool');
+    await user.click(screen.getByLabelText(/Smart pool/i));
+    const sizeInput = screen.getByLabelText(/^Size$/i);
+    await user.clear(sizeInput);
+    await user.type(sizeInput, '3');
+    await user.click(
+      screen.getByRole('button', { name: /Advanced Settings/i }),
+    );
+    const idleTimeoutInput = screen.getByLabelText(/Idle Timeout/i);
+    await user.clear(idleTimeoutInput);
+    await user.type(idleTimeoutInput, '30');
+    await user.click(
+      screen.getByRole('button', { name: /Add Instance Pool/i }),
+    );
+
+    await waitFor(() =>
+      expect(axios.post).toHaveBeenCalledWith('testserver/usage/pools', {
+        label: 'smart-pool',
+        instance: 'TestInstance',
+        size: '3',
+        min_size: 1,
+        max_size: 6,
+        idle_timeout: '30',
+        scale_up_queue_length: 0,
+        scale_up_delay: 1,
+      }),
     );
   });
 
