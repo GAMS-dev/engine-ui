@@ -525,6 +525,7 @@ describe('ModelFileEditorPage', () => {
     const postForm = axios.post.mock.calls[0][1];
     expect(postForm.get('namespace')).toBe('global');
     expect(postForm.get('model')).toBe('main');
+    expect(postForm.get('run')).toBeNull();
     expect(postForm.get('model_data')).toBeInstanceOf(Blob);
 
     expect(await screen.findByText('main.lst')).toBeInTheDocument();
@@ -1026,6 +1027,31 @@ describe('ModelFileEditorPage', () => {
     await waitFor(() => expect(axios.post).toHaveBeenCalled());
     const formData = axios.post.mock.calls[0][1];
     expect(formData.getAll('arguments')).toEqual(['gdx=main.gdx']);
+  });
+
+  it('passes a main file other than <model>.gms as run', async () => {
+    await saveDraft(scope('global'), 'd1', {
+      name: 'draft',
+      files: [{ name: 'Main.GMS', kind: 'text', content: 'x = 1;' }],
+    });
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: undefined,
+      draftId: 'd1',
+    });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+
+    render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper({ use_brokerv2: true }),
+    });
+    await screen.findByText('Main.GMS');
+    await user.click(screen.getByRole('button', { name: /Run/i }));
+
+    await waitFor(() => expect(axios.post).toHaveBeenCalled());
+    const formData = axios.post.mock.calls[0][1];
+    expect(formData.get('model')).toBe('Main');
+    expect(formData.get('run')).toBe('Main.GMS');
+    expect(formData.getAll('arguments')).toEqual(['gdx=Main.gdx']);
   });
 
   it('omits the gdx arg when the toggle is switched off, but keeps typed arguments', async () => {

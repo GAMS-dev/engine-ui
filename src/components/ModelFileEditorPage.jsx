@@ -49,6 +49,7 @@ import {
   modelEditorPath,
   draftEditorPath,
   isContentAvailable,
+  stripFileExtension,
 } from '../util/util';
 import useResizableWidth from '../util/useResizableWidth';
 
@@ -762,16 +763,20 @@ const ModelFileEditorPage = () => {
     setRunError('');
     try {
       const modelData = await filesToZipBlob(includedFiles(files));
-      const baseName = mainFileName.slice(0, -4);
+      const model = stripFileExtension(mainFileName);
       const form = new FormData();
       form.append('namespace', namespace);
-      form.append('model', baseName);
+      form.append('model', model);
+      // Engine only assumes <model>.gms, case-sensitively.
+      if (mainFileName !== `${model}.gms`) {
+        form.append('run', mainFileName);
+      }
       form.append('model_data', modelData, 'model.zip');
       form.append('stdout_filename', 'log_stdout.txt');
 
       const argTokens = clArgs.trim() ? clArgs.trim().split(/\s+/) : [];
       if (includeGdx) {
-        argTokens.push(`gdx=${baseName}.gdx`);
+        argTokens.push(`gdx=${model}.gdx`);
       }
       argTokens.forEach((arg) => form.append('arguments', arg));
       appendEntryFields(form, settings, false);
