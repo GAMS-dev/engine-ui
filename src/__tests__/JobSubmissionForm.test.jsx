@@ -1105,7 +1105,7 @@ describe('JobSubmissionForm', () => {
     const editorLink = screen.getByRole('link', { name: /Open Editor/i });
     expect(editorLink).toHaveAttribute(
       'href',
-      '/models/test_namespace/new/editor',
+      '/models/test_namespace/drafts/new/editor',
     );
     expect(editorLink).toHaveTextContent('Beta');
   });

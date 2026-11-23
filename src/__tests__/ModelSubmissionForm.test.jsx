@@ -143,7 +143,7 @@ describe('ModelSubmissionForm', () => {
 
       expect(
         screen.getByRole('link', { name: /Open Editor/i }),
-      ).toHaveAttribute('href', '/models/global/new/editor');
+      ).toHaveAttribute('href', '/models/global/drafts/new/editor');
     });
 
     it('shows an error when fetching user groups fails', async () => {

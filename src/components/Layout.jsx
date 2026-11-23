@@ -64,7 +64,7 @@ const ModelFileEditorPage = lazy(() =>
 );
 
 const EDITOR_PATHS = [
-  '/models/:namespace/new/editor',
+  '/models/:namespace/drafts/new/editor',
   '/models/:namespace/drafts/:draftId/editor',
   '/models/:namespace/:modelname/editor',
 ];

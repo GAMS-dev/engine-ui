@@ -526,12 +526,15 @@ const downloadBlob = (blob, filename) => {
   setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
 };
 
-// Omit `model` for a new model.
-const modelEditorPath = (namespace, model) =>
-  `/models/${encodeURIComponent(namespace)}/${model == null ? 'new' : encodeURIComponent(model)}/editor`;
-
 const draftEditorPath = (namespace, draftId) =>
   `/models/${encodeURIComponent(namespace)}/drafts/${encodeURIComponent(draftId)}/editor`;
+
+// Omit `model` for a new model. Its path is under drafts/ (whose ids are
+// UUIDs), so it can't match a model's path, e.g. one named "new".
+const modelEditorPath = (namespace, model) =>
+  model == null
+    ? draftEditorPath(namespace, 'new')
+    : `/models/${encodeURIComponent(namespace)}/${encodeURIComponent(model)}/editor`;
 
 export {
   isContentAvailable,

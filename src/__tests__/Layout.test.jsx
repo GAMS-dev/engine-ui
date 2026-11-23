@@ -6,9 +6,13 @@ import Layout from '../components/Layout';
 import axios from 'axios';
 
 vi.mock('axios');
-vi.mock('../components/ModelFileEditorPage', () => ({
-  default: () => <div>Model editor</div>,
-}));
+vi.mock('../components/ModelFileEditorPage', async () => {
+  const { useParams } = await import('react-router');
+  const ModelFileEditorPage = () => (
+    <div>Model editor {useParams().modelname}</div>
+  );
+  return { default: ModelFileEditorPage };
+});
 
 describe('Layout', () => {
   beforeEach(() => {
@@ -55,5 +59,10 @@ describe('Layout', () => {
 
     const models = renderAt('/models/global/mymodel');
     expect(sidebar(models.container)).not.toHaveClass('collapsed');
+    models.unmount();
+
+    // Not mistaken for the new-model editor.
+    renderAt('/models/global/new/editor');
+    expect(await screen.findByText('Model editor new')).toBeInTheDocument();
   });
 });
