@@ -864,24 +864,24 @@ const ModelFileEditor = ({
       const renamed = prev.map((f) =>
         f.name === original ? { ...f, name: trimmed } : f,
       );
-      // Moving into another existing folder joins the end of its run.
+      // Moving into another existing folder joins the end of its run; else
+      // the file leaves its old folder's run, so that stays in one piece.
       const oldDir = splitPath(original).dir;
       const newDir = splitPath(trimmed).dir;
       if (newDir === oldDir) {
         return renamed;
       }
-      const destGroup = renamed.filter(
-        (f) => f.name !== trimmed && splitPath(f.name).dir === newDir,
-      );
-      if (destGroup.length === 0) {
+      const runOf = (dir) =>
+        renamed.filter(
+          (f) => f.name !== trimmed && splitPath(f.name).dir === dir,
+        );
+      const destGroup = runOf(newDir);
+      const run =
+        destGroup.length > 0 || oldDir === '' ? destGroup : runOf(oldDir);
+      if (run.length === 0) {
         return renamed;
       }
-      return reorderFiles(
-        renamed,
-        trimmed,
-        destGroup[destGroup.length - 1].name,
-        'after',
-      );
+      return reorderFiles(renamed, trimmed, run.at(-1).name, 'after');
     });
     setSavedContent((prev) => {
       if (!prev.has(original)) {

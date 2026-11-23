@@ -2077,6 +2077,33 @@ describe('ModelFileEditor', () => {
     });
   });
 
+  it('keeps a folder in one piece when a file in its middle is renamed into a new folder', async () => {
+    const onChange = vi.fn();
+    render(
+      <ModelFileEditor
+        initialFiles={['a/1.gms', 'a/2.gms', 'a/3.gms', 'x.gms'].map(
+          (name) => ({ name, kind: 'text', content: '' }),
+        )}
+        onChange={onChange}
+      />,
+    );
+    const tab = screen.getByRole('tab', { name: /2\.gms/ });
+    await user.dblClick(within(tab).getByText('2.gms'));
+    const input = within(tab).getByRole('textbox');
+    await user.clear(input);
+    await user.type(input, 'b/2.gms{Enter}');
+
+    await waitFor(() =>
+      expect(onChange.mock.calls.at(-1)[0].map((f) => f.name)).toEqual([
+        'a/1.gms',
+        'a/3.gms',
+        'b/2.gms',
+        'x.gms',
+      ]),
+    );
+    expect(screen.getAllByTestId('group-header-a')).toHaveLength(1);
+  });
+
   it.each([
     ['../evil.gms', 'a leading ".." segment'],
     ['data/../evil.gms', 'a ".." segment mid-path'],
