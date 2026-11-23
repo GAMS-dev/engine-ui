@@ -8,7 +8,8 @@ extension (`git@git.gams.com:vscode/gams_extension.git`):
 - `host.js`: Engine UI's own `acquireVsCodeApi()` for the iframe
 
 The first three come from the extension's `media/` after a production build,
-currently of commit `d523061`. To update them, in an extension checkout:
+currently of its `src/gdxviewer/` as of 2026-11-23. To update them, in an
+extension checkout:
 
 ```
 deno install && deno task package

@@ -522,6 +522,18 @@ body.resizing-sidebar, body.resizing-sidebar * {
 	touch-action: none;
 }
 
+/* Filtered to a single element, shown after the name; dashed while that hides the dimension. */
+.dim-chip .chip-value {
+	font-weight: 600;
+}
+
+.dim-chip.fixed {
+	background: transparent;
+	color: inherit;
+	outline: 1px dashed var(--vscode-badge-background);
+	outline-offset: -1px;
+}
+
 /* Where the dragged chip(s) would land: SortableJS's ghostClass. */
 .dim-chip.dim-chip-placeholder {
 	opacity: 0.4;
