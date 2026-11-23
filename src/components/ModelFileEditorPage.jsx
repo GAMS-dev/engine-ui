@@ -61,6 +61,9 @@ const SPLIT_DIVIDER_WIDTH = 9;
 
 const includedFiles = (files) => (files ?? []).filter((f) => !f.excluded);
 
+// E.g. a new project's untouched editor, not worth keeping as a draft.
+const isBlank = (files) => files.every((f) => f.kind === 'text' && !f.content);
+
 // Waiting, cancelled, corrupted, queued and finished jobs have no logs to
 // fetch, so an unread-logs failure for them isn't a transient error.
 const NO_LOGS_STATUSES = new Set([-10, -3, -1, 0, 10]);
@@ -451,6 +454,7 @@ const ModelFileEditorPage = () => {
     if (
       effectiveModelName ||
       files == null ||
+      (!draftId && isBlank(files)) ||
       isLoadingFiles ||
       duplicateDraft
     ) {

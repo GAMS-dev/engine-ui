@@ -1240,6 +1240,19 @@ describe('ModelFileEditorPage', () => {
     expect(stored.files.map((f) => f.name)).toContain('model.gms');
   });
 
+  it("doesn't create a draft for a new project without content", async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: undefined,
+    });
+    render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+    await user.type(screen.getByPlaceholderText('Project name'), ' 2');
+
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(listDrafts(scope('global'))).toEqual([]);
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
   it('keeps the open files once the first auto-save has created the draft and the route follows', async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
@@ -1290,14 +1303,14 @@ describe('ModelFileEditorPage', () => {
         return deleteBlobsForDraft(...args);
       });
     render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
-    await screen.findByPlaceholderText('Project name');
+    await user.click(
+      await screen.findByRole('button', { name: /insert-model-gms-file/i }),
+    );
 
     await waitFor(() => expect(slowCleanup).toHaveBeenCalled(), {
       timeout: 3000,
     });
-    await user.click(
-      screen.getByRole('button', { name: /insert-model-gms-file/i }),
-    );
+    await user.click(screen.getByText('switch-to-main-gms'));
 
     await waitFor(() => expect(navigateSpy).toHaveBeenCalled(), {
       timeout: 3000,
@@ -1375,6 +1388,9 @@ describe('ModelFileEditorPage', () => {
       modelname: undefined,
     });
     render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+    await user.click(
+      await screen.findByRole('button', { name: /insert-model-gms-file/i }),
+    );
 
     expect(
       await screen.findByText(/Local model already exists/i),
@@ -1392,6 +1408,9 @@ describe('ModelFileEditorPage', () => {
       modelname: undefined,
     });
     render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+    await user.click(
+      await screen.findByRole('button', { name: /insert-model-gms-file/i }),
+    );
 
     await user.click(
       await screen.findByRole('button', { name: 'Re-open Existing' }),
@@ -1411,6 +1430,9 @@ describe('ModelFileEditorPage', () => {
       modelname: undefined,
     });
     render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+    await user.click(
+      await screen.findByRole('button', { name: /insert-model-gms-file/i }),
+    );
 
     await user.click(
       await screen.findByRole('button', { name: 'Discard Existing' }),
