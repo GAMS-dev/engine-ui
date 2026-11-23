@@ -20,8 +20,9 @@ const modelStateKey = (scope, modelname) =>
   `${MODEL_STATE_KEY_PREFIX}${scope}:${modelname}`;
 
 // Blob-storage id for a registered model's state; can't collide with a
-// draft's UUID.
-const modelStateBlobId = (modelname) => `model-state:${modelname}`;
+// draft's UUID. Encoded, so model `a`'s blob prefix doesn't match `a:b`'s.
+const modelStateBlobId = (modelname) =>
+  `model-state:${encodeURIComponent(modelname)}`;
 
 // Bytes array -> the blob it was last stored as, so a debounced auto-save
 // doesn't rewrite unchanged (possibly huge) files every time.

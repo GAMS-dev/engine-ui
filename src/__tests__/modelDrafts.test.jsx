@@ -423,6 +423,19 @@ describe('modelDrafts - registered model state', () => {
     ).toBeNull();
   });
 
+  it("keeps model a:b's blobs when model a is saved", async () => {
+    const gdx = { name: 'data.gdx', kind: 'gdx' };
+    await saveModelState('global', 'a:b', {
+      files: [{ ...gdx, bytes: new Uint8Array([1, 2]) }],
+    });
+    await saveModelState('global', 'a', {
+      files: [{ ...gdx, bytes: new Uint8Array([3]) }],
+    });
+
+    const loaded = await loadModelState('global', 'a:b');
+    expect(Array.from(loaded.files[0].bytes)).toEqual([1, 2]);
+  });
+
   it('prunes state for models no longer in the given existing-names list, and leaves the rest', async () => {
     await saveModelState('global', 'kept', { files: [] });
     await saveModelState('global', 'stale', { files: [] });
