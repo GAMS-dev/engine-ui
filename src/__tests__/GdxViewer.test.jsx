@@ -114,13 +114,15 @@ describe('GdxViewer', () => {
     toWebview.mockClear();
     fromWebview({ type: 'ready' });
     expect(toWebview).toHaveBeenCalledWith(
-      { type: 'settings', significantDigits: 3 },
+      { type: 'settings', significantDigits: 3, hideSingleElementDims: true },
       '*',
     );
 
-    rerenderWith({ settings: { significantDigits: 5 } });
+    rerenderWith({
+      settings: { significantDigits: 5, hideSingleElementDims: false },
+    });
     expect(toWebview).toHaveBeenLastCalledWith(
-      { type: 'settings', significantDigits: 5 },
+      { type: 'settings', significantDigits: 5, hideSingleElementDims: false },
       '*',
     );
   });

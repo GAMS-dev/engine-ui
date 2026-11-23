@@ -114,7 +114,7 @@ function GdxViewer({
   const reportSettings = useEffectEvent((patch) => onSettingsChange?.(patch));
   const sendSettings = useEffectEvent(() => {
     if (settings) {
-      toWebview({ type: 'settings', ...settings });
+      toWebview({ type: 'settings', hideSingleElementDims: true, ...settings });
     }
   });
 
