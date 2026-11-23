@@ -49,6 +49,7 @@ import {
   modelEditorPath,
   draftEditorPath,
   isContentAvailable,
+  includedFiles,
   stripFileExtension,
 } from '../util/util';
 import useResizableWidth from '../util/useResizableWidth';
@@ -60,7 +61,22 @@ const DRAFT_SAVE_DEBOUNCE_MS = 600;
 const EDITOR_PANE_MIN_WIDTH = 300;
 const SPLIT_DIVIDER_WIDTH = 9;
 
-const includedFiles = (files) => (files ?? []).filter((f) => !f.excluded);
+// A plain loop: several times faster than every() on large files.
+const sameBytes = (a, b) => {
+  if (!a || !b || a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const sameContent = (a, b) =>
+  a?.kind === b.kind &&
+  (a.kind === 'text' ? a.content === b.content : sameBytes(a.bytes, b.bytes));
 
 // E.g. a new project's untouched editor, not worth keeping as a draft.
 const isBlank = (files) => files.every((f) => f.kind === 'text' && !f.content);
@@ -668,14 +684,16 @@ const ModelFileEditorPage = () => {
           }
           setFiles((prev) => {
             // New result files start excluded from Run/Save; existing ones
-            // keep the user's choice.
+            // keep the user's choice, and unchanged ones stay as they are.
             const prevByName = new Map((prev ?? []).map((f) => [f.name, f]));
-            const tagged = resultFiles.map((f) => ({
-              ...f,
-              excluded: prevByName.has(f.name)
-                ? (prevByName.get(f.name).excluded ?? false)
-                : true,
-            }));
+            const tagged = resultFiles
+              .filter((f) => !sameContent(prevByName.get(f.name), f))
+              .map((f) => ({
+                ...f,
+                excluded: prevByName.has(f.name)
+                  ? (prevByName.get(f.name).excluded ?? false)
+                  : true,
+              }));
             return mergeEditorFiles(prev ?? [], tagged);
           });
           setAlertMsg('success:Job finished - results added as new tabs.');

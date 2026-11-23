@@ -34,6 +34,7 @@ import {
   isSafeFilePath,
   MAX_ZIP_TOTAL_SIZE,
   isContentAvailable,
+  includedFiles,
 } from '../util/util';
 
 // Must match .split-pane-fill's min-width and .split-divider's
@@ -586,7 +587,9 @@ const ModelFileEditor = ({
     const previousNames = previousNamesRef.current;
     const newEntry = initialFiles.find((f) => !previousNames.has(f.name));
     setFiles(ensureNonEmpty(initialFiles));
-    setDirty(true);
+    if (!sameUpload(includedFiles(files), includedFiles(initialFiles))) {
+      setDirty(true);
+    }
     if (newEntry) {
       switchActiveTab(newEntry.name);
     }

@@ -237,6 +237,9 @@ const mergeEditorFiles = (prev, incoming) => {
 // False for placeholders of files whose bytes aren't in memory.
 const isContentAvailable = (f) => f.kind !== 'oversized' && !f.omitted;
 
+// Excluded files are left out of Run/Save uploads.
+const includedFiles = (files) => (files ?? []).filter((f) => !f.excluded);
+
 // Converts the editor's files into one upload blob; a lone .zip is passed through.
 const filesToZipBlob = (files) => {
   const missing = files.find((f) => !isContentAvailable(f));
@@ -538,6 +541,7 @@ const modelEditorPath = (namespace, model) =>
 
 export {
   isContentAvailable,
+  includedFiles,
   downloadBlob,
   modelEditorPath,
   draftEditorPath,

@@ -2623,6 +2623,28 @@ describe('ModelFileEditor', () => {
       expect(screen.getByTestId('diff-original')).toHaveTextContent('x = 1; a');
     });
 
+    it('only turns dirty when merged job results change an included file', async () => {
+      const props = { onChange: () => {}, onDirtyChange: vi.fn() };
+      const gms = (content) => ({ name: 'a.gms', kind: 'text', content });
+      const lst = { name: 'a.lst', kind: 'text', content: '', excluded: true };
+      const { rerender } = render(
+        <ModelFileEditor initialFiles={[gms('x = 1;')]} {...props} />,
+      );
+
+      rerender(
+        <ModelFileEditor initialFiles={[gms('x = 1;'), lst]} {...props} />,
+      );
+      await screen.findByRole('tab', { name: /a\.lst/ });
+      expect(props.onDirtyChange).toHaveBeenLastCalledWith(false);
+
+      rerender(
+        <ModelFileEditor initialFiles={[gms('x = 2;'), lst]} {...props} />,
+      );
+      await waitFor(() =>
+        expect(props.onDirtyChange).toHaveBeenLastCalledWith(true),
+      );
+    });
+
     it('reports dirty immediately via onDirtyChange when mounted with initialDirty, before any edit happens', () => {
       const onDirtyChange = vi.fn();
       render(

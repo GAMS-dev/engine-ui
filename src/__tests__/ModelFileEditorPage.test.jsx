@@ -539,6 +539,59 @@ describe('ModelFileEditorPage', () => {
     );
   });
 
+  it('merges changed results into included files, and leaves unchanged ones as they are', async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: 'transport',
+    });
+    const zip = new JSZip();
+    zip.file('transport.gms', 'x = 1;');
+    zip.file('data.gdx', new Uint8Array([0xff, 1]));
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const resultZip = new JSZip();
+    resultZip.file('transport.gms', 'x = 2;');
+    resultZip.file('data.gdx', new Uint8Array([0xff, 1]));
+    const resultBlob = await resultZip.generateAsync({ type: 'blob' });
+    axios.get.mockImplementation((url) => {
+      if (url === 'testserver/namespaces/global/models/transport') {
+        return Promise.resolve({ data: zipBlob });
+      }
+      if (url === 'testserver/jobs/tok-1') {
+        return Promise.resolve({
+          data: { status: 10, process_status: 0, result_exists: true },
+        });
+      }
+      if (url === 'testserver/jobs/tok-1/result') {
+        return Promise.resolve({ data: resultBlob });
+      }
+      return Promise.reject(new Error('not found'));
+    });
+    axios.delete.mockResolvedValue({ data: {} });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+    const putBlob = vi.spyOn(modelDraftBlobs, 'putBlob');
+
+    render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper({ use_brokerv2: true }),
+    });
+    await screen.findByText('data.gdx');
+    await waitPastAutoSave();
+    await user.click(screen.getByRole('button', { name: /Run/i }));
+
+    await waitFor(async () => {
+      const { files } = await loadModelState(scope('global'), 'transport');
+      expect(files.find((f) => f.name === 'transport.gms').content).toBe(
+        'x = 2;',
+      );
+    });
+    expect(screen.getByText('transport.gms')).toHaveAttribute(
+      'data-excluded',
+      'false',
+    );
+    // The unchanged gdx keeps its stored bytes instead of being rewritten.
+    expect(putBlob).toHaveBeenCalledTimes(1);
+    putBlob.mockRestore();
+  });
+
   it("drops a job's late output once another model is open", async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
