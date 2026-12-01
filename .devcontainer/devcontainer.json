@@ -30,6 +30,6 @@
     }
   },
   "forwardPorts": [3000],
-  "postCreateCommand": "bun run check:bun-version && bun install && curl --proto '=https' --tlsv1.2 -LsSf https://github.com/j178/prek/releases/latest/download/prek-installer.sh | sh",
+  "postCreateCommand": "bun install && curl --proto '=https' --tlsv1.2 -LsSf https://github.com/j178/prek/releases/latest/download/prek-installer.sh | sh",
   "remoteUser": "vscode"
 }

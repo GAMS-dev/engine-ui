@@ -1,7 +1,7 @@
 FROM oven/bun:1.4.5 AS builder
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
-RUN bun run check:bun-version && bun install --frozen-lockfile
+RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
