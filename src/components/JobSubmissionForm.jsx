@@ -90,12 +90,15 @@ const JobSubmissionForm = ({ newHcJob }) => {
     (serverInfo.in_kubernetes !== true ||
       (!useRawRequests && instance?.isPool === true));
 
+  const registeredModel =
+    useRegisteredModel && registeredModelName ? registeredModelName : undefined;
+  // Without a registered model, the editor runs a new draft, which execute
+  // permission covers; opening a registered model also needs read.
   const namespacePermission =
     availableNamespaces.find((ns) => ns.name === namespace)?.permission ?? 0;
-  const editorLink = modelEditorPath(
-    namespace,
-    useRegisteredModel && registeredModelName ? registeredModelName : undefined,
-  );
+  const canOpenEditor =
+    !newHcJob && (!registeredModel || (namespacePermission & 4) === 4);
+  const editorLink = modelEditorPath(namespace, registeredModel);
 
   useEffect(() => {
     const getData = async () => {
@@ -721,7 +724,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                     Use a Registered Model?
                   </label>
                 </div>
-                {(namespacePermission & 2) === 2 && (
+                {canOpenEditor && (
                   <div className="mb-3">
                     <OpenEditorLink to={editorLink} />
                   </div>

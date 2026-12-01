@@ -29,6 +29,7 @@ import ConfirmModal from './ConfirmModal';
 import ModelFileEditor from './ModelFileEditor';
 import { InexJSONSelector } from './InexJSONSelector';
 import EnvironmentVariablesSelector from './EnvironmentVariablesSelector';
+import JobAccessGroupsSelector from './JobAccessGroupsSelector';
 import { MAX_ENV_VARS } from '../util/envVars';
 import {
   draftScope,
@@ -178,6 +179,8 @@ const optionName = (arg) =>
         .split(/[=\s]/)[0]
         .toLowerCase()
     : null;
+
+const NO_WRITE_HINT = "You don't have write permission in this namespace.";
 
 const isMainFileCandidate = (f) =>
   f.kind === 'text' && /\.(gms|py)$/i.test(f.name);
@@ -366,7 +369,7 @@ const routeKey = (...parts) => JSON.stringify(parts.map((p) => p ?? null));
 const ModelFileEditorPage = () => {
   const { namespace, modelname, draftId: routeDraftId } = useParams();
   const navigate = useNavigate();
-  const [{ server, username }] = useContext(AuthContext);
+  const [{ server, username, roles }] = useContext(AuthContext);
   const scope = draftScope(server, username, namespace);
   const [, setAlertMsg] = useContext(AlertContext);
   const [serverInfo] = useContext(ServerInfoContext);
@@ -430,6 +433,9 @@ const ModelFileEditorPage = () => {
     [setSetting],
   );
   const [namespaceUserGroups, setNamespaceUserGroups] = useState([]);
+  // Without write permission, models can be run, but not saved or deleted.
+  const [canWrite, setCanWrite] = useState(true);
+  const [accessGroups, setAccessGroups] = useState([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
   // Bumped to remount ModelFileEditor, which reads its initial* props once.
   const [editorKey, setEditorKey] = useState(0);
@@ -490,7 +496,8 @@ const ModelFileEditorPage = () => {
       : jobExecutableOf(settings);
   const runsGams = ['', 'gams'].includes(runExecutable);
   const overrides = jobOverrides(settings, runBase, runsProtected, runsGams);
-  const needsSave = (reason) => `Save the model first. ${reason}`;
+  const needsSave = (reason) =>
+    canWrite ? `Save the model first. ${reason}` : reason;
   const runBlocked =
     editsModel && savedModelSettings === null
       ? "This model's settings couldn't be loaded, so it can't be run here."
@@ -592,6 +599,32 @@ const ModelFileEditorPage = () => {
       cancelled = true;
     };
   }, [server, namespace, scope, modelname, routeDraftId, setAlertMsg]);
+
+  useEffect(() => {
+    setCanWrite(true);
+    if (roles?.includes('admin')) {
+      return;
+    }
+    let cancelled = false;
+    axios
+      .get(`${server}/namespaces/`, {
+        headers: { 'X-Fields': 'name,permissions' },
+      })
+      .then((res) => {
+        const permission =
+          res.data
+            .find((ns) => ns.name === namespace)
+            ?.permissions.find((p) => p.username === username)?.permission ?? 0;
+        if (!cancelled) {
+          setCanWrite((permission & 2) === 2);
+        }
+      })
+      // The server still refuses saves without permission.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [server, namespace, username, roles]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1067,6 +1100,7 @@ const ModelFileEditorPage = () => {
       );
       appendEntryFields(form, added, false);
 
+      accessGroups.forEach((g) => form.append('access_groups', g.value));
       if (serverInfo?.in_kubernetes === true && instance?.value) {
         form.append('labels', `instance=${instance.value}`);
       }
@@ -1289,7 +1323,14 @@ const ModelFileEditorPage = () => {
   };
 
   const isRunning = runState?.phase === 'running';
-  const canDelete = editsModel || Boolean(draftId);
+  const canDelete = (editsModel && canWrite) || Boolean(draftId);
+  const deleteHint = editsModel
+    ? canWrite
+      ? 'Delete this model from the server'
+      : NO_WRITE_HINT
+    : draftId
+      ? 'Delete this local draft'
+      : 'Nothing to delete yet';
   // A draft has no saved state on the server to reset to.
   const canReset = editsModel;
 
@@ -1317,29 +1358,23 @@ const ModelFileEditorPage = () => {
           </div>
         )}
         <div className="ms-auto d-flex flex-wrap align-items-center gap-2">
-          {effectiveModelName ? (
+          {/* A disabled button gets no hover, so its wrapper shows why. */}
+          <span title={canWrite ? undefined : NO_WRITE_HINT}>
             <Button
               size="sm"
               variant="outline-primary"
-              disabled={isSaving || files == null}
-              onClick={handleSaveExisting}
-              title="Save Model"
-              aria-label="Save Model"
+              disabled={isSaving || files == null || !canWrite}
+              onClick={
+                effectiveModelName ? handleSaveExisting : handleSaveAsNew
+              }
+              title={effectiveModelName ? 'Save Model' : 'Save as New Model'}
+              aria-label={
+                effectiveModelName ? 'Save Model' : 'Save as New Model'
+              }
             >
               <Save size={14} />
             </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline-primary"
-              disabled={isSaving || files == null}
-              onClick={handleSaveAsNew}
-              title="Save as New Model"
-              aria-label="Save as New Model"
-            >
-              <Save size={14} />
-            </Button>
-          )}
+          </span>
           <Dropdown>
             <Dropdown.Toggle
               size="sm"
@@ -1376,21 +1411,16 @@ const ModelFileEditorPage = () => {
                 </Dropdown.Item>
               )}
               <Dropdown.Divider />
-              <Dropdown.Item
-                disabled={!canDelete || isDeleting}
-                onClick={() => setShowDeleteDialog(true)}
-                className="text-danger"
-                title={
-                  effectiveModelName
-                    ? 'Delete this model from the server'
-                    : draftId
-                      ? 'Delete this local draft'
-                      : 'Nothing to delete yet'
-                }
-              >
-                <Trash2 size={14} className="me-2" />
-                Delete
-              </Dropdown.Item>
+              <div title={deleteHint}>
+                <Dropdown.Item
+                  disabled={!canDelete || isDeleting}
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="text-danger"
+                >
+                  <Trash2 size={14} className="me-2" />
+                  Delete
+                </Dropdown.Item>
+              </div>
             </Dropdown.Menu>
           </Dropdown>
           <div className="vr" />
@@ -1483,7 +1513,7 @@ const ModelFileEditorPage = () => {
                   </>
                 }
                 onClick={handleRun}
-                toggleLabel="More options (gdx, instance)"
+                toggleLabel="More options (gdx, instance, access groups)"
               >
                 <div className="model-editor-run-options">
                   <Form.Check
@@ -1519,6 +1549,14 @@ const ModelFileEditorPage = () => {
                         />
                       </div>
                     )}
+                  <div className="mt-3 small">
+                    <JobAccessGroupsSelector
+                      namespace={namespace}
+                      value={accessGroups}
+                      onChange={setAccessGroups}
+                      hideIfNoGroupsAvailable={true}
+                    />
+                  </div>
                 </div>
               </SplitButton>
             </span>

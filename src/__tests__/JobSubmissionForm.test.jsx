@@ -1097,7 +1097,7 @@ describe('JobSubmissionForm', () => {
     expect(screen.getByRole('button', { name: /Submit Job/i })).toBeEnabled();
   });
 
-  it('offers "Open Editor (Beta)" for a namespace with write permission, linking to a new draft by default', async () => {
+  it('offers "Open Editor (Beta)" linking to a new draft by default', async () => {
     mockAxiosGet();
     render(<JobSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
     await waitFor(() => screen.findByText(/Submit Job/));
@@ -1126,16 +1126,16 @@ describe('JobSubmissionForm', () => {
     );
   });
 
-  it('does not offer "Open Editor" for a namespace without write permission', async () => {
+  it('offers "Open Editor" to run a job without write permission', async () => {
     mockAxiosGet({
       'testserver/namespaces/': () =>
         Promise.resolve({
           status: 200,
           data: [
             {
-              // execute + read, no write
+              // execute only
               name: 'test_namespace',
-              permissions: [{ username: 'admin', permission: 5 }],
+              permissions: [{ username: 'admin', permission: 1 }],
             },
           ],
         }),
@@ -1149,6 +1149,25 @@ describe('JobSubmissionForm', () => {
     });
     await waitFor(() => screen.findByText(/Submit Job/));
 
+    expect(screen.getByRole('link', { name: /Open Editor/i })).toHaveAttribute(
+      'href',
+      '/models/test_namespace/drafts/new/editor',
+    );
+
+    // Opening a registered model also needs read permission.
+    await user.click(screen.getByLabelText(/Use a Registered Model\?/i));
+    await screen.findByLabelText(/Select a Model/i);
+    expect(
+      screen.queryByRole('link', { name: /Open Editor/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('doesn\'t offer "Open Editor" for a Hypercube job', async () => {
+    mockAxiosGet();
+    render(<JobSubmissionForm newHcJob={true} />, {
+      wrapper: AllProvidersWrapperDefault,
+    });
+    await waitFor(() => screen.findByText(/Submit Job/));
     expect(
       screen.queryByRole('link', { name: /Open Editor/i }),
     ).not.toBeInTheDocument();

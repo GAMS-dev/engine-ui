@@ -1518,7 +1518,8 @@ describe('ModelFileEditorPage', () => {
   });
 
   describe('running a registered model with unsaved changes', () => {
-    const renderRegistered = async (meta = {}) => {
+    // A namespace `permission` logs in as a non-admin with it.
+    const renderRegistered = async (meta = {}, { permission, groups } = {}) => {
       vi.mocked(useParams).mockReturnValue({
         namespace: 'global',
         modelname: 'transport',
@@ -1534,11 +1535,27 @@ describe('ModelFileEditorPage', () => {
         if (url === 'testserver/namespaces/global') {
           return Promise.resolve({ data: [{ arguments: ['lo=3'], ...meta }] });
         }
+        if (url === 'testserver/namespaces/') {
+          return Promise.resolve({
+            data: [
+              {
+                name: 'global',
+                permissions: [{ username: 'admin', permission }],
+              },
+            ],
+          });
+        }
+        if (url === 'testserver/namespaces/global/user-groups' && groups) {
+          return Promise.resolve({ data: groups.map((label) => ({ label })) });
+        }
         return Promise.reject(new Error('not found'));
       });
       axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
       render(<ModelFileEditorPage />, {
-        wrapper: defaultWrapper({ use_brokerv2: true }),
+        wrapper: defaultWrapper({
+          use_brokerv2: true,
+          ...(permission != null && { roles: ['user'] }),
+        }),
       });
       await screen.findByText('Other.GMS');
     };
@@ -1624,6 +1641,58 @@ describe('ModelFileEditorPage', () => {
         ),
       ).toHaveLength(1);
       expect(axios.post.mock.calls[0][1].get('data')).toBeNull();
+    });
+
+    it("runs, but doesn't save or delete, a model without write permission", async () => {
+      await renderRegistered({}, { permission: 5 });
+      const save = screen.getByRole('button', { name: 'Save Model' });
+      await waitFor(() => expect(save).toBeDisabled());
+      expect(save.closest('span[title]')).toHaveAttribute(
+        'title',
+        expect.stringMatching(/write permission/),
+      );
+      await openMoreActions(user);
+      const remove = screen.getByRole('button', { name: 'Delete' });
+      expect(remove).toHaveClass('disabled');
+      expect(remove.closest('[title]')).toHaveAttribute(
+        'title',
+        expect.stringMatching(/write permission/),
+      );
+
+      const args = screen.getByPlaceholderText(/Command line arguments/);
+      await user.type(args, ',lo=2');
+      const run = screen.getByRole('button', { name: /^Run$/i });
+      expect(run).toBeDisabled();
+      // Saving isn't an option here.
+      expect(run.closest('span[title]')).toHaveAttribute(
+        'title',
+        expect.stringMatching(/^A job can't/),
+      );
+      await user.clear(args);
+      await user.type(args, 'lo=3,--x=1');
+      await user.click(run);
+
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+      expect(axios.patch).not.toHaveBeenCalled();
+      expect(axios.post.mock.calls[0][1].getAll('arguments')).toEqual([
+        '--x=1',
+        'gdx=transport.gdx',
+      ]);
+    });
+
+    it('sends the selected access groups with the job', async () => {
+      await renderRegistered({}, { groups: ['team-a'] });
+      await user.click(screen.getByRole('button', { name: /More options/i }));
+      await selectEvent.select(
+        await screen.findByLabelText('Select access groups'),
+        'team-a',
+      );
+      await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+      expect(axios.post.mock.calls[0][1].getAll('access_groups')).toEqual([
+        'team-a',
+      ]);
     });
 
     it('asks to save first when an environment variable is removed', async () => {
