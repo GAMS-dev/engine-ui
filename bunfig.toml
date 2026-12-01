@@ -1,0 +1,9 @@
+[install]
+# Don't install versions published less than 3 days ago, so a compromised
+# release is usually caught and pulled before it reaches us.
+minimumReleaseAge = 259200
+
+[run]
+# Run the scripts and their tools (Vite, Vitest, ESLint, Prettier) on Bun
+# instead of Node.js.
+bun = true

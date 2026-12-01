@@ -7,6 +7,22 @@ stages:
   - lint
   - test
 
+variables:
+  BUILD_IMAGE_TAG: latest
+
+# A branch whose .ci/Dockerfile differs from master's builds and uses a build
+# image tagged with its name, so that master and the other branches keep
+# using :latest until the change is merged.
+.rules:
+  own_build_image: &own_build_image
+    if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
+    changes:
+      paths:
+        - .ci/Dockerfile
+      compare_to: refs/heads/master
+    variables:
+      BUILD_IMAGE_TAG: $CI_COMMIT_REF_SLUG
+
 build_build_image:
   services:
     - docker:24-dind
@@ -17,32 +33,38 @@ build_build_image:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
   script:
     - cd .ci
-    - docker build -t $CI_REGISTRY_IMAGE/buildimage:latest .
-    - docker push $CI_REGISTRY_IMAGE/buildimage:latest
+    - docker build -t $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG .
+    - docker push $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG
   rules:
     - if: '$CI_PIPELINE_SOURCE != "push"'
       when: never
-    - changes:
+    - *own_build_image
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
         - .ci/Dockerfile
 
 lint:
-  image: $CI_REGISTRY_IMAGE/buildimage:latest
+  image: $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG
   stage: lint
-  before_script: deno install --frozen
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+    - *own_build_image
+    - when: on_success
+  before_script: bun install --frozen-lockfile
   script:
     - SKIP='check-format, lint-files' prek run --all-files
-    - deno task format:check
-    # - deno task lint
-    - deno run -A eslint-wrapper.ts --max-warnings 0 ./src
+    - bun run format:check
+    - bun run lint
   variables:
     PREK_HOME: ${CI_PROJECT_DIR}/.cache/prek
-    DENO_DIR: ${CI_PROJECT_DIR}/.cache/deno
+    BUN_INSTALL_CACHE_DIR: ${CI_PROJECT_DIR}/.cache/bun
   cache:
     - key:
         files:
-          - deno.lock
+          - bun.lock
       paths:
-        - .cache/deno
+        - .cache/bun
     - key:
         files:
           - .pre-commit-config.yaml
@@ -50,10 +72,15 @@ lint:
         - .cache/prek
 
 test:
-  image: $CI_REGISTRY_IMAGE/buildimage:latest
+  image: $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG
   stage: test
-  before_script: deno install --frozen
-  script: deno task test:ci
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+    - *own_build_image
+    - when: on_success
+  before_script: bun install --frozen-lockfile
+  script: bun run test:ci
   coverage: /All files(?:[^|]*\|){4}\s*(\S+)/
   artifacts:
     expire_in: 1 week
@@ -67,13 +94,13 @@ test:
         coverage_format: cobertura
         path: coverage/cobertura-coverage.xml
   variables:
-    DENO_DIR: ${CI_PROJECT_DIR}/.cache/deno
+    BUN_INSTALL_CACHE_DIR: ${CI_PROJECT_DIR}/.cache/bun
   cache:
     - key:
         files:
-          - deno.lock
+          - bun.lock
       paths:
-        - .cache/deno
+        - .cache/bun
 
 cors_test:
   services:

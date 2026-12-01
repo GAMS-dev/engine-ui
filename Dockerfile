@@ -1,9 +1,9 @@
-FROM denoland/deno:debian-2.7.10 AS builder
+FROM oven/bun:1.4.5 AS builder
 WORKDIR /app
-COPY package.json deno.lock ./
-RUN deno install --frozen
+COPY package.json bun.lock bunfig.toml ./
+RUN bun install --frozen-lockfile
 COPY . .
-RUN deno task build
+RUN bun run build
 
 FROM nginx/nginx-unprivileged:1.30-alpine-slim
 USER root
