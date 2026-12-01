@@ -19,6 +19,7 @@ import {
   deriveRunFileName,
   stripFileExtension,
   modelEditorPath,
+  splitCommaList,
 } from '../util/util';
 import { OpenEditorLink } from './OpenEditor';
 import JobAccessGroupsSelector from './JobAccessGroupsSelector';
@@ -363,14 +364,11 @@ const JobSubmissionForm = ({ newHcJob }) => {
       }
     }
 
-    optionalArgs.forEach((el) => {
-      if (el.value !== '') {
-        const value = el.value.trim().split(',');
-        for (let i = 0; i < value.length; i++) {
-          jobSubmissionForm.append(el.key, value[i].trim());
-        }
-      }
-    });
+    optionalArgs.forEach((el) =>
+      splitCommaList(el.value).forEach((value) =>
+        jobSubmissionForm.append(el.key, value),
+      ),
+    );
     if (inexJSON !== '') {
       jobSubmissionForm.append('inex_string', inexJSON);
     }

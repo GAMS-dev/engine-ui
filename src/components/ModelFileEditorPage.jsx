@@ -28,6 +28,8 @@ import ClipLoader from './ThemedClipLoader';
 import ConfirmModal from './ConfirmModal';
 import ModelFileEditor from './ModelFileEditor';
 import { InexJSONSelector } from './InexJSONSelector';
+import EnvironmentVariablesSelector from './EnvironmentVariablesSelector';
+import { MAX_ENV_VARS } from '../util/envVars';
 import {
   draftScope,
   listDrafts,
@@ -51,6 +53,9 @@ import {
   isContentAvailable,
   includedFiles,
   stripFileExtension,
+  jobExecutableForRunFile,
+  deriveRunFileName,
+  splitCommaList,
 } from '../util/util';
 import useResizableWidth from '../util/useResizableWidth';
 
@@ -66,6 +71,9 @@ const sameBytes = (a, b) => {
   if (!a || !b || a.length !== b.length) {
     return false;
   }
+  if (a === b) {
+    return true;
+  }
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) {
       return false;
@@ -74,9 +82,14 @@ const sameBytes = (a, b) => {
   return true;
 };
 
+// Oversized files (never loaded) are told apart by size only.
 const sameContent = (a, b) =>
   a?.kind === b.kind &&
-  (a.kind === 'text' ? a.content === b.content : sameBytes(a.bytes, b.bytes));
+  (a.kind === 'text'
+    ? a.content === b.content
+    : a.kind === 'oversized'
+      ? a.size === b.size
+      : sameBytes(a.bytes, b.bytes));
 
 // E.g. a new project's untouched editor, not worth keeping as a draft.
 const isBlank = (files) => files.every((f) => f.kind === 'text' && !f.content);
@@ -108,7 +121,12 @@ const MAIN_FILE_SELECT_STYLES = {
 const DEFAULT_SETTINGS = {
   activeName: '',
   groupColors: {},
+  mainFileName: '',
+  // As stored with a registered model.
+  jobExecutable: '',
   clArgs: '',
+  // JSON object, as sent to Engine.
+  env: '',
   includeGdx: true,
   textEntries: '',
   streamEntries: '',
@@ -130,15 +148,63 @@ const pickSettings = (record) =>
 
 const toOption = (value) => ({ value, label: value });
 
+// The settings Save stores with a registered model, serialized to tell
+// whether they changed since.
+const MODEL_SETTING_KEYS = [
+  'mainFileName',
+  'clArgs',
+  'env',
+  'textEntries',
+  'streamEntries',
+  'inexJSON',
+  'protectModelFiles',
+  'userGroups',
+];
+const serializeModelSettings = (settings) =>
+  JSON.stringify(MODEL_SETTING_KEYS.map((key) => settings[key]));
+const parseModelSettings = (serialized) => {
+  const values = JSON.parse(serialized);
+  return Object.fromEntries(
+    MODEL_SETTING_KEYS.map((key, i) => [key, values[i]]),
+  );
+};
+
+// An option's name, e.g. `lo` for `lo=2`, `-LO=2` or `/lo 2`; null for a flag
+// without a value, which can't override anything.
+const optionName = (arg) =>
+  /[=\s]/.test(arg)
+    ? arg
+        .replace(/^[-/](?!-)/, '')
+        .split(/[=\s]/)[0]
+        .toLowerCase()
+    : null;
+
+const isMainFileCandidate = (f) =>
+  f.kind === 'text' && /\.(gms|py)$/i.test(f.name);
+
+// A custom executable (e.g. set in the model form) is kept; otherwise it
+// follows the main file.
+const jobExecutableOf = (settings) =>
+  ['', 'gams', 'python'].includes(settings.jobExecutable)
+    ? jobExecutableForRunFile(settings.mainFileName)
+    : settings.jobExecutable;
+
+// Engine assumes <model>.gms (case-sensitively) unless `run` names another.
+const runOverride = (model, mainFileName) =>
+  mainFileName && mainFileName !== `${model}.gms` ? mainFileName : null;
+
 // Resolves to { files: null } when the archive can't be loaded.
+const fetchModelFiles = (server, namespace, modelname) =>
+  axios
+    .get(
+      `${server}/namespaces/${encodeURIComponent(namespace)}/models/${encodeURIComponent(modelname)}`,
+      { responseType: 'blob' },
+    )
+    .then((res) => unzipArchive(res.data));
+
 const fetchServerModel = async (server, namespace, modelname) => {
   const [filesRes, metaRes] = await Promise.allSettled([
-    axios
-      .get(
-        `${server}/namespaces/${encodeURIComponent(namespace)}/models/${encodeURIComponent(modelname)}`,
-        { responseType: 'blob' },
-      )
-      .then((res) => unzipArchive(res.data)),
+    fetchModelFiles(server, namespace, modelname),
     axios.get(`${server}/namespaces/${encodeURIComponent(namespace)}`, {
       params: { model: modelname },
       headers: { 'X-Fields': '*' },
@@ -146,27 +212,87 @@ const fetchServerModel = async (server, namespace, modelname) => {
   ]);
   const meta =
     metaRes.status === 'fulfilled' ? metaRes.value.data[0] : undefined;
+  const settings = meta
+    ? {
+        ...DEFAULT_SETTINGS,
+        mainFileName: meta.run || `${modelname}.gms`,
+        jobExecutable: meta.job_executable ?? '',
+        clArgs: (meta.arguments ?? []).join(','),
+        env: meta.env ? JSON.stringify(meta.env) : '',
+        textEntries: (meta.text_entries ?? []).join(','),
+        streamEntries: (meta.stream_entries ?? []).join(','),
+        // In the shape InexJSONSelector emits, so opening it changes nothing.
+        inexJSON: meta.inex
+          ? JSON.stringify({
+              type: meta.inex.type,
+              files: meta.inex.files,
+              globbing_enabled: meta.inex.globbing_enabled,
+            })
+          : '',
+        protectModelFiles: meta.protect_model_files === true,
+        userGroups: (meta.user_groups ?? []).map(toOption),
+      }
+    : undefined;
   return {
     files: filesRes.status === 'fulfilled' ? filesRes.value : null,
-    settings: meta
-      ? {
-          ...DEFAULT_SETTINGS,
-          clArgs: (meta.arguments ?? []).join(' '),
-          textEntries: (meta.text_entries ?? []).join(','),
-          streamEntries: (meta.stream_entries ?? []).join(','),
-          inexJSON: meta.inex ? JSON.stringify(meta.inex) : '',
-          protectModelFiles: meta.protect_model_files === true,
-          userGroups: (meta.user_groups ?? []).map(toOption),
-        }
-      : DEFAULT_SETTINGS,
+    // Both undefined when the model's settings couldn't be loaded.
+    settings,
+    savedModelSettings: settings && serializeModelSettings(settings),
   };
 };
 
-const splitEntries = (value) =>
-  value
-    .split(',')
-    .map((e) => e.trim())
-    .filter(Boolean);
+const parseEnv = (env) => (env ? JSON.parse(env) : {});
+
+// What a job adds to a registered model's settings `base` to run with
+// `settings`. A job can only append arguments, add or change environment
+// variables, add entries, and add an inex filter to a model without one
+// (it filters after the model's), so anything else needs the model saved
+// first (`blocked` says why).
+const jobOverrides = (settings, base, isProtected, runsGams) => {
+  const baseArgs = splitCommaList(base.clArgs);
+  const currentArgs = splitCommaList(settings.clArgs);
+  const args = currentArgs.slice(baseArgs.length);
+  const baseOptions = baseArgs.map(optionName).filter(Boolean);
+  const appendsArgs =
+    baseArgs.every((arg, i) => currentArgs[i] === arg) &&
+    !args.some((arg) => baseOptions.includes(optionName(arg)));
+  const baseEnv = parseEnv(base.env);
+  const currentEnv = parseEnv(settings.env);
+  const env = Object.fromEntries(
+    Object.entries(currentEnv).filter(([key, value]) => baseEnv[key] !== value),
+  );
+  const added = (key) =>
+    splitCommaList(settings[key]).filter(
+      (e) => !splitCommaList(base[key]).includes(e),
+    );
+  const removesSome =
+    !appendsArgs ||
+    Object.keys(baseEnv).some((key) => !(key in currentEnv)) ||
+    ['textEntries', 'streamEntries'].some((key) =>
+      splitCommaList(base[key]).some(
+        (e) => !splitCommaList(settings[key]).includes(e),
+      ),
+    ) ||
+    (base.inexJSON !== '' && settings.inexJSON !== base.inexJSON);
+  // Engine ignores a protected model's job env, and only takes -- arguments
+  // for GAMS.
+  const exceedsProtection =
+    isProtected &&
+    (args.some((arg) => !runsGams || !arg.startsWith('--')) ||
+      Object.keys(env).length > 0);
+  return {
+    args,
+    env: Object.keys(env).length > 0 ? JSON.stringify(env) : '',
+    textEntries: added('textEntries').join(','),
+    streamEntries: added('streamEntries').join(','),
+    inexJSON: base.inexJSON === '' ? settings.inexJSON : '',
+    blocked: removesSome
+      ? "A job can't change, remove or override the model's arguments, remove its environment variables or entries, or change its inex filter."
+      : exceedsProtection
+        ? "A job for a model with protected files can't set environment variables, and can only add -- arguments when it runs with GAMS."
+        : '',
+  };
+};
 
 // Appends `values` under `field`, or the `clearField` flag when empty.
 const appendOrClear = (form, field, values, clearField) => {
@@ -183,13 +309,13 @@ const appendEntryFields = (form, settings, withDeleteSentinels) => {
   appendOrClear(
     form,
     'text_entries',
-    splitEntries(settings.textEntries),
+    splitCommaList(settings.textEntries),
     withDeleteSentinels && 'delete_text_entries',
   );
   appendOrClear(
     form,
     'stream_entries',
-    splitEntries(settings.streamEntries),
+    splitCommaList(settings.streamEntries),
     withDeleteSentinels && 'delete_stream_entries',
   );
   appendOrClear(
@@ -200,8 +326,32 @@ const appendEntryFields = (form, settings, withDeleteSentinels) => {
   );
 };
 
-const appendModelFields = (form, settings, withDeleteSentinels) => {
+const appendModelFields = (form, settings, withDeleteSentinels, modelName) => {
   appendEntryFields(form, settings, withDeleteSentinels);
+  appendOrClear(
+    form,
+    'arguments',
+    splitCommaList(settings.clArgs),
+    withDeleteSentinels && 'delete_arguments',
+  );
+  appendOrClear(
+    form,
+    'run',
+    [runOverride(modelName, settings.mainFileName)].filter(Boolean),
+    withDeleteSentinels && 'delete_run',
+  );
+  appendOrClear(
+    form,
+    'env',
+    [settings.env].filter(Boolean),
+    withDeleteSentinels && 'delete_env',
+  );
+  appendOrClear(
+    form,
+    'job_executable',
+    [jobExecutableOf(settings)].filter(Boolean),
+    withDeleteSentinels && 'delete_job_executable',
+  );
   form.append('protect_model_files', settings.protectModelFiles);
   appendOrClear(
     form,
@@ -227,6 +377,7 @@ const ModelFileEditorPage = () => {
   const {
     activeName,
     groupColors,
+    mainFileName,
     clArgs,
     includeGdx,
     inexJSON,
@@ -248,12 +399,25 @@ const ModelFileEditorPage = () => {
     (value) => setSetting('activeName', value),
     [setSetting],
   );
+  const setMainFileName = useCallback(
+    (value) => setSetting('mainFileName', value),
+    [setSetting],
+  );
   const setGroupColors = useCallback(
     (value) => setSetting('groupColors', value),
     [setSetting],
   );
   const setInexJSON = useCallback(
     (value) => setSetting('inexJSON', value),
+    [setSetting],
+  );
+  // Rows with errors are shown in the selector and left out of `value`.
+  const envValidRef = useRef(true);
+  const setEnv = useCallback(
+    (value, isValid) => {
+      envValidRef.current = isValid;
+      setSetting('env', value);
+    },
     [setSetting],
   );
   const gdxSettings = useMemo(
@@ -269,7 +433,6 @@ const ModelFileEditorPage = () => {
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
   // Bumped to remount ModelFileEditor, which reads its initial* props once.
   const [editorKey, setEditorKey] = useState(0);
-  const [mainFileName, setMainFileName] = useState('');
   const [projectName, setProjectName] = useState('New Model');
   const [draftId, setDraftId] = useState(null);
   // The route whose content is in memory, so the load effect skips routes
@@ -292,9 +455,11 @@ const ModelFileEditorPage = () => {
   const [savedAsModelName, setSavedAsModelName] = useState('');
   // The files as uploaded by the latest successful save.
   const [savedFiles, setSavedFiles] = useState(null);
-  // Only shown for registered models; a draft's italic title already marks
-  // it as unsaved.
+  // File changes; with settingsDirty only shown for registered models, as a
+  // draft's italic title already marks it as unsaved.
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  // serializeModelSettings of the model's settings as last saved.
+  const [savedModelSettings, setSavedModelSettings] = useState(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
@@ -302,6 +467,36 @@ const ModelFileEditorPage = () => {
   const [showSettings, setShowSettings] = useState(false);
 
   const effectiveModelName = modelname || savedAsModelName;
+  const editsModel = Boolean(effectiveModelName);
+  const settingsDirty =
+    editsModel &&
+    savedModelSettings !== null &&
+    serializeModelSettings(settings) !== savedModelSettings;
+  const isUnsaved = hasUnsavedChanges || settingsDirty;
+  // A registered model's job runs with its saved settings, plus overrides.
+  const runBase =
+    savedModelSettings !== null
+      ? parseModelSettings(savedModelSettings)
+      : settings;
+  // A protected model's jobs can't overwrite its files or change how it runs.
+  const runsProtected =
+    Boolean(effectiveModelName) && runBase.protectModelFiles;
+  const changesRunFile =
+    Boolean(effectiveModelName) && mainFileName !== runBase.mainFileName;
+  // A registered model's own executable, unless the job runs another file.
+  const runExecutable =
+    !effectiveModelName || changesRunFile
+      ? jobExecutableForRunFile(mainFileName)
+      : jobExecutableOf(settings);
+  const runsGams = ['', 'gams'].includes(runExecutable);
+  const overrides = jobOverrides(settings, runBase, runsProtected, runsGams);
+  const needsSave = (reason) => `Save the model first. ${reason}`;
+  const runBlocked =
+    editsModel && savedModelSettings === null
+      ? "This model's settings couldn't be loaded, so it can't be run here."
+      : overrides.blocked && needsSave(overrides.blocked);
+  // gdx= is a GAMS argument, and a protected model only accepts -- ones.
+  const gdxAllowed = runsGams && !runsProtected;
 
   const [instancesLoaded, setInstancesLoaded] = useState(false);
   const [availableInstances, setAvailableInstances] = useState([]);
@@ -365,6 +560,7 @@ const ModelFileEditorPage = () => {
             files: persisted.files,
             settings: pickSettings(persisted),
             dirty: persisted.dirty === true,
+            savedModelSettings: persisted.savedModelSettings,
           };
         } else {
           session = await fetchServerModel(server, namespace, modelname);
@@ -388,6 +584,7 @@ const ModelFileEditorPage = () => {
       setLoadFailed(session.loadFailed ?? false);
       setSavedAsModelName('');
       setHasUnsavedChanges(session.dirty ?? false);
+      setSavedModelSettings(session.savedModelSettings ?? null);
       setIsLoadingFiles(false);
     };
     load();
@@ -418,27 +615,30 @@ const ModelFileEditorPage = () => {
   ].map(toOption);
 
   // Excluded files won't be uploaded, so they can't be the main file.
-  const gmsFiles = (files ?? []).filter(
-    (f) =>
-      f.kind === 'text' && f.name.toLowerCase().endsWith('.gms') && !f.excluded,
+  const mainFileCandidates = (files ?? []).filter(
+    (f) => isMainFileCandidate(f) && !f.excluded,
   );
-  const hasExcludedGmsFile =
-    gmsFiles.length === 0 &&
-    (files ?? []).some(
-      (f) => f.kind === 'text' && f.name.toLowerCase().endsWith('.gms'),
-    );
+  const hasExcludedMainFile =
+    mainFileCandidates.length === 0 && (files ?? []).some(isMainFileCandidate);
 
   useEffect(() => {
-    if (gmsFiles.length === 0) {
-      setMainFileName('');
+    if (mainFileCandidates.length === 0) {
+      // Kept while a model's files failed to load, as it still runs as saved.
+      if (!loadFailed) {
+        setMainFileName('');
+      }
       return;
     }
-    if (gmsFiles.some((f) => f.name === mainFileName)) {
+    if (mainFileCandidates.some((f) => f.name === mainFileName)) {
       return;
     }
-    const preferred = effectiveModelName ? `${effectiveModelName}.gms` : null;
-    const match = preferred && gmsFiles.find((f) => f.name === preferred);
-    setMainFileName((match ?? gmsFiles[0]).name);
+    const names = mainFileCandidates.map((f) => f.name);
+    const preferred = `${effectiveModelName}.gms`;
+    setMainFileName(
+      effectiveModelName && names.includes(preferred)
+        ? preferred
+        : deriveRunFileName(names),
+    );
     // Only re-derive when the candidates change, not when the user picks one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, effectiveModelName]);
@@ -528,10 +728,10 @@ const ModelFileEditorPage = () => {
   // Auto-saves a registered model's editor state, so a reload resumes it.
   useEffect(() => {
     if (
-      !effectiveModelName ||
+      !editsModel ||
       files == null ||
       isLoadingFiles ||
-      (loadFailed && !hasUnsavedChanges)
+      (loadFailed && !isUnsaved)
     ) {
       return;
     }
@@ -541,12 +741,14 @@ const ModelFileEditorPage = () => {
           ...settings,
           files,
           // Lets the Models list flag models with unsaved changes.
-          dirty: hasUnsavedChanges,
+          dirty: isUnsaved,
+          savedModelSettings,
         }),
       );
     }, DRAFT_SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [
+    editsModel,
     effectiveModelName,
     scope,
     files,
@@ -554,6 +756,8 @@ const ModelFileEditorPage = () => {
     loadFailed,
     settings,
     hasUnsavedChanges,
+    isUnsaved,
+    savedModelSettings,
     saveLocally,
   ]);
 
@@ -773,31 +977,95 @@ const ModelFileEditorPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runState?.token, runState?.phase, server, setAlertMsg]);
 
+  // A registered model's files as saved, or null when they can't be loaded.
+  const loadSavedFiles = async () => {
+    return fetchModelFiles(server, namespace, effectiveModelName).catch(
+      () => null,
+    );
+  };
+
+  // Appends the files a registered model's job needs on top of the saved
+  // ones; resolves to why it can't, if so.
+  const appendJobData = async (form) => {
+    if (!hasUnsavedChanges) {
+      return '';
+    }
+    const saved = await loadSavedFiles();
+    if (!saved) {
+      return "Couldn't load the model's saved files to compare against.";
+    }
+    const savedByName = new Map(saved.map((f) => [f.name, f]));
+    const included = includedFiles(files);
+    const removed = saved.filter(
+      (f) => !included.some((g) => g.name === f.name),
+    );
+    if (removed.length > 0) {
+      return needsSave(
+        `A job can't remove the model's files (${removed.map((f) => f.name).join(', ')}).`,
+      );
+    }
+    const data = included.filter(
+      (f) => !sameContent(savedByName.get(f.name), f),
+    );
+    const overwritten = data.filter((f) => savedByName.has(f.name));
+    if (runsProtected && overwritten.length > 0) {
+      return `This model's files are protected, so a job can't overwrite ${overwritten.map((f) => f.name).join(', ')}.`;
+    }
+    if (data.length > 0) {
+      form.append('data', await filesToZipBlob(data), 'data.zip');
+    }
+    return '';
+  };
+
   const handleRun = async () => {
-    if (!mainFileName || files == null) {
+    if (!mainFileName || files == null || runBlocked) {
       return;
     }
     setIsSubmittingRun(true);
     setRunError('');
     try {
-      const modelData = await filesToZipBlob(includedFiles(files));
-      const model = stripFileExtension(mainFileName);
+      const mainBaseName = stripFileExtension(mainFileName);
+      const gdxArgs =
+        includeGdx && gdxAllowed ? [`gdx=${mainBaseName}.gdx`] : [];
       const form = new FormData();
       form.append('namespace', namespace);
-      form.append('model', model);
-      // Engine only assumes <model>.gms, case-sensitively.
-      if (mainFileName !== `${model}.gms`) {
-        form.append('run', mainFileName);
+      // Fields a registered model's job may add, or a draft's job needs.
+      let added = { ...settings, args: splitCommaList(clArgs) };
+      if (effectiveModelName) {
+        form.append('model', effectiveModelName);
+        const problem = await appendJobData(form);
+        if (problem) {
+          setRunError(problem);
+          return;
+        }
+        added = overrides;
+      } else {
+        form.append('model', mainBaseName);
+        const modelData = await filesToZipBlob(includedFiles(files));
+        form.append('model_data', modelData, 'model.zip');
       }
-      form.append('model_data', modelData, 'model.zip');
-      form.append('stdout_filename', 'log_stdout.txt');
-
-      const argTokens = clArgs.trim() ? clArgs.trim().split(/\s+/) : [];
-      if (includeGdx) {
-        argTokens.push(`gdx=${model}.gdx`);
+      // A protected model's jobs can't set these.
+      if (!runsProtected) {
+        if (
+          effectiveModelName
+            ? changesRunFile
+            : mainFileName !== `${mainBaseName}.gms`
+        ) {
+          form.append('run', mainFileName);
+          form.append(
+            'job_executable',
+            jobExecutableForRunFile(mainFileName) || 'gams',
+          );
+        }
+        if (added.env) {
+          form.append('env', added.env);
+        }
+        form.append('stdout_filename', 'log_stdout.txt');
       }
-      argTokens.forEach((arg) => form.append('arguments', arg));
-      appendEntryFields(form, settings, false);
+      [...added.args, ...gdxArgs].forEach((arg) =>
+        form.append('arguments', arg),
+      );
+      appendEntryFields(form, added, false);
 
       if (serverInfo?.in_kubernetes === true && instance?.value) {
         form.append('labels', `instance=${instance.value}`);
@@ -874,6 +1142,10 @@ const ModelFileEditorPage = () => {
   // Resolves to the uploaded files, or null when there are none to upload.
   const uploadModel = async (method, modelName, withDeleteSentinels) => {
     const uploaded = files;
+    const uploadedSettings = settings;
+    // Unless they were loaded, the model's settings would be overwritten
+    // with the editor's defaults, so only its files are saved.
+    const withSettings = method === 'post' || savedModelSettings !== null;
     if (includedFiles(uploaded).length === 0) {
       setAlertMsg('Add at least one file before saving.');
       return null;
@@ -884,12 +1156,17 @@ const ModelFileEditorPage = () => {
       await filesToZipBlob(includedFiles(uploaded)),
       'model.zip',
     );
-    appendModelFields(form, settings, withDeleteSentinels);
+    if (withSettings) {
+      appendModelFields(form, uploadedSettings, withDeleteSentinels, modelName);
+    }
     await axios[method](
       `${server}/namespaces/${encodeURIComponent(namespace)}/models/${encodeURIComponent(modelName)}`,
       form,
       { headers: { 'Content-Type': 'multipart/form-data' } },
     );
+    if (withSettings) {
+      setSavedModelSettings(serializeModelSettings(uploadedSettings));
+    }
     return uploaded;
   };
 
@@ -898,7 +1175,11 @@ const ModelFileEditorPage = () => {
     try {
       const uploaded = await uploadModel('patch', effectiveModelName, true);
       if (uploaded) {
-        setAlertMsg('success:Model files saved!');
+        setAlertMsg(
+          savedModelSettings === null
+            ? "success:Model files saved - its settings couldn't be loaded, so they weren't changed."
+            : 'success:Model files saved!',
+        );
         setSavedFiles(uploaded);
       }
     } catch (err) {
@@ -987,8 +1268,9 @@ const ModelFileEditorPage = () => {
       await deleteModelState(scope, effectiveModelName);
       setLoadFailed(false);
       setFiles(serverModel.files);
-      setSettings(serverModel.settings);
+      setSettings(serverModel.settings ?? DEFAULT_SETTINGS);
       setHasUnsavedChanges(false);
+      setSavedModelSettings(serverModel.savedModelSettings ?? null);
       setEditorKey((k) => k + 1);
       setAlertMsg('success:Editor reset to the latest saved version.');
     } finally {
@@ -996,10 +1278,20 @@ const ModelFileEditorPage = () => {
     }
   };
 
+  const closeSettings = () => {
+    setShowSettings(false);
+    if (!envValidRef.current) {
+      setAlertMsg(
+        `Check the environment variables: rows with errors are left out, and at most ${MAX_ENV_VARS} are allowed.`,
+      );
+      envValidRef.current = true;
+    }
+  };
+
   const isRunning = runState?.phase === 'running';
-  const canDelete = Boolean(effectiveModelName || draftId);
+  const canDelete = editsModel || Boolean(draftId);
   // A draft has no saved state on the server to reset to.
-  const canReset = Boolean(effectiveModelName);
+  const canReset = editsModel;
 
   return (
     <div className="model-editor-page d-flex flex-column">
@@ -1008,7 +1300,7 @@ const ModelFileEditorPage = () => {
           // Models can't be renamed, so the name is plain text here.
           <h5 className="mb-0 me-2">
             {namespace}/{effectiveModelName}
-            {hasUnsavedChanges && '*'}
+            {isUnsaved && '*'}
           </h5>
         ) : (
           // Italic marks the draft as unsaved.
@@ -1102,15 +1394,23 @@ const ModelFileEditorPage = () => {
             </Dropdown.Menu>
           </Dropdown>
           <div className="vr" />
-          {gmsFiles.length > 1 && (
-            <div style={{ minWidth: 180 }}>
+          {mainFileCandidates.length > 1 && (
+            <div
+              style={{ minWidth: 180 }}
+              title={
+                runsProtected
+                  ? 'A model with protected files always runs its own main file'
+                  : undefined
+              }
+            >
               <Select
                 inputId="mainFile"
+                isDisabled={runsProtected}
                 isClearable={false}
                 isSearchable={true}
                 value={{ value: mainFileName, label: mainFileName }}
                 onChange={(selected) => setMainFileName(selected.value)}
-                options={gmsFiles.map((f) => ({
+                options={mainFileCandidates.map((f) => ({
                   value: f.name,
                   label: f.name,
                 }))}
@@ -1122,8 +1422,7 @@ const ModelFileEditorPage = () => {
           <Form.Control
             size="sm"
             style={{ width: 200 }}
-            placeholder="Arguments"
-            title="Command-line arguments, space-separated"
+            placeholder="Command line arguments (comma-separated, optional)"
             value={clArgs}
             onChange={(e) => setSetting('clArgs', e.target.value)}
           />
@@ -1161,17 +1460,22 @@ const ModelFileEditorPage = () => {
             <span
               title={
                 mainFileName
-                  ? undefined
-                  : hasExcludedGmsFile
-                    ? 'The only .gms file is excluded from Run/Save - click its tab to include it again'
-                    : 'Add a .gms file to run it'
+                  ? runBlocked || undefined
+                  : hasExcludedMainFile
+                    ? 'The only .gms/.py file is excluded - click its tab to include it again'
+                    : 'Add a .gms or .py file to run it'
               }
             >
               <SplitButton
                 id="run-options-toggle"
                 size="sm"
                 variant="success"
-                disabled={!mainFileName || isSubmittingRun}
+                disabled={
+                  !mainFileName ||
+                  Boolean(runBlocked) ||
+                  isSubmittingRun ||
+                  isSaving
+                }
                 title={
                   <>
                     <Play size={14} className="me-1" />
@@ -1186,9 +1490,14 @@ const ModelFileEditorPage = () => {
                     type="switch"
                     id="includeGdx"
                     label="gdx"
-                    checked={includeGdx}
+                    checked={includeGdx && gdxAllowed}
+                    disabled={!gdxAllowed}
                     onChange={(e) => setSetting('includeGdx', e.target.checked)}
-                    title="Append gdx=<file>.gdx for the selected main file"
+                    title={
+                      gdxAllowed
+                        ? 'Append gdx=<file>.gdx for the selected main file'
+                        : 'Only for GAMS main files of models whose files are not protected'
+                    }
                   />
                   {serverInfo?.in_kubernetes === true &&
                     availableInstances.length > 0 && (
@@ -1300,15 +1609,18 @@ const ModelFileEditorPage = () => {
           )}
         </div>
       )}
-      <Modal
-        show={showSettings}
-        onHide={() => setShowSettings(false)}
-        size="lg"
-      >
+      <Modal show={showSettings} onHide={closeSettings} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>Model Options</Modal.Title>
         </Modal.Header>
         <Modal.Body>
+          <div className="mb-3">
+            <EnvironmentVariablesSelector
+              idPrefix="editorEnv"
+              initialEnv={settings.env}
+              onChange={setEnv}
+            />
+          </div>
           <div className="mb-3">
             <label htmlFor="editorTextEntries" className="form-label">
               Text Entries (comma-separated)
@@ -1429,7 +1741,7 @@ const ModelFileEditorPage = () => {
           </div>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowSettings(false)}>
+          <Button variant="secondary" onClick={closeSettings}>
             Close
           </Button>
         </Modal.Footer>

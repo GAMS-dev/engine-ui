@@ -13,6 +13,7 @@ import {
   deriveRunFileName,
   stripFileExtension,
   modelEditorPath,
+  splitCommaList,
 } from '../util/util';
 import { OpenEditorLink } from './OpenEditor';
 import InexJSONSelector, { EMPTY_INEX_ERROR } from './InexJSONSelector';
@@ -196,34 +197,31 @@ const ModelSubmissionForm = () => {
       modelSubmissionForm.append('data', modelFiles[0], 'model.zip');
     }
 
-    if (clArgs.trim() !== '') {
-      const splitClArgs = clArgs.trim().split(',');
-      for (let i = 0; i < splitClArgs.length; i++) {
-        modelSubmissionForm.append('arguments', splitClArgs[i].trim());
-      }
+    const argumentsList = splitCommaList(clArgs);
+    if (argumentsList.length > 0) {
+      argumentsList.forEach((arg) =>
+        modelSubmissionForm.append('arguments', arg),
+      );
     } else if (modelname) {
       modelSubmissionForm.append('delete_arguments', 'true');
     }
 
-    if (textEntries.trim() !== '') {
-      const splitTextEntries = textEntries.trim().split(',');
-      for (let i = 0; i < splitTextEntries.length; i++) {
-        modelSubmissionForm.append('text_entries', splitTextEntries[i].trim());
-      }
+    const textList = splitCommaList(textEntries);
+    if (textList.length > 0) {
+      textList.forEach((entry) =>
+        modelSubmissionForm.append('text_entries', entry),
+      );
     } else if (modelname) {
       modelSubmissionForm.append('delete_text_entries', 'true');
     }
 
     modelSubmissionForm.append('protect_model_files', protectModelFiles);
 
-    if (streamEntries.trim() !== '') {
-      const splitStreamEntries = streamEntries.trim().split(',');
-      for (let i = 0; i < splitStreamEntries.length; i++) {
-        modelSubmissionForm.append(
-          'stream_entries',
-          splitStreamEntries[i].trim(),
-        );
-      }
+    const streamList = splitCommaList(streamEntries);
+    if (streamList.length > 0) {
+      streamList.forEach((entry) =>
+        modelSubmissionForm.append('stream_entries', entry),
+      );
     } else if (modelname) {
       modelSubmissionForm.append('delete_stream_entries', 'true');
     }

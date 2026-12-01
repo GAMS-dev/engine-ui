@@ -23,6 +23,7 @@ import {
   loadModelState,
 } from '../util/modelDrafts';
 import * as modelDraftBlobs from '../util/modelDraftBlobs';
+import { MAX_ENV_VARS } from '../util/envVars';
 import axios from 'axios';
 
 vi.mock('axios');
@@ -82,6 +83,15 @@ vi.mock('../components/ModelFileEditor', () => ({
       <button onClick={() => onActiveNameChange?.('main.gms')}>
         switch-to-main-gms
       </button>
+      <button
+        onClick={() =>
+          onChange(
+            initialFiles.map((f, i) => (i === 0 ? { ...f, content: 'y' } : f)),
+          )
+        }
+      >
+        edit-first-file
+      </button>
       <button onClick={() => onDirtyChange?.(true)}>mark-dirty</button>
       <button onClick={() => onDirtyChange?.(false)}>mark-clean</button>
       <button onClick={() => onMinWidthChange?.(600)}>
@@ -105,6 +115,15 @@ vi.mock('react-router', async (importOriginal) => {
 });
 
 import { useParams, useNavigate } from 'react-router';
+
+// Also answers the model's metadata request, without which a registered
+// model can't be run; these models run main.gms.
+const withModelMeta =
+  (impl) =>
+  (url, ...rest) =>
+    url === 'testserver/namespaces/global'
+      ? Promise.resolve({ data: [{ run: 'main.gms' }] })
+      : impl(url, ...rest);
 
 const defaultWrapper = (options = {}) => {
   const Wrapper = ({ children }) => (
@@ -342,7 +361,9 @@ describe('ModelFileEditorPage', () => {
     const [url, formData] = axios.patch.mock.calls[0];
     expect(url).toBe('testserver/namespaces/global/models/transport');
     expect(formData.get('data')).toBeInstanceOf(Blob);
-    expect(setAlertMsg).toHaveBeenCalledWith('success:Model files saved!');
+    expect(setAlertMsg).toHaveBeenCalledWith(
+      "success:Model files saved - its settings couldn't be loaded, so they weren't changed.",
+    );
   });
 
   it('registers a new model from the editor via Save as New Model', async () => {
@@ -487,20 +508,22 @@ describe('ModelFileEditorPage', () => {
     resultZip.file('main.lst', 'listing output');
     const resultBlob = await resultZip.generateAsync({ type: 'blob' });
 
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: 10, process_status: 0, result_exists: true },
-        });
-      }
-      if (url === 'testserver/jobs/tok-1/result') {
-        return Promise.resolve({ data: resultBlob });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 10, process_status: 0, result_exists: true },
+          });
+        }
+        if (url === 'testserver/jobs/tok-1/result') {
+          return Promise.resolve({ data: resultBlob });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: { message: 'solved.\n' } });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     const setAlertMsg = vi.fn();
@@ -524,9 +547,9 @@ describe('ModelFileEditorPage', () => {
     );
     const postForm = axios.post.mock.calls[0][1];
     expect(postForm.get('namespace')).toBe('global');
-    expect(postForm.get('model')).toBe('main');
+    expect(postForm.get('model')).toBe('transport');
     expect(postForm.get('run')).toBeNull();
-    expect(postForm.get('model_data')).toBeInstanceOf(Blob);
+    expect(postForm.get('model_data')).toBeNull();
 
     expect(await screen.findByText('main.lst')).toBeInTheDocument();
     expect(
@@ -552,20 +575,22 @@ describe('ModelFileEditorPage', () => {
     resultZip.file('transport.gms', 'x = 2;');
     resultZip.file('data.gdx', new Uint8Array([0xff, 1]));
     const resultBlob = await resultZip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: 10, process_status: 0, result_exists: true },
-        });
-      }
-      if (url === 'testserver/jobs/tok-1/result') {
-        return Promise.resolve({ data: resultBlob });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 10, process_status: 0, result_exists: true },
+          });
+        }
+        if (url === 'testserver/jobs/tok-1/result') {
+          return Promise.resolve({ data: resultBlob });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: {} });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     const putBlob = vi.spyOn(modelDraftBlobs, 'putBlob');
@@ -600,17 +625,19 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url.startsWith('testserver/namespaces/global/models/')) {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: 10, process_status: 0, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url.startsWith('testserver/namespaces/global/models/')) {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 10, process_status: 0, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     // Log requests stay pending until after the navigation.
     const pendingLogs = [];
     axios.delete.mockImplementation(
@@ -655,17 +682,19 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status, process_status: null, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status, process_status: null, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: { message: '' } });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
 
@@ -775,23 +804,25 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/status-codes') {
-        return Promise.resolve({
-          data: [{ status_code: 0, description: 'Queued' }],
-        });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        // Queued (0) - one of the statuses with nothing to fetch logs for.
-        return Promise.resolve({
-          data: { status: 0, process_status: null, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/status-codes') {
+          return Promise.resolve({
+            data: [{ status_code: 0, description: 'Queued' }],
+          });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          // Queued (0) - one of the statuses with nothing to fetch logs for.
+          return Promise.resolve({
+            data: { status: 0, process_status: null, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockImplementation((url) =>
       url.includes('/unread-logs')
         ? Promise.reject(new Error('not found'))
@@ -816,24 +847,26 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/status-codes') {
-        return Promise.resolve({
-          data: [{ status_code: 1, description: 'Running' }],
-        });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        // Running (1) is not one of NO_LOGS_STATUSES - logs are expected to
-        // be available, so a fetch failure here is presumably transient.
-        return Promise.resolve({
-          data: { status: 1, process_status: null, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/status-codes') {
+          return Promise.resolve({
+            data: [{ status_code: 1, description: 'Running' }],
+          });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          // Running (1) is not one of NO_LOGS_STATUSES - logs are expected to
+          // be available, so a fetch failure here is presumably transient.
+          return Promise.resolve({
+            data: { status: 1, process_status: null, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockImplementation((url) =>
       url.includes('/unread-logs')
         ? Promise.reject(new Error('not found'))
@@ -861,22 +894,24 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/status-codes') {
-        return Promise.resolve({
-          data: [{ status_code: -3, description: 'Cancelled' }],
-        });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: -3, process_status: null, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/status-codes') {
+          return Promise.resolve({
+            data: [{ status_code: -3, description: 'Cancelled' }],
+          });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: -3, process_status: null, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: { message: '' } });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     const setAlertMsg = vi.fn();
@@ -906,22 +941,24 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/status-codes') {
-        return Promise.resolve({
-          data: [{ status_code: 0, description: 'Queued' }],
-        });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: 0, process_status: null, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/status-codes') {
+          return Promise.resolve({
+            data: [{ status_code: 0, description: 'Queued' }],
+          });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 0, process_status: null, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: { message: '' } });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
 
@@ -941,22 +978,24 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/status-codes') {
-        return Promise.resolve({
-          data: [{ status_code: 1, description: 'Running' }],
-        });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: 1, process_status: null, result_exists: false },
-        });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/status-codes') {
+          return Promise.resolve({
+            data: [{ status_code: 1, description: 'Running' }],
+          });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 1, process_status: null, result_exists: false },
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: { message: '' } });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
 
@@ -982,20 +1021,22 @@ describe('ModelFileEditorPage', () => {
     resultZip.file('main.lst', 'listing output');
     const resultBlob = await resultZip.generateAsync({ type: 'blob' });
 
-    axios.get.mockImplementation((url) => {
-      if (url === 'testserver/namespaces/global/models/transport') {
-        return Promise.resolve({ data: zipBlob });
-      }
-      if (url === 'testserver/jobs/tok-1') {
-        return Promise.resolve({
-          data: { status: 10, process_status: 0, result_exists: true },
-        });
-      }
-      if (url === 'testserver/jobs/tok-1/result') {
-        return Promise.resolve({ data: resultBlob });
-      }
-      return Promise.reject(new Error('not found'));
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 10, process_status: 0, result_exists: true },
+          });
+        }
+        if (url === 'testserver/jobs/tok-1/result') {
+          return Promise.resolve({ data: resultBlob });
+        }
+        return Promise.reject(new Error('not found'));
+      }),
+    );
     axios.delete.mockResolvedValue({ data: { message: 'solved.\n' } });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     axios.patch.mockResolvedValue({ data: {} });
@@ -1035,10 +1076,12 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) =>
-      url === 'testserver/namespaces/global/models/transport'
-        ? Promise.resolve({ data: zipBlob })
-        : Promise.reject(new Error('not found')),
+    axios.get.mockImplementation(
+      withModelMeta((url) =>
+        url === 'testserver/namespaces/global/models/transport'
+          ? Promise.resolve({ data: zipBlob })
+          : Promise.reject(new Error('not found')),
+      ),
     );
     axios.post.mockRejectedValue(new Error('boom'));
 
@@ -1062,10 +1105,12 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) =>
-      url === 'testserver/namespaces/global/models/transport'
-        ? Promise.resolve({ data: zipBlob })
-        : Promise.reject(new Error('not found')),
+    axios.get.mockImplementation(
+      withModelMeta((url) =>
+        url === 'testserver/namespaces/global/models/transport'
+          ? Promise.resolve({ data: zipBlob })
+          : Promise.reject(new Error('not found')),
+      ),
     );
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     axios.delete.mockResolvedValue({ data: {} });
@@ -1107,28 +1152,212 @@ describe('ModelFileEditorPage', () => {
     expect(formData.getAll('arguments')).toEqual(['gdx=Main.gdx']);
   });
 
-  it('omits the gdx arg when the toggle is switched off, but keeps typed arguments', async () => {
+  it('prefers a .gms over a .py file as the main file', async () => {
+    await saveDraft(scope('global'), 'd1', {
+      name: 'draft',
+      files: [
+        { name: 'helper.py', kind: 'text', content: 'print(1)' },
+        { name: 'model.gms', kind: 'text', content: 'x = 1;' },
+      ],
+    });
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
-      modelname: 'transport',
+      modelname: undefined,
+      draftId: 'd1',
     });
-    const zip = new JSZip();
-    zip.file('main.gms', 'x = 1;');
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) =>
-      url === 'testserver/namespaces/global/models/transport'
-        ? Promise.resolve({ data: zipBlob })
-        : Promise.reject(new Error('not found')),
-    );
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
-    axios.delete.mockResolvedValue({ data: {} });
+
+    render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper({ use_brokerv2: true }),
+    });
+    await screen.findByText('helper.py');
+    await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+    await waitFor(() => expect(axios.post).toHaveBeenCalled());
+    const formData = axios.post.mock.calls[0][1];
+    expect(formData.get('model')).toBe('model');
+    expect(formData.get('job_executable')).toBeNull();
+  });
+
+  it('runs a .py main file with python and without gdx=', async () => {
+    await saveDraft(scope('global'), 'd1', {
+      name: 'draft',
+      files: [{ name: 'solve.py', kind: 'text', content: 'print(1)' }],
+    });
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: undefined,
+      draftId: 'd1',
+    });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+
+    render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper({ use_brokerv2: true }),
+    });
+    await screen.findByText('solve.py');
+    await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+    await waitFor(() => expect(axios.post).toHaveBeenCalled());
+    const formData = axios.post.mock.calls[0][1];
+    expect(formData.get('model')).toBe('solve');
+    expect(formData.get('run')).toBe('solve.py');
+    expect(formData.get('job_executable')).toBe('python');
+    expect(formData.getAll('arguments')).toEqual([]);
+  });
+
+  it.each([
+    ['gams', 'solve.py', 'python', null],
+    ['/opt/custom', 'solve.py', '/opt/custom', null],
+    ['python', 'transport.gms', null, 'true'],
+  ])(
+    'saves the job executable stored as %s with main file %s as %s',
+    async (stored, mainFile, saved, deleted) => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      const zip = new JSZip();
+      zip.file(mainFile, 'x');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      axios.get.mockImplementation((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/namespaces/global') {
+          return Promise.resolve({ data: [{ job_executable: stored }] });
+        }
+        return Promise.reject(new Error('not found'));
+      });
+      axios.patch.mockResolvedValue({ data: {} });
+
+      render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+      await screen.findByText(mainFile);
+      await user.click(screen.getByRole('button', { name: 'Save Model' }));
+
+      await waitFor(() => expect(axios.patch).toHaveBeenCalled());
+      const formData = axios.patch.mock.calls[0][1];
+      expect(formData.get('run')).toBe(
+        mainFile === 'transport.gms' ? null : mainFile,
+      );
+      expect(formData.get('job_executable')).toBe(saved);
+      expect(formData.get('delete_job_executable')).toBe(deleted);
+    },
+  );
+
+  it("sends a draft's environment variables with its job", async () => {
+    await saveDraft(scope('global'), 'd1', {
+      name: 'draft',
+      env: '{"A":"1"}',
+      files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
+    });
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: undefined,
+      draftId: 'd1',
+    });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+
+    render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper({ use_brokerv2: true }),
+    });
+    await screen.findByText('main.gms');
+    await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+    await waitFor(() => expect(axios.post).toHaveBeenCalled());
+    expect(axios.post.mock.calls[0][1].get('env')).toBe('{"A":"1"}');
+  });
+
+  it.each([
+    [{ A: '1' }, '{"A":"1"}', null],
+    [undefined, null, 'true'],
+  ])(
+    "saves a model's environment variables %j back unchanged",
+    async (env, saved, deleted) => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      const zip = new JSZip();
+      zip.file('transport.gms', 'x = 1;');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      axios.get.mockImplementation((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/namespaces/global') {
+          return Promise.resolve({ data: [{ env }] });
+        }
+        return Promise.reject(new Error('not found'));
+      });
+      axios.patch.mockResolvedValue({ data: {} });
+
+      render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+      await screen.findByText('transport.gms');
+      // Seeding the selector must not count as a change.
+      await user.click(screen.getByRole('button', { name: /More actions/i }));
+      await user.click(screen.getByText('Settings'));
+      const closeButtons = screen.getAllByRole('button', { name: 'Close' });
+      await user.click(closeButtons[closeButtons.length - 1]);
+      expect(screen.queryByText(/transport\*/)).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Save Model' }));
+
+      await waitFor(() => expect(axios.patch).toHaveBeenCalled());
+      const formData = axios.patch.mock.calls[0][1];
+      expect(formData.get('env')).toBe(saved);
+      expect(formData.get('delete_env')).toBe(deleted);
+    },
+  );
+
+  it('says so when environment variables with errors are left out', async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: undefined,
+    });
+    const setAlertMsg = vi.fn();
+    render(
+      <AlertContext.Provider value={['', setAlertMsg]}>
+        <ModelFileEditorPage />
+      </AlertContext.Provider>,
+      { wrapper: defaultWrapper() },
+    );
+    await openMoreActions(user);
+    await user.click(screen.getByRole('button', { name: /Settings/i }));
+    await user.click(
+      screen.getByRole('button', { name: /Add environment variable/i }),
+    );
+    await user.type(
+      screen.getByLabelText('Environment variable 1 name'),
+      'A B',
+    );
+    const closeButtons = screen.getAllByRole('button', { name: 'Close' });
+    await user.click(closeButtons[closeButtons.length - 1]);
+
+    expect(setAlertMsg).toHaveBeenCalledWith(
+      `Check the environment variables: rows with errors are left out, and at most ${MAX_ENV_VARS} are allowed.`,
+    );
+  });
+
+  it('omits the gdx arg when the toggle is switched off, but keeps typed arguments', async () => {
+    await saveDraft(scope('global'), 'd1', {
+      name: 'draft',
+      files: [{ name: 'main.gms', kind: 'text', content: 'x = 1;' }],
+    });
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: undefined,
+      draftId: 'd1',
+    });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
 
     render(<ModelFileEditorPage />, {
       wrapper: defaultWrapper({ use_brokerv2: true }),
     });
     await screen.findByText('main.gms');
 
-    await user.type(screen.getByPlaceholderText('Arguments'), 'lo=3   --extra');
+    await user.type(
+      screen.getByPlaceholderText(/Command line arguments/),
+      'lo=3 ,  --extra',
+    );
     await user.click(screen.getByRole('button', { name: /More options/i }));
     await user.click(screen.getByLabelText('gdx'));
     await user.click(screen.getByRole('button', { name: /^Run$/i }));
@@ -1146,43 +1375,45 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) => {
-      switch (url) {
-        case 'testserver/namespaces/global/models/transport':
-          return Promise.resolve({ data: zipBlob });
-        case 'testserver/usage/pools/admin':
-          return Promise.resolve({
-            status: 200,
-            data: { instance_pools_available: [] },
-          });
-        case 'testserver/usage/instances/admin':
-          return Promise.resolve({
-            status: 200,
-            data: {
-              instances_inherited_from: null,
-              instances_available: [
-                {
-                  label: 'gpu-large',
-                  cpu_request: 4,
-                  memory_request: 8000,
-                  multiplier: 2,
-                  multiplier_idle: 1,
-                },
-              ],
-            },
-          });
-        case 'testserver/usage/instances/admin/default':
-          return Promise.resolve({
-            status: 200,
-            data: {
-              default_instance: { label: 'gpu-large' },
-              default_inherited_from: null,
-            },
-          });
-        default:
-          return Promise.reject(new Error('not found'));
-      }
-    });
+    axios.get.mockImplementation(
+      withModelMeta((url) => {
+        switch (url) {
+          case 'testserver/namespaces/global/models/transport':
+            return Promise.resolve({ data: zipBlob });
+          case 'testserver/usage/pools/admin':
+            return Promise.resolve({
+              status: 200,
+              data: { instance_pools_available: [] },
+            });
+          case 'testserver/usage/instances/admin':
+            return Promise.resolve({
+              status: 200,
+              data: {
+                instances_inherited_from: null,
+                instances_available: [
+                  {
+                    label: 'gpu-large',
+                    cpu_request: 4,
+                    memory_request: 8000,
+                    multiplier: 2,
+                    multiplier_idle: 1,
+                  },
+                ],
+              },
+            });
+          case 'testserver/usage/instances/admin/default':
+            return Promise.resolve({
+              status: 200,
+              data: {
+                default_instance: { label: 'gpu-large' },
+                default_inherited_from: null,
+              },
+            });
+          default:
+            return Promise.reject(new Error('not found'));
+        }
+      }),
+    );
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     axios.delete.mockResolvedValue({ data: {} });
 
@@ -1257,28 +1488,355 @@ describe('ModelFileEditorPage', () => {
     zip.file('main.gms', 'x = 1;');
     zip.file('other.gms', 'y = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) =>
-      url === 'testserver/namespaces/global/models/transport'
-        ? Promise.resolve({ data: zipBlob })
-        : Promise.reject(new Error('not found')),
-    );
+    axios.get.mockImplementation((url) => {
+      if (url === 'testserver/namespaces/global/models/transport') {
+        return Promise.resolve({ data: zipBlob });
+      }
+      if (url === 'testserver/namespaces/global') {
+        return Promise.resolve({ data: [{ run: 'main.gms' }] });
+      }
+      return Promise.reject(new Error('not found'));
+    });
+    axios.patch.mockResolvedValue({ data: {} });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     axios.delete.mockResolvedValue({ data: {} });
 
     render(<ModelFileEditorPage />, {
       wrapper: defaultWrapper({ use_brokerv2: true }),
     });
-    await screen.findByText('main.gms');
+    await screen.findByRole('button', { name: 'toggle-exclude-main.gms' });
 
-    // transport.gms doesn't exist, so main.gms is the default main file.
+    // The model's run file.
     await user.click(
       screen.getByRole('button', { name: 'toggle-exclude-main.gms' }),
     );
-    await user.click(screen.getByRole('button', { name: /Run/i }));
+    await waitFor(async () =>
+      expect(
+        (await loadModelState(scope('global'), 'transport')).mainFileName,
+      ).toBe('other.gms'),
+    );
+  });
+
+  describe('running a registered model with unsaved changes', () => {
+    const renderRegistered = async (meta = {}) => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      const zip = new JSZip();
+      zip.file('transport.gms', 'x = 1;');
+      zip.file('Other.GMS', 'y = 1;');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      axios.get.mockImplementation((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/namespaces/global') {
+          return Promise.resolve({ data: [{ arguments: ['lo=3'], ...meta }] });
+        }
+        return Promise.reject(new Error('not found'));
+      });
+      axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+      render(<ModelFileEditorPage />, {
+        wrapper: defaultWrapper({ use_brokerv2: true }),
+      });
+      await screen.findByText('Other.GMS');
+    };
+
+    it('sends changed files and added arguments as job overrides, without saving', async () => {
+      await renderRegistered();
+      await user.click(screen.getByText('edit-first-file'));
+      await user.click(screen.getByText('mark-dirty'));
+      await user.type(
+        screen.getByPlaceholderText(/Command line arguments/),
+        ',pw=2,--x=1',
+      );
+      await selectEvent.select(
+        document.querySelector('#mainFile'),
+        'Other.GMS',
+        {
+          container: document.body,
+        },
+      );
+      await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+      expect(axios.patch).not.toHaveBeenCalled();
+      const job = axios.post.mock.calls[0][1];
+      expect(job.get('model')).toBe('transport');
+      expect(job.get('model_data')).toBeNull();
+      expect(
+        Object.keys((await JSZip.loadAsync(job.get('data'))).files),
+      ).toEqual(['transport.gms']);
+      expect(job.get('run')).toBe('Other.GMS');
+      expect(job.get('job_executable')).toBe('gams');
+      expect(job.getAll('arguments')).toEqual([
+        'pw=2',
+        '--x=1',
+        'gdx=Other.gdx',
+      ]);
+      expect(screen.getByText(/transport\*/)).toBeInTheDocument();
+    });
+
+    const openSettings = async () => {
+      await openMoreActions(user);
+      await user.click(screen.getByRole('button', { name: /Settings/i }));
+    };
+    const closeSettings = () =>
+      user.click(screen.getAllByRole('button', { name: 'Close' }).at(-1));
+    const expectSaveFirst = () => {
+      const run = screen.getByRole('button', { name: /^Run$/i });
+      expect(run).toBeDisabled();
+      expect(run.closest('span[title]')).toHaveAttribute(
+        'title',
+        expect.stringMatching(/^Save the model first/),
+      );
+    };
+
+    it('saves changed settings with the model, which clears the asterisk', async () => {
+      await renderRegistered({ arguments: ['lo=3', '--title=my model'] });
+      axios.patch.mockResolvedValue({ data: {} });
+      await user.type(
+        screen.getByPlaceholderText(/Command line arguments/),
+        ',--x=1',
+      );
+      expect(screen.getByText(/transport\*/)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Save Model' }));
+
+      await waitFor(() =>
+        expect(screen.queryByText(/transport\*/)).not.toBeInTheDocument(),
+      );
+      expect(axios.patch.mock.calls[0][1].getAll('arguments')).toEqual([
+        'lo=3',
+        '--title=my model',
+        '--x=1',
+      ]);
+    });
+
+    it("doesn't fetch the model's saved files when none changed", async () => {
+      await renderRegistered();
+      await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+      expect(
+        axios.get.mock.calls.filter(
+          ([url]) => url === 'testserver/namespaces/global/models/transport',
+        ),
+      ).toHaveLength(1);
+      expect(axios.post.mock.calls[0][1].get('data')).toBeNull();
+    });
+
+    it('asks to save first when an environment variable is removed', async () => {
+      await renderRegistered({ env: { A: '1' } });
+      await openSettings();
+      await user.click(screen.getByLabelText('Remove environment variable 1'));
+      await closeSettings();
+      expectSaveFirst();
+    });
+
+    it('asks to save first for a non -- argument to a model with protected files', async () => {
+      await renderRegistered({ protect_model_files: true });
+      await user.type(
+        screen.getByPlaceholderText(/Command line arguments/),
+        ',pw=2',
+      );
+      expectSaveFirst();
+    });
+
+    it('asks to save first for any argument to a model with protected files run by python', async () => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      const zip = new JSZip();
+      zip.file('solve.py', 'print(1)');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      axios.get.mockImplementation((url) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/namespaces/global') {
+          return Promise.resolve({
+            data: [{ run: 'solve.py', protect_model_files: true }],
+          });
+        }
+        return Promise.reject(new Error('not found'));
+      });
+      render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+      await screen.findByText('solve.py');
+      await user.type(
+        screen.getByPlaceholderText(/Command line arguments/),
+        '--x=1',
+      );
+      expectSaveFirst();
+    });
+
+    it('asks to save first when an argument is removed', async () => {
+      await renderRegistered();
+      await user.clear(screen.getByPlaceholderText(/Command line arguments/));
+      expectSaveFirst();
+    });
+
+    it("asks to save first when an added argument overrides one of the model's", async () => {
+      await renderRegistered();
+      const args = screen.getByPlaceholderText(/Command line arguments/);
+      await user.type(args, ',LO=2');
+      expectSaveFirst();
+      await user.clear(args);
+      await user.type(args, 'lo=3,-lo 2');
+      expectSaveFirst();
+    });
+
+    it('asks to save first when its inex filter is changed', async () => {
+      await renderRegistered({ inex: { type: 'include', files: ['a'] } });
+      await openSettings();
+      await user.click(screen.getByLabelText(/Filter results/i));
+      await closeSettings();
+      expectSaveFirst();
+    });
+
+    it('asks to save first when an argument is changed', async () => {
+      await renderRegistered();
+      await user.clear(screen.getByPlaceholderText(/Command line arguments/));
+      await user.type(
+        screen.getByPlaceholderText(/Command line arguments/),
+        'lo=2',
+      );
+      expectSaveFirst();
+    });
+
+    it('sends added entries and changed environment variables as overrides', async () => {
+      await renderRegistered({ env: { A: '1' }, text_entries: ['t1'] });
+      await openSettings();
+      await user.type(
+        screen.getByLabelText('Text Entries (comma-separated)'),
+        ',t2',
+      );
+      await user.type(
+        screen.getByLabelText('Environment variable 1 value'),
+        '2',
+      );
+      await closeSettings();
+      await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+      const job = axios.post.mock.calls[0][1];
+      expect(job.getAll('text_entries')).toEqual(['t2']);
+      expect(job.get('env')).toBe('{"A":"12"}');
+    });
+
+    it('asks to save first when a model file is excluded', async () => {
+      await renderRegistered();
+      await user.click(
+        screen.getByRole('button', { name: 'toggle-exclude-transport.gms' }),
+      );
+      await user.click(screen.getByText('mark-dirty'));
+      await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+      expect(
+        await screen.findByText(
+          /A job can't remove the model's files \(transport\.gms\)/,
+        ),
+      ).toBeInTheDocument();
+      expect(axios.post).not.toHaveBeenCalled();
+    });
+
+    it("can't run when the model's settings couldn't be loaded", async () => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      const zip = new JSZip();
+      zip.file('transport.gms', 'x = 1;');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      axios.get.mockImplementation((url) =>
+        url === 'testserver/namespaces/global/models/transport'
+          ? Promise.resolve({ data: zipBlob })
+          : Promise.reject(new Error('not found')),
+      );
+      render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+      await screen.findByText('transport.gms');
+
+      const run = screen.getByRole('button', { name: /^Run$/i });
+      expect(run).toBeDisabled();
+      // Once the main file is picked.
+      await waitFor(() =>
+        expect(run.closest('span[title]')).toHaveAttribute(
+          'title',
+          expect.stringMatching(/settings couldn't be loaded/),
+        ),
+      );
+    });
+
+    it("doesn't overwrite the files of a model with protected files", async () => {
+      await renderRegistered({ protect_model_files: true });
+      expect(document.querySelector('#mainFile')).toBeDisabled();
+      await user.click(screen.getByText('edit-first-file'));
+      await user.click(screen.getByText('mark-dirty'));
+      await user.click(screen.getByRole('button', { name: /^Run$/i }));
+
+      expect(
+        await screen.findByText(/a job can't overwrite transport\.gms/),
+      ).toBeInTheDocument();
+      expect(axios.post).not.toHaveBeenCalled();
+    });
+  });
+
+  it("doesn't pass gdx= to a protected model's job", async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: 'transport',
+    });
+    const zip = new JSZip();
+    zip.file('transport.gms', 'x = 1;');
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    axios.get.mockImplementation((url) => {
+      if (url === 'testserver/namespaces/global/models/transport') {
+        return Promise.resolve({ data: zipBlob });
+      }
+      if (url === 'testserver/namespaces/global') {
+        return Promise.resolve({ data: [{ protect_model_files: true }] });
+      }
+      return Promise.reject(new Error('not found'));
+    });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+
+    render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper({ use_brokerv2: true }),
+    });
+    await screen.findByText('transport.gms');
+    await user.click(screen.getByRole('button', { name: /More options/i }));
+    expect(screen.getByLabelText('gdx')).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /^Run$/i }));
 
     await waitFor(() => expect(axios.post).toHaveBeenCalled());
-    const formData = axios.post.mock.calls[0][1];
-    expect(formData.get('model')).toBe('other');
+    expect(axios.patch).not.toHaveBeenCalled();
+    expect(axios.post.mock.calls[0][1].getAll('arguments')).toEqual([]);
+  });
+
+  it("only saves a model's files when its settings couldn't be loaded", async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: 'transport',
+    });
+    const zip = new JSZip();
+    zip.file('transport.gms', 'x = 1;');
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    axios.get.mockImplementation((url) =>
+      url === 'testserver/namespaces/global/models/transport'
+        ? Promise.resolve({ data: zipBlob })
+        : Promise.reject(new Error('not found')),
+    );
+    axios.patch.mockResolvedValue({ data: {} });
+
+    render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
+    await screen.findByText('transport.gms');
+    await user.click(screen.getByRole('button', { name: 'Save Model' }));
+
+    await waitFor(() => expect(axios.patch).toHaveBeenCalled());
+    const formData = axios.patch.mock.calls[0][1];
+    expect(formData.get('data')).toBeInstanceOf(Blob);
+    expect([...formData.keys()]).toEqual(['data']);
   });
 
   it('auto-creates a local draft once a new project is named, and navigates to its draft URL', async () => {
@@ -1420,7 +1978,9 @@ describe('ModelFileEditorPage', () => {
     expect(screen.getByPlaceholderText('Project name')).toHaveValue(
       'resumed project',
     );
-    expect(screen.getByPlaceholderText('Arguments')).toHaveValue('lo=3');
+    expect(screen.getByPlaceholderText(/Command line arguments/)).toHaveValue(
+      'lo=3',
+    );
     await user.click(screen.getByRole('button', { name: /More options/i }));
     expect(screen.getByLabelText('gdx')).not.toBeChecked();
     expect(axios.get).not.toHaveBeenCalledWith(
@@ -1642,11 +2202,15 @@ describe('ModelFileEditorPage', () => {
     const zip = new JSZip();
     zip.file('main.gms', 'x = 1;');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    axios.get.mockImplementation((url) =>
-      url === 'testserver/namespaces/global/models/transport'
-        ? Promise.resolve({ data: zipBlob })
-        : Promise.reject(new Error('not found')),
-    );
+    axios.get.mockImplementation((url) => {
+      if (url === 'testserver/namespaces/global/models/transport') {
+        return Promise.resolve({ data: zipBlob });
+      }
+      if (url === 'testserver/namespaces/global') {
+        return Promise.resolve({ data: [{}] });
+      }
+      return Promise.reject(new Error('not found'));
+    });
     axios.patch.mockResolvedValue({ data: {} });
 
     render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
@@ -1688,7 +2252,9 @@ describe('ModelFileEditorPage', () => {
     render(<ModelFileEditorPage />, { wrapper: defaultWrapper() });
 
     expect(await screen.findByText('main.gms')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Arguments')).toHaveValue('lo=3');
+    expect(screen.getByPlaceholderText(/Command line arguments/)).toHaveValue(
+      'lo=3',
+    );
     expect(axios.get).not.toHaveBeenCalledWith(
       'testserver/namespaces/global/models/transport',
       expect.anything(),

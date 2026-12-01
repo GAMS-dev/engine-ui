@@ -518,6 +518,12 @@ const isMobileDevice = function () {
   return check;
 };
 
+const splitCommaList = (value) =>
+  value
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean);
+
 // Detached, so its click never reaches document-level click listeners. The URL
 // is revoked later: Safari may start the download only after the click.
 const downloadBlob = (blob, filename) => {
@@ -543,6 +549,7 @@ export {
   isContentAvailable,
   includedFiles,
   downloadBlob,
+  splitCommaList,
   modelEditorPath,
   draftEditorPath,
   zipAsync,
