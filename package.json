@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
+    "check:bun-version": "bun -e \"const wanted = require('./package.json').packageManager; if (wanted !== 'bun@' + Bun.version) { console.error('This is Bun ' + Bun.version + ', but package.json asks for ' + wanted); process.exit(1); }\"",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
@@ -40,6 +42,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@socketsecurity/bun-security-scanner": "^1.1.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",

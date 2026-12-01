@@ -8,21 +8,14 @@ stages:
   - test
 
 variables:
-  BUILD_IMAGE_TAG: latest
+  # The build image's tag names the Bun version it ships, which has to match
+  # packageManager in package.json. A branch that changes the Bun version
+  # changes the tag too, so master and the other branches keep their image
+  # until it is merged.
+  BUILD_IMAGE: $CI_REGISTRY_IMAGE/buildimage:bun-1.4.5
 
-# A branch whose .ci/Dockerfile differs from master's builds and uses a build
-# image tagged with its name, so that master and the other branches keep
-# using :latest until the change is merged.
-.rules:
-  own_build_image: &own_build_image
-    if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
-    changes:
-      paths:
-        - .ci/Dockerfile
-      compare_to: refs/heads/master
-    variables:
-      BUILD_IMAGE_TAG: $CI_COMMIT_REF_SLUG
-
+# Builds the build image when its tag doesn't exist yet, and on master when
+# .ci/Dockerfile changes.
 build_build_image:
   services:
     - docker:24-dind
@@ -32,27 +25,30 @@ build_build_image:
     # this is to be able to pull and push images
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
   script:
+    - |
+      if [ "$REBUILD" != true ] && docker manifest inspect "$BUILD_IMAGE" > /dev/null 2>&1; then
+        echo "$BUILD_IMAGE exists, not rebuilding it"
+        exit 0
+      fi
     - cd .ci
-    - docker build -t $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG .
-    - docker push $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG
-  rules:
-    - if: '$CI_PIPELINE_SOURCE != "push"'
-      when: never
-    - *own_build_image
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      changes:
-        - .ci/Dockerfile
-
-lint:
-  image: $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG
-  stage: lint
+    - docker build -t "$BUILD_IMAGE" .
+    - docker push "$BUILD_IMAGE"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: never
-    - *own_build_image
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - .ci/Dockerfile
+      variables:
+        REBUILD: 'true'
     - when: on_success
+
+lint:
+  image: $BUILD_IMAGE
+  stage: lint
   before_script: bun install --frozen-lockfile
   script:
+    - bun run check:bun-version
     - SKIP='check-format, lint-files' prek run --all-files
     - bun run format:check
     - bun run lint
@@ -72,13 +68,8 @@ lint:
         - .cache/prek
 
 test:
-  image: $CI_REGISTRY_IMAGE/buildimage:$BUILD_IMAGE_TAG
+  image: $BUILD_IMAGE
   stage: test
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: never
-    - *own_build_image
-    - when: on_success
   before_script: bun install --frozen-lockfile
   script: bun run test:ci
   coverage: /All files(?:[^|]*\|){4}\s*(\S+)/

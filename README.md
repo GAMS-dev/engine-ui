@@ -6,7 +6,7 @@ This repository contains the code for the management UI for [GAMS Engine](https:
 
 # Installing
 
-To use the GAMS Engine UI, you must have [Bun](https://bun.com) installed. Run `bun install` to install the packages required for the GAMS Engine UI. Bun runs the scripts below on its own runtime, so Node.js isn't needed.
+To use the GAMS Engine UI, you must have [Bun](https://bun.com) installed, in the version that `packageManager` in `package.json` names. Run `bun install` to install the packages required for the GAMS Engine UI. Bun runs the scripts below on its own runtime, so Node.js isn't needed.
 
 # Starting
 

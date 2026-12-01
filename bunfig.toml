@@ -3,6 +3,12 @@
 # release is usually caught and pulled before it reaches us.
 minimumReleaseAge = 259200
 
+[install.security]
+# Check every package against Socket's data on malware, typosquats and other
+# supply-chain attacks before installing it. Without SOCKET_API_TOKEN it uses
+# Socket's free public API.
+scanner = "@socketsecurity/bun-security-scanner"
+
 [run]
 # Run the scripts and their tools (Vite, Vitest, ESLint, Prettier) on Bun
 # instead of Node.js.
