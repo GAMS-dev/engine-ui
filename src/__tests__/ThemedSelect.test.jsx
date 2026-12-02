@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+
+import Select from '../components/ThemedSelect';
+
+const options = [
+  { value: 'a', label: 'Option A' },
+  { value: 'b', label: 'Option B' },
+];
+
+const FieldsetForm = ({ initiallyDisabled }) => {
+  const [disabled, setDisabled] = useState(initiallyDisabled);
+  return (
+    <>
+      <fieldset disabled={disabled}>
+        <label htmlFor="sel">Pick</label>
+        <Select inputId="sel" classNamePrefix="sel" options={options} />
+      </fieldset>
+      <button type="button" onClick={() => setDisabled((d) => !d)}>
+        Toggle
+      </button>
+    </>
+  );
+};
+
+// A disabled fieldset already disables the native input, so check
+// react-select's own disabled state (which drives its disabled styling).
+const control = (container) => container.querySelector('.sel__control');
+const isSelectDisabled = (container) =>
+  control(container).classList.contains('sel__control--is-disabled');
+
+describe('ThemedSelect', () => {
+  it('is disabled inside a disabled fieldset', () => {
+    const { container } = render(<FieldsetForm initiallyDisabled={true} />);
+
+    expect(isSelectDisabled(container)).toBe(true);
+  });
+
+  it('follows the fieldset when it is toggled', () => {
+    const { container } = render(<FieldsetForm initiallyDisabled={false} />);
+
+    expect(isSelectDisabled(container)).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle' }));
+    expect(isSelectDisabled(container)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle' }));
+    expect(isSelectDisabled(container)).toBe(false);
+    fireEvent.mouseDown(control(container), { button: 0 });
+    expect(screen.getByText('Option A')).toBeInTheDocument();
+  });
+
+  it('is disabled by isDisabled without a fieldset', () => {
+    const { container } = render(
+      <Select classNamePrefix="sel" options={options} isDisabled={true} />,
+    );
+
+    expect(isSelectDisabled(container)).toBe(true);
+  });
+});
