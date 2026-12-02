@@ -240,6 +240,10 @@ describe('InstancePoolSubmissionForm', () => {
     await waitFor(() => screen.findByText(/Pool Label/));
 
     await user.type(screen.getByLabelText(/Pool Label/i), 'smart-pool');
+    await selectEvent.select(
+      screen.getByLabelText('Instance'),
+      'TestInstance (3 vCPU, 100 MiB RAM, 3¢/s)',
+    );
     await user.click(screen.getByLabelText(/Smart pool/i));
     const sizeInput = screen.getByLabelText(/^Size$/i);
     await user.clear(sizeInput);
