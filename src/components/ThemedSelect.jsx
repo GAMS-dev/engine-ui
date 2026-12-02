@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import Select from 'react-select';
 
 // Drop-in replacement for react-select's default export that takes all its
@@ -35,10 +36,28 @@ const indicatorStyle = (base) => ({
   '&:hover': { color: 'var(--bs-body-color)' },
 });
 
-const ThemedSelect = ({ theme, ...rest }) => {
+const ThemedSelect = ({ theme, isDisabled, ...rest }) => {
+  const selectRef = useRef(null);
+  const [inDisabledFieldset, setInDisabledFieldset] = useState(false);
+
+  // A disabled <fieldset> disables native inputs, but react-select only
+  // knows its own isDisabled prop and would keep opening its menu. Checked
+  // after every render, since the fieldset's state (usually isSubmitting)
+  // lives in the parent, whose re-render also re-renders this select.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- must run after every render (see above); the if guard prevents a loop
+  useLayoutEffect(() => {
+    const disabled =
+      selectRef.current?.controlRef?.closest('fieldset:disabled') != null;
+    if (disabled !== inDisabledFieldset) {
+      setInDisabledFieldset(disabled);
+    }
+  });
+
   return (
     <Select
       {...rest}
+      ref={selectRef}
+      isDisabled={isDisabled || inDisabledFieldset}
       styles={{
         // Match Bootstrap's .form-control border, focus ring and padding.
         // Disabled controls keep the normal border, like .form-control:disabled.
