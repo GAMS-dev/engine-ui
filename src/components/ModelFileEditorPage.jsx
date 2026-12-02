@@ -27,6 +27,7 @@ import Select from './ThemedSelect';
 import ClipLoader from './ThemedClipLoader';
 import ConfirmModal from './ConfirmModal';
 import ModelFileEditor from './ModelFileEditor';
+import DownloadProgress from './DownloadProgress';
 import { InexJSONSelector } from './InexJSONSelector';
 import EnvironmentVariablesSelector from './EnvironmentVariablesSelector';
 import JobAccessGroupsSelector from './JobAccessGroupsSelector';
@@ -42,7 +43,7 @@ import {
   deleteModelState,
 } from '../util/modelDrafts';
 import {
-  unzipArchive,
+  fetchArchiveFiles,
   mergeEditorFiles,
   filesToZipBlob,
   getResponseError,
@@ -196,18 +197,22 @@ const jobExecutableOf = (settings) =>
 const runOverride = (model, mainFileName) =>
   mainFileName && mainFileName !== `${model}.gms` ? mainFileName : null;
 
-// Resolves to { files: null } when the archive can't be loaded.
-const fetchModelFiles = (server, namespace, modelname) =>
-  axios
-    .get(
-      `${server}/namespaces/${encodeURIComponent(namespace)}/models/${encodeURIComponent(modelname)}`,
-      { responseType: 'blob' },
-    )
-    .then((res) => unzipArchive(res.data));
+const fetchModelFiles = (server, namespace, modelname, options) =>
+  fetchArchiveFiles(
+    `${server}/namespaces/${encodeURIComponent(namespace)}/models/${encodeURIComponent(modelname)}`,
+    options,
+  );
 
-const fetchServerModel = async (server, namespace, modelname) => {
+const fetchJobResultFiles = (server, token, options) =>
+  fetchArchiveFiles(
+    `${server}/jobs/${encodeURIComponent(token)}/result`,
+    options,
+  );
+
+// files is null (with filesError) when the archive can't be loaded.
+const fetchServerModel = async (server, namespace, modelname, options) => {
   const [filesRes, metaRes] = await Promise.allSettled([
-    fetchModelFiles(server, namespace, modelname),
+    fetchModelFiles(server, namespace, modelname, options),
     axios.get(`${server}/namespaces/${encodeURIComponent(namespace)}`, {
       params: { model: modelname },
       headers: { 'X-Fields': '*' },
@@ -238,6 +243,7 @@ const fetchServerModel = async (server, namespace, modelname) => {
     : undefined;
   return {
     files: filesRes.status === 'fulfilled' ? filesRes.value : null,
+    filesError: filesRes.status === 'rejected' ? filesRes.reason : undefined,
     // Both undefined when the model's settings couldn't be loaded.
     settings,
     savedModelSettings: settings && serializeModelSettings(settings),
@@ -437,6 +443,7 @@ const ModelFileEditorPage = () => {
   const [canWrite, setCanWrite] = useState(true);
   const [accessGroups, setAccessGroups] = useState([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
+  const [download, setDownload] = useState(null);
   // Bumped to remount ModelFileEditor, which reads its initial* props once.
   const [editorKey, setEditorKey] = useState(0);
   const [projectName, setProjectName] = useState('New Model');
@@ -536,7 +543,14 @@ const ModelFileEditorPage = () => {
     if (loadedRouteRef.current === key) {
       return;
     }
+    loadedRouteRef.current = null;
     let cancelled = false;
+    const controller = new AbortController();
+    const trackDownload = (label) => (progress) => {
+      if (!cancelled) {
+        setDownload({ label, ...progress });
+      }
+    };
     loadCountRef.current += 1;
     // A job of the previous route doesn't belong to this one.
     setRunState(null);
@@ -570,11 +584,14 @@ const ModelFileEditorPage = () => {
             savedModelSettings: persisted.savedModelSettings,
           };
         } else {
-          session = await fetchServerModel(server, namespace, modelname);
+          session = await fetchServerModel(server, namespace, modelname, {
+            onProgress: trackDownload('Downloading model files'),
+            signal: controller.signal,
+          });
           session.loadFailed = !session.files;
           if (session.loadFailed && !cancelled) {
             setAlertMsg(
-              "Couldn't load this model's existing files for editing - you can still add files below.",
+              `Couldn't load this model's existing files for editing - you can still add files below. Error message: ${getResponseError(session.filesError)}`,
             );
           }
         }
@@ -592,11 +609,14 @@ const ModelFileEditorPage = () => {
       setSavedAsModelName('');
       setHasUnsavedChanges(session.dirty ?? false);
       setSavedModelSettings(session.savedModelSettings ?? null);
+      setDownload(null);
       setIsLoadingFiles(false);
     };
     load();
     return () => {
       cancelled = true;
+      controller.abort();
+      setDownload(null);
     };
   }, [server, namespace, scope, modelname, routeDraftId, setAlertMsg]);
 
@@ -911,12 +931,14 @@ const ModelFileEditorPage = () => {
       setRunState({ token, phase: 'finished', status, processStatus });
       if (resultExists) {
         try {
-          const resultRes = await axios.get(
-            `${server}/jobs/${encodeURIComponent(token)}/result`,
-            { responseType: 'blob' },
-          );
-          const resultFiles = await unzipArchive(resultRes.data);
-          if (loadCountRef.current !== loadCount) {
+          const resultFiles = await fetchJobResultFiles(server, token, {
+            onProgress: (progress) => {
+              if (!isStale()) {
+                setDownload({ label: 'Downloading job results', ...progress });
+              }
+            },
+          });
+          if (isStale()) {
             return;
           }
           setFiles((prev) => {
@@ -938,6 +960,10 @@ const ModelFileEditorPage = () => {
           setAlertMsg(
             `Job finished, but its results could not be loaded. Error message: ${getResponseError(err)}.`,
           );
+        } finally {
+          if (!isStale()) {
+            setDownload(null);
+          }
         }
       } else if (status >= 10) {
         setAlertMsg(
@@ -1575,8 +1601,9 @@ const ModelFileEditorPage = () => {
       {runError && (
         <div className="invalid-feedback d-block mb-2">{runError}</div>
       )}
+      {download && <DownloadProgress progress={download} className="mb-2" />}
       {isLoadingFiles ? (
-        <ClipLoader />
+        !download && <ClipLoader />
       ) : (
         <div className="d-flex flex-fill min-h-0" ref={editorBodyRef}>
           <div className="split-pane-fill">

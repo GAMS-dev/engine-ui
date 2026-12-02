@@ -2735,4 +2735,69 @@ describe('ModelFileEditorPage', () => {
       expect(screen.getByText('global/transport*')).toBeInTheDocument();
     });
   });
+  describe('downloading archives', () => {
+    // Reports `progress`, then resolves with `data`, rejects once aborted,
+    // or stays pending.
+    const downloadWith = (progress, data) => (url, config) => {
+      config.onDownloadProgress(progress);
+      if (config.signal.aborted) {
+        return Promise.reject(new Error('canceled'));
+      }
+      return data ? Promise.resolve({ data }) : new Promise(() => {});
+    };
+
+    const renderPage = (setAlertMsg, initialEntries) =>
+      render(
+        <AlertContext.Provider value={['', setAlertMsg]}>
+          <ModelFileEditorPage />
+        </AlertContext.Provider>,
+        { wrapper: defaultWrapper({ initialEntries }) },
+      );
+
+    const renderModelDownloading = (progress, setAlertMsg = vi.fn()) => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      axios.get.mockImplementation((url, config) =>
+        url === 'testserver/namespaces/global/models/transport'
+          ? downloadWith(progress)(url, config)
+          : Promise.reject(new Error('not found')),
+      );
+      renderPage(setAlertMsg);
+    };
+
+    it('shows the progress as a percentage when the size is known', async () => {
+      renderModelDownloading({ loaded: 25e6, total: 100e6 });
+
+      const progress = await screen.findByRole('status');
+      expect(progress).toHaveTextContent('Downloading model files');
+      expect(progress).toHaveTextContent('25.00MB of 100.00MB');
+      expect(within(progress).getByRole('progressbar')).toHaveAttribute(
+        'aria-valuenow',
+        '25',
+      );
+    });
+
+    it('shows how much has arrived when the size is unknown', async () => {
+      renderModelDownloading({ loaded: 3e6 });
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        '3.00MB downloaded',
+      );
+    });
+
+    it('stops a download once it passes 500MB', async () => {
+      const setAlertMsg = vi.fn();
+      renderModelDownloading({ loaded: 501e6 }, setAlertMsg);
+
+      await waitFor(() =>
+        expect(setAlertMsg).toHaveBeenCalledWith(
+          expect.stringMatching(
+            /Couldn't load this model's existing files.*over 500\.00MB/,
+          ),
+        ),
+      );
+    });
+  });
 });

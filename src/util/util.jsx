@@ -535,6 +535,38 @@ const downloadBlob = (blob, filename) => {
   setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
 };
 
+const MAX_EDITOR_DOWNLOAD_SIZE = 500e6;
+
+// Downloads and unzips an archive, reporting `onProgress({ loaded, total,
+// extracting })`; refuses archives over MAX_EDITOR_DOWNLOAD_SIZE.
+const fetchArchiveFiles = async (url, { onProgress, signal } = {}) => {
+  const controller = new AbortController();
+  let tooLarge;
+  try {
+    const { data } = await axios.get(url, {
+      responseType: 'blob',
+      signal: signal
+        ? AbortSignal.any([signal, controller.signal])
+        : controller.signal,
+      onDownloadProgress: ({ loaded, total }) => {
+        if (Math.max(loaded, total ?? 0) > MAX_EDITOR_DOWNLOAD_SIZE) {
+          const max = formatFileSize(MAX_EDITOR_DOWNLOAD_SIZE);
+          tooLarge = new Error(
+            `The archive is ${total > MAX_EDITOR_DOWNLOAD_SIZE ? formatFileSize(total) : `over ${max}`}, but the editor opens at most ${max}`,
+          );
+          controller.abort();
+        } else {
+          onProgress?.({ loaded, total });
+        }
+      },
+    });
+    onProgress?.({ extracting: true });
+    return await unzipArchive(data);
+  } catch (err) {
+    throw tooLarge ?? err;
+  }
+};
+
 const draftEditorPath = (namespace, draftId) =>
   `/models/${encodeURIComponent(namespace)}/drafts/${encodeURIComponent(draftId)}/editor`;
 
@@ -546,6 +578,7 @@ const modelEditorPath = (namespace, model) =>
     : `/models/${encodeURIComponent(namespace)}/${encodeURIComponent(model)}/editor`;
 
 export {
+  fetchArchiveFiles,
   isContentAvailable,
   includedFiles,
   downloadBlob,
