@@ -2799,5 +2799,168 @@ describe('ModelFileEditorPage', () => {
         ),
       );
     });
+
+    describe("from a job's results", () => {
+      const zipOf = (files) => {
+        const zip = new JSZip();
+        Object.entries(files).forEach(([name, content]) =>
+          zip.file(name, content),
+        );
+        return zip.generateAsync({ type: 'blob' });
+      };
+
+      // Opens the results as a new draft, or with `modelname`'s files.
+      const renderJobResults = async (
+        resultProgress,
+        setAlertMsg,
+        modelname,
+        { uploadDate = '2026-01-01T00:00:00Z', jobModel = 'transport' } = {},
+      ) => {
+        const resultZip = await zipOf({
+          'transport.gms': 'x = 1;',
+          'transport.lst': 'listing',
+        });
+        const modelZip = await zipOf({ 'transport.gms': 'x = 0;' });
+        vi.mocked(useParams).mockReturnValue({
+          namespace: 'global',
+          modelname,
+        });
+        axios.get.mockImplementation((url, config) => {
+          if (url === 'testserver/jobs/abcdef1234') {
+            return Promise.resolve({
+              data: {
+                namespace: 'global',
+                model: jobModel,
+                submitted_at: '2026-01-02T00:00:00Z',
+              },
+            });
+          }
+          if (url === 'testserver/namespaces/global') {
+            return Promise.resolve({ data: [{ upload_date: uploadDate }] });
+          }
+          if (url === 'testserver/namespaces/global/models/transport') {
+            return Promise.resolve({ data: modelZip });
+          }
+          return url === 'testserver/jobs/abcdef1234/result'
+            ? downloadWith(resultProgress, resultZip)(url, config)
+            : Promise.reject(new Error('not found'));
+        });
+        renderPage(setAlertMsg, ['/?job=abcdef1234']);
+      };
+
+      it("merges them into a registered model's files", async () => {
+        await renderJobResults({ loaded: 100 }, vi.fn(), 'transport');
+
+        expect(await screen.findByText('transport.lst')).toHaveAttribute(
+          'data-excluded',
+          'true',
+        );
+        expect(screen.getByText('transport.gms')).toHaveAttribute(
+          'data-excluded',
+          'false',
+        );
+        expect(screen.getByText('global/transport*')).toBeInTheDocument();
+        expect(navigateSpy).toHaveBeenCalledWith(
+          '/models/global/transport/editor',
+          { replace: true },
+        );
+      });
+
+      it.each([
+        {
+          when: 'was uploaded after the job',
+          reason: "isn't the version the job ran",
+          options: { uploadDate: '2026-01-03T00:00:00Z' },
+        },
+        {
+          when: 'is not the one the job ran',
+          reason: "isn't the version the job ran",
+          options: { jobModel: 'other' },
+        },
+        {
+          when: 'has unsaved changes',
+          reason: 'has unsaved changes',
+          dirty: true,
+        },
+      ])(
+        'opens them as a new draft instead when the model $when',
+        async ({ reason, options, dirty }) => {
+          if (dirty) {
+            await saveModelState(scope('global'), 'transport', {
+              files: [{ name: 'transport.gms', kind: 'text', content: 'y' }],
+              dirty: true,
+            });
+          }
+          const setAlertMsg = vi.fn();
+          await renderJobResults(
+            { loaded: 100 },
+            setAlertMsg,
+            'transport',
+            options,
+          );
+
+          await waitFor(() =>
+            expect(navigateSpy).toHaveBeenCalledWith(
+              '/models/global/drafts/new/editor?job=abcdef1234',
+              { replace: true },
+            ),
+          );
+          expect(setAlertMsg).toHaveBeenCalledWith(
+            `This model ${reason}, so the job's results open as a new draft instead.`,
+          );
+          expect(axios.get).not.toHaveBeenCalledWith(
+            'testserver/jobs/abcdef1234/result',
+            expect.anything(),
+          );
+        },
+      );
+
+      it('merges into the saved model, not an older local copy without edits', async () => {
+        await saveModelState(scope('global'), 'transport', {
+          files: [{ name: 'old.gms', kind: 'text', content: 'z' }],
+        });
+        await renderJobResults({ loaded: 100 }, vi.fn(), 'transport');
+
+        expect(await screen.findByText('transport.lst')).toBeInTheDocument();
+        expect(screen.queryByText('old.gms')).not.toBeInTheDocument();
+      });
+
+      it('opens them as a new draft named after the model', async () => {
+        await renderJobResults({ loaded: 100 });
+
+        expect(await screen.findByText('transport.gms')).toBeInTheDocument();
+        expect(screen.getByText('transport.lst')).toBeInTheDocument();
+        await waitFor(
+          () =>
+            expect(navigateSpy).toHaveBeenCalledWith(
+              expect.stringMatching(/^\/models\/global\/drafts\/.+\/editor$/),
+              { replace: true },
+            ),
+          { timeout: 3000 },
+        );
+        const draftId = navigateSpy.mock.calls[0][0].split('/').at(-2);
+        const stored = JSON.parse(
+          localStorage.getItem(
+            `engine-ui:model-draft:${scope('global')}:${draftId}`,
+          ),
+        );
+        expect(stored.name).toBe('transport (job abcdef12)');
+        expect(stored.mainFileName).toBe('transport.gms');
+      });
+
+      it('refuses them when they are over 500MB', async () => {
+        const setAlertMsg = vi.fn();
+        await renderJobResults({ loaded: 1e6, total: 600e6 }, setAlertMsg);
+
+        await waitFor(() =>
+          expect(setAlertMsg).toHaveBeenCalledWith(
+            expect.stringMatching(
+              /Couldn't open the job's results.*600\.00MB, but the editor opens at most 500\.00MB/,
+            ),
+          ),
+        );
+        expect(screen.queryByText('transport.gms')).not.toBeInTheDocument();
+      });
+    });
   });
 });

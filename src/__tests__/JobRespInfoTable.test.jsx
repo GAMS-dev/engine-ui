@@ -318,4 +318,79 @@ describe('JobRespInfoTable', () => {
     expect(screen.queryByText('Process Status')).not.toBeInTheDocument();
     expect(screen.queryByText('Text Entries')).not.toBeInTheDocument();
   });
+  it("links to the editor with a finished job's results", async () => {
+    const job = baseJob({
+      status: 10,
+      result_exists: true,
+      token: 'tok/1',
+      namespace: 'my ns',
+    });
+    render(
+      <JobRespInfoTable
+        job={job}
+        statusCodes={{}}
+        server="testserver"
+        isHcJob={false}
+        setRefreshJob={vi.fn()}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+    expect(
+      await screen.findByRole('link', { name: /Open Editor/ }),
+    ).toHaveAttribute('href', '/models/my%20ns/drafts/new/editor?job=tok%2F1');
+  });
+
+  it('links to the registered model when it is unchanged since the job', async () => {
+    const job = baseJob({
+      status: 10,
+      result_exists: true,
+      namespace: 'global',
+      model: 'transport',
+      model_consistent: true,
+    });
+    render(
+      <JobRespInfoTable
+        job={job}
+        statusCodes={{}}
+        server="testserver"
+        isHcJob={false}
+        setRefreshJob={vi.fn()}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+    expect(
+      await screen.findByRole('link', { name: /Open Editor/ }),
+    ).toHaveAttribute('href', '/models/global/transport/editor?job=token123');
+  });
+
+  it("doesn't link hypercube or deleted results to the editor", async () => {
+    const { rerender } = render(
+      <JobRespInfoTable
+        job={baseJob({ status: 10, result_exists: false })}
+        statusCodes={{}}
+        server="testserver"
+        isHcJob={false}
+        setRefreshJob={vi.fn()}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+    await screen.findAllByText('Job results were deleted.');
+    expect(
+      screen.queryByRole('link', { name: /Open Editor/ }),
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <JobRespInfoTable
+        job={baseJob({ status: 10, result_exists: true, job_count: 1 })}
+        statusCodes={{}}
+        server="testserver"
+        isHcJob={true}
+        setRefreshJob={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'Delete Results' });
+    expect(
+      screen.queryByRole('link', { name: /Open Editor/ }),
+    ).not.toBeInTheDocument();
+  });
 });

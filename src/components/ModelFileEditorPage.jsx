@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useParams, useNavigate, useSearchParams } from 'react-router';
 import axios from 'axios';
 import { Button, Dropdown, Form, Modal, SplitButton } from 'react-bootstrap';
 import {
@@ -92,6 +92,22 @@ const sameContent = (a, b) =>
     : a.kind === 'oversized'
       ? a.size === b.size
       : sameBytes(a.bytes, b.bytes));
+
+// Merges in result files that differ from `prev`; new ones start excluded
+// from Run/Save, existing ones keep their choice.
+const mergeResultFiles = (prev = [], resultFiles) => {
+  const prevByName = new Map(prev.map((f) => [f.name, f]));
+  const changed = resultFiles
+    .filter((f) => !sameContent(prevByName.get(f.name), f))
+    .map((f) => {
+      const old = prevByName.get(f.name);
+      return { ...f, excluded: old ? Boolean(old.excluded) : true };
+    });
+  return {
+    files: mergeEditorFiles(prev, changed),
+    changesUpload: changed.some((f) => !f.excluded),
+  };
+};
 
 // E.g. a new project's untouched editor, not worth keeping as a draft.
 const isBlank = (files) => files.every((f) => f.kind === 'text' && !f.content);
@@ -250,6 +266,39 @@ const fetchServerModel = async (server, namespace, modelname, options) => {
   };
 };
 
+// Why `job`'s results can't be merged into the model loaded as `session`.
+const resultMergeConflict = async (
+  session,
+  job,
+  { server, namespace, modelname, signal },
+) => {
+  if (session.dirty) {
+    return 'has unsaved changes';
+  }
+  if (session.loadFailed) {
+    return "couldn't be loaded";
+  }
+  if (
+    !job.is_temporary_model &&
+    job.namespace === namespace &&
+    job.model === modelname
+  ) {
+    const { data } = await axios.get(
+      `${server}/namespaces/${encodeURIComponent(namespace)}`,
+      {
+        params: { model: modelname },
+        headers: { 'X-Fields': 'upload_date' },
+        signal,
+      },
+    );
+    // As in Job.jsx: uploaded before the job was submitted.
+    if (Date.parse(data[0]?.upload_date) < Date.parse(job.submitted_at)) {
+      return null;
+    }
+  }
+  return "isn't the version the job ran";
+};
+
 const parseEnv = (env) => (env ? JSON.parse(env) : {});
 
 // What a job adds to a registered model's settings `base` to run with
@@ -374,6 +423,9 @@ const routeKey = (...parts) => JSON.stringify(parts.map((p) => p ?? null));
 
 const ModelFileEditorPage = () => {
   const { namespace, modelname, draftId: routeDraftId } = useParams();
+  // A job whose results to open with the model, or as a new draft.
+  const [searchParams] = useSearchParams();
+  const jobToken = routeDraftId ? null : searchParams.get('job');
   const navigate = useNavigate();
   const [{ server, username, roles }] = useContext(AuthContext);
   const scope = draftScope(server, username, namespace);
@@ -576,7 +628,8 @@ const ModelFileEditorPage = () => {
         }
       } else if (modelname) {
         const persisted = await loadModelState(scope, modelname);
-        if (persisted) {
+        // Results merge into the model as saved, unless it has local edits.
+        if (persisted && (persisted.dirty || !jobToken)) {
           session = {
             files: persisted.files,
             settings: pickSettings(persisted),
@@ -596,10 +649,73 @@ const ModelFileEditorPage = () => {
           }
         }
       }
+      if (jobToken && !cancelled) {
+        try {
+          const { data: job } = await axios.get(
+            `${server}/jobs/${encodeURIComponent(jobToken)}`,
+            {
+              headers: {
+                'X-Fields': 'namespace,model,is_temporary_model,submitted_at',
+              },
+              signal: controller.signal,
+            },
+          );
+          const conflict =
+            modelname &&
+            (await resultMergeConflict(session, job, {
+              server,
+              namespace,
+              modelname,
+              signal: controller.signal,
+            }));
+          if (conflict) {
+            setAlertMsg(
+              `This model ${conflict}, so the job's results open as a new draft instead.`,
+            );
+            navigate(
+              `${modelEditorPath(namespace)}?job=${encodeURIComponent(jobToken)}`,
+              { replace: true },
+            );
+            return;
+          }
+          const resultFiles = await fetchJobResultFiles(server, jobToken, {
+            onProgress: trackDownload('Downloading job results'),
+            signal: controller.signal,
+          });
+          if (modelname) {
+            const merged = mergeResultFiles(session.files, resultFiles);
+            session = {
+              ...session,
+              files: merged.files,
+              dirty: session.dirty || merged.changesUpload,
+            };
+          } else {
+            session = {
+              files: resultFiles,
+              name: `${job.model} (job ${jobToken.slice(0, 8)})`,
+              settings: {
+                ...DEFAULT_SETTINGS,
+                mainFileName: `${job.model}.gms`,
+              },
+            };
+          }
+        } catch (err) {
+          if (cancelled) {
+            return;
+          }
+          setAlertMsg(
+            `Couldn't open the job's results in the editor. Error message: ${getResponseError(err)}`,
+          );
+        }
+      }
       if (cancelled) {
         return;
       }
       loadedRouteRef.current = key;
+      if (jobToken && modelname) {
+        // So reloading doesn't merge the results again.
+        navigate(modelEditorPath(namespace, modelname), { replace: true });
+      }
       setFiles(session.files ?? []);
       setSettings(session.settings ?? DEFAULT_SETTINGS);
       setProjectName(session.name ?? 'New Model');
@@ -618,7 +734,16 @@ const ModelFileEditorPage = () => {
       controller.abort();
       setDownload(null);
     };
-  }, [server, namespace, scope, modelname, routeDraftId, setAlertMsg]);
+  }, [
+    server,
+    namespace,
+    scope,
+    modelname,
+    routeDraftId,
+    jobToken,
+    navigate,
+    setAlertMsg,
+  ]);
 
   useEffect(() => {
     setCanWrite(true);
@@ -941,20 +1066,7 @@ const ModelFileEditorPage = () => {
           if (isStale()) {
             return;
           }
-          setFiles((prev) => {
-            // New result files start excluded from Run/Save; existing ones
-            // keep the user's choice, and unchanged ones stay as they are.
-            const prevByName = new Map((prev ?? []).map((f) => [f.name, f]));
-            const tagged = resultFiles
-              .filter((f) => !sameContent(prevByName.get(f.name), f))
-              .map((f) => ({
-                ...f,
-                excluded: prevByName.has(f.name)
-                  ? (prevByName.get(f.name).excluded ?? false)
-                  : true,
-              }));
-            return mergeEditorFiles(prev ?? [], tagged);
-          });
+          setFiles((prev) => mergeResultFiles(prev, resultFiles).files);
           setAlertMsg('success:Job finished - results added as new tabs.');
         } catch (err) {
           setAlertMsg(

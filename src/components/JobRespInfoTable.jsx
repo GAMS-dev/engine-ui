@@ -8,7 +8,8 @@ import StreamEntryView from './StreamEntryView';
 import SolveTraceEntryView from './SolveTraceEntryView';
 import TerminateJobButton from './TerminateJobButton';
 import { GAMSRcMap } from '../util/constants';
-import { isActiveJob, getResponseError } from '../util/util';
+import { isActiveJob, getResponseError, modelEditorPath } from '../util/util';
+import { OpenEditorLink } from './OpenEditor';
 import JobTimingInfoBar from './JobTimingInfoBar';
 import { Link } from 'react-router';
 
@@ -321,6 +322,11 @@ const JobRespInfoTable = ({
                         <Download size={14} />
                         Download
                       </DownloadLink>
+                      {!isHcJob && (
+                        <OpenEditorLink
+                          to={`${modelEditorPath(job.namespace, job.model_consistent ? job.model : undefined)}?job=${encodeURIComponent(job.token)}`}
+                        />
+                      )}
                       <button
                         className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
                         onClick={() => setShowRemoveConfirmDialog(true)}
