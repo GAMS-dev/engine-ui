@@ -6,6 +6,7 @@ import { useSystemTheme } from '../util/theme';
 // data-bs-theme attribute, and that uses our brand orange instead of
 // react-select's default blue for focus/selection states.
 const PRIMARY = 'var(--bs-primary, #f39619)';
+const HALF_RADIUS = 'calc(var(--bs-border-radius) / 2)';
 
 // Selected-option text color is drawn from `neutral0` (react-select assumes
 // it's always the lightest neutral), and the focused/hovered-but-unselected
@@ -43,10 +44,19 @@ const ThemedSelect = ({ theme, ...rest }) => {
   return (
     <Select
       {...rest}
+      styles={{
+        // react-select halves theme.borderRadius for multi-value chips, which
+        // would yield NaN for the CSS variable string set in the theme below.
+        multiValue: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
+        multiValueLabel: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
+        multiValueRemove: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
+        ...rest.styles,
+      }}
       theme={(base) => {
         const withOverrides = theme ? theme(base) : base;
         return {
           ...withOverrides,
+          borderRadius: 'var(--bs-border-radius)',
           colors: {
             ...withOverrides.colors,
             ...primaryColors,
