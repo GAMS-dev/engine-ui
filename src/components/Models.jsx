@@ -489,7 +489,7 @@ const Models = () => {
                               {String(name)}
                               {hasLocalEdits && (
                                 <span
-                                  className="badge bg-warning text-dark ms-2"
+                                  className="badge text-bg-warning ms-2"
                                   title="This model has local edits not yet saved to the server"
                                 >
                                   unsaved changes

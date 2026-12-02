@@ -4,7 +4,7 @@ import PortalMenu from './PortalMenu';
 
 const OpenEditorLabel = () => (
   <>
-    Open Editor <span className="badge bg-warning text-dark ms-1">Beta</span>
+    Open Editor <span className="badge text-bg-warning ms-1">Beta</span>
   </>
 );
 
