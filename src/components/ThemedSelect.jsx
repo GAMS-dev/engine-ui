@@ -7,6 +7,9 @@ import { useSystemTheme } from '../util/theme';
 // react-select's default blue for focus/selection states.
 const PRIMARY = 'var(--bs-primary, #f39619)';
 const HALF_RADIUS = 'calc(var(--bs-border-radius) / 2)';
+// Bootstrap's $input-focus-border-color, tint-color($primary, 50%); it has
+// no CSS variable, so it's mirrored here.
+const FOCUS_BORDER = '#f9cb8c';
 
 // Selected-option text color is drawn from `neutral0` (react-select assumes
 // it's always the lightest neutral), and the focused/hovered-but-unselected
@@ -45,6 +48,31 @@ const ThemedSelect = ({ theme, ...rest }) => {
     <Select
       {...rest}
       styles={{
+        // Match Bootstrap's .form-control border, focus ring, padding and
+        // placeholder so selects look like the text inputs next to them.
+        control: (base, { isFocused, isDisabled }) =>
+          isDisabled
+            ? base
+            : {
+                ...base,
+                borderColor: isFocused
+                  ? FOCUS_BORDER
+                  : 'var(--bs-border-color)',
+                boxShadow: isFocused
+                  ? '0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color)'
+                  : base.boxShadow,
+                '&:hover': {
+                  borderColor: isFocused
+                    ? FOCUS_BORDER
+                    : 'var(--bs-border-color)',
+                },
+              },
+        // 10px plus the value's own 2px margin gives Bootstrap's 12px inset.
+        valueContainer: (base) => ({ ...base, padding: '2px 10px' }),
+        placeholder: (base) => ({
+          ...base,
+          color: 'var(--bs-secondary-color)',
+        }),
         // react-select halves theme.borderRadius for multi-value chips, which
         // would yield NaN for the CSS variable string set in the theme below.
         multiValue: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
