@@ -26,7 +26,7 @@ const InstancePoolSubmissionForm = () => {
   const [{ server, username }] = useContext(AuthContext);
 
   const [submissionErrorMsg, setSubmissionErrorMsg] = useState('');
-  const [formErrors, setFormErrors] = useState('');
+  const [formErrors, setFormErrors] = useState({});
   const [errorMsg, setErrorMsg] = useState('');
   const [poolLabel, setPoolLabel] = useState('');
   const [availableInstances, setAvailableInstances] = useState([]);

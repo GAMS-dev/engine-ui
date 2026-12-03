@@ -112,7 +112,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     expect(setAlertMsg).toHaveBeenCalledWith(
       'success:Instance Pool updated successfully',
     );
-    expect(setRefresh).toHaveBeenCalled();
+    expect(setRefresh.mock.calls[0][0](1)).toBe(2);
     await waitFor(() =>
       expect(
         screen.queryByText('Update Instance Pool'),

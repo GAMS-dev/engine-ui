@@ -52,9 +52,7 @@ const InstancePoolsActionsButtonGroup = ({
         },
       });
       setShowConfirmDialog(false);
-      setRefresh((refreshCnt) => ({
-        refresh: refreshCnt + 1,
-      }));
+      setRefresh((refreshCnt) => refreshCnt + 1);
     } catch (err) {
       let responseErrorMsg = getResponseError(err);
       if (isPool && err.response?.status === 404) {
@@ -92,9 +90,7 @@ const InstancePoolsActionsButtonGroup = ({
       await axios.put(`${server}/usage/pools`, { label, ...changes });
       setAlertMsg('success:Instance Pool updated successfully');
       setShowScalePoolDialog(false);
-      setRefresh((refreshCnt) => ({
-        refresh: refreshCnt + 1,
-      }));
+      setRefresh((refreshCnt) => refreshCnt + 1);
     } catch (err) {
       const fieldErrors = responseFieldErrors(err, [
         'size',
