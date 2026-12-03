@@ -310,6 +310,28 @@ describe('InstancePoolSubmissionForm', () => {
     expect(screen.getByLabelText(/^Size$/i).className).toContain('is-invalid');
   });
 
+  it("doesn't send a minimum size larger than the size", async () => {
+    render(<InstancePoolSubmissionForm />, {
+      wrapper: AllProvidersWrapperDefault,
+    });
+    await waitFor(() => screen.findByText(/Pool Label/));
+
+    await user.type(screen.getByLabelText(/Pool Label/i), 'smart-pool');
+    await user.click(screen.getByLabelText(/Smart pool/i));
+    await user.type(screen.getByLabelText(/Minimum Size/i), '3');
+    await user.click(
+      screen.getByRole('button', { name: /Add Instance Pool/i }),
+    );
+
+    expect(
+      await screen.findByText("Minimum Size can't be larger than Size."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Minimum Size/i).className).toContain(
+      'is-invalid',
+    );
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
   it('opens the advanced settings when the API rejects one of them', async () => {
     axios.post.mockRejectedValue({
       response: { data: { errors: { idle_timeout: 'at most 10080' } } },

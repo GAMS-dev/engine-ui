@@ -16,6 +16,7 @@ import InstancePoolAutoscalingFields from './InstancePoolAutoscalingFields';
 import {
   AUTOSCALING_KEYS,
   poolSettingsPayload,
+  poolSizeErrors,
   responseFieldErrors,
 } from '../util/instancePools';
 
@@ -65,13 +66,19 @@ const InstancePoolSubmissionForm = () => {
       setSubmissionErrorMsg('Please select an instance.');
       return;
     }
-    setFormErrors({});
+    const settings = poolSettingsPayload(sizeReq, autoscaling, smart);
+    const sizeErrors = poolSizeErrors(settings);
+    setFormErrors(sizeErrors ?? {});
+    if (sizeErrors) {
+      setSubmissionErrorMsg('Problems adding instance pool.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const payload = {
         label: poolLabel,
         instance: instanceReq.value,
-        ...poolSettingsPayload(sizeReq, autoscaling, smart),
+        ...settings,
       };
       await axios.post(`${server}/usage/pools`, payload);
       setAlertMsg('success:Instance Pool added successfully');

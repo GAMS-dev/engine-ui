@@ -32,6 +32,18 @@ export const poolSettingsPayload = (size, settings, smart) =>
 
 export const AUTOSCALING_KEYS = Object.keys(smartDefaults(0));
 
+// Errors if the payload's min/max size don't include its size, or null.
+export const poolSizeErrors = ({ size, min_size, max_size }) => {
+  const errors = {};
+  if (Number(min_size) > Number(size)) {
+    errors.min_size = "Minimum Size can't be larger than Size.";
+  }
+  if (Number(max_size) < Number(size)) {
+    errors.max_size = "Maximum Size can't be smaller than Size.";
+  }
+  return Object.keys(errors).length > 0 ? errors : null;
+};
+
 // The API's errors for the form fields `keys`, or null if it names none.
 export const responseFieldErrors = (err, keys) => {
   const fieldErrors = Object.fromEntries(

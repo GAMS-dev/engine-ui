@@ -11,6 +11,7 @@ import {
   AUTOSCALING_KEYS,
   isSmartPool,
   poolSettingsPayload,
+  poolSizeErrors,
   responseFieldErrors,
 } from '../util/instancePools';
 
@@ -64,16 +65,23 @@ const InstancePoolsActionsButtonGroup = ({
     setIsSubmitting(false);
   };
   const handleScalePool = async () => {
-    setSubmissionErrorMsg('');
-    setFormErrors({});
+    const settings = poolSettingsPayload(
+      newPoolSettings.size,
+      newPoolSettings,
+      smart,
+    );
+    const sizeErrors = poolSizeErrors(settings);
+    setFormErrors(sizeErrors ?? {});
+    setSubmissionErrorMsg(sizeErrors ? 'Problems updating instance pool.' : '');
+    if (sizeErrors) {
+      return;
+    }
     setIsSubmitting(true);
     try {
       await axios.put(`${server}/usage/pools`, {
         label: label,
         ...Object.fromEntries(
-          Object.entries(
-            poolSettingsPayload(newPoolSettings.size, newPoolSettings, smart),
-          ).filter(
+          Object.entries(settings).filter(
             ([key, value]) => String(value) !== String(poolSettings[key]),
           ),
         ),

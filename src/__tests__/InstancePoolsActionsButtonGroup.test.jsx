@@ -160,6 +160,32 @@ describe('InstancePoolsActionsButtonGroup', () => {
     );
   });
 
+  it("doesn't send a maximum size smaller than the size", async () => {
+    render(
+      <InstancePoolsActionsButtonGroup
+        label="pool-1"
+        server="testserver"
+        isPool={true}
+        poolIsCanceling={false}
+        instancePoolsEnabled={true}
+        hasPoolWritePerm={true}
+        poolSettings={{ size: 2, min_size: 1, max_size: 4 }}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+
+    expect(
+      await screen.findByText("Maximum Size can't be smaller than Size."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Maximum Size').className).toContain(
+      'is-invalid',
+    );
+    expect(axios.put).not.toHaveBeenCalled();
+  });
+
   it('marks the fields the API rejects when updating a pool', async () => {
     axios.put.mockRejectedValueOnce({
       response: {
