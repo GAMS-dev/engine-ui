@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Collapse } from 'react-bootstrap';
 import { ChevronDown } from 'lucide-react';
 import {
@@ -41,6 +41,13 @@ const InstancePoolAutoscalingFields = ({
   formErrors,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Shows the fields the server rejected.
+  useEffect(() => {
+    if (ADVANCED_KEYS.some((key) => formErrors?.[key])) {
+      setShowAdvanced(true);
+    }
+  }, [formErrors]);
 
   const renderField = (key, colClass) => (
     <div className={colClass} key={key}>

@@ -310,6 +310,33 @@ describe('InstancePoolSubmissionForm', () => {
     expect(screen.getByLabelText(/^Size$/i).className).toContain('is-invalid');
   });
 
+  it('opens the advanced settings when the API rejects one of them', async () => {
+    axios.post.mockRejectedValue({
+      response: { data: { errors: { idle_timeout: 'at most 10080' } } },
+    });
+
+    render(<InstancePoolSubmissionForm />, {
+      wrapper: AllProvidersWrapperDefault,
+    });
+    await waitFor(() => screen.findByText(/Pool Label/));
+
+    await user.type(screen.getByLabelText(/Pool Label/i), 'smart-pool');
+    await user.click(screen.getByLabelText(/Smart pool/i));
+    const advanced = screen.getByRole('button', { name: /Advanced Settings/i });
+    expect(advanced).toHaveAttribute('aria-expanded', 'false');
+    await user.click(
+      screen.getByRole('button', { name: /Add Instance Pool/i }),
+    );
+
+    await waitFor(() =>
+      expect(advanced).toHaveAttribute('aria-expanded', 'true'),
+    );
+    expect(screen.getByText('at most 10080')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Idle Timeout/i).className).toContain(
+      'is-invalid',
+    );
+  });
+
   it('shows a generic error message for unstructured API failures', async () => {
     axios.post.mockRejectedValue(new Error('network down'));
 
