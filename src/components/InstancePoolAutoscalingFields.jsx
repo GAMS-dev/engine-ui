@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Collapse } from 'react-bootstrap';
 import { ChevronDown } from 'lucide-react';
-import {
-  AUTOSCALING_KEYS,
-  isSmartPool,
-  smartDefaults,
-} from '../util/instancePools';
+import { smartDefaults } from '../util/instancePools';
 
 const FIELDS = {
   min_size: [
@@ -77,15 +73,7 @@ const InstancePoolAutoscalingFields = ({
           className="form-check-input"
           id="smartPool"
           checked={smart}
-          onChange={(e) => {
-            if (e.target.checked && !isSmartPool(values)) {
-              setValues({
-                ...values,
-                ...Object.fromEntries(AUTOSCALING_KEYS.map((key) => [key, ''])),
-              });
-            }
-            setSmart(e.target.checked);
-          }}
+          onChange={(e) => setSmart(e.target.checked)}
         />
         <label className="form-check-label" htmlFor="smartPool">
           Smart pool

@@ -218,6 +218,45 @@ describe('InstancePoolsActionsButtonGroup', () => {
     });
   });
 
+  it('turns a pinned pool smart with the defaults for its size', async () => {
+    axios.put.mockResolvedValueOnce({ status: 200 });
+    render(
+      <InstancePoolsActionsButtonGroup
+        label="pool-1"
+        server="testserver"
+        isPool={true}
+        poolIsCanceling={false}
+        instancePoolsEnabled={true}
+        hasPoolWritePerm={true}
+        poolSettings={{
+          size: 2,
+          min_size: 2,
+          max_size: 2,
+          idle_timeout: 0,
+          scale_up_queue_length: 0,
+          scale_up_delay: 0,
+        }}
+        setRefresh={vi.fn()}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByLabelText('Smart pool'));
+
+    expect(screen.getByLabelText('Minimum Size')).toHaveValue(null);
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+
+    await waitFor(() =>
+      expect(axios.put).toHaveBeenCalledWith('testserver/usage/pools', {
+        label: 'pool-1',
+        min_size: 1,
+        max_size: 4,
+        idle_timeout: 10,
+        scale_up_delay: 1,
+      }),
+    );
+  });
+
   it("doesn't send a maximum size smaller than the size", async () => {
     render(
       <InstancePoolsActionsButtonGroup

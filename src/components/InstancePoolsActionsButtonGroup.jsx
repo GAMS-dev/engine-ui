@@ -129,7 +129,17 @@ const InstancePoolsActionsButtonGroup = ({
               className="btn btn-sm btn-outline-info"
               onClick={() => {
                 setOpenedPoolSettings(poolSettings);
-                setNewPoolSettings(poolSettings);
+                // A pinned pool's values would hide the smart defaults.
+                setNewPoolSettings(
+                  isSmartPool(poolSettings)
+                    ? poolSettings
+                    : {
+                        ...poolSettings,
+                        ...Object.fromEntries(
+                          AUTOSCALING_KEYS.map((key) => [key, '']),
+                        ),
+                      },
+                );
                 setSmart(isSmartPool(poolSettings));
                 setShowScalePoolDialog(true);
               }}

@@ -310,6 +310,23 @@ describe('InstancePoolSubmissionForm', () => {
     expect(screen.getByLabelText(/^Size$/i).className).toContain('is-invalid');
   });
 
+  it('keeps typed smart settings when Smart pool is switched off and on', async () => {
+    render(<InstancePoolSubmissionForm />, {
+      wrapper: AllProvidersWrapperDefault,
+    });
+    await waitFor(() => screen.findByText(/Pool Label/));
+
+    const smartSwitch = screen.getByLabelText(/Smart pool/i);
+    await user.click(smartSwitch);
+    await user.type(screen.getByLabelText(/Minimum Size/i), '3');
+    await user.type(screen.getByLabelText(/Maximum Size/i), '3');
+    await user.click(smartSwitch);
+    await user.click(smartSwitch);
+
+    expect(screen.getByLabelText(/Minimum Size/i)).toHaveValue(3);
+    expect(screen.getByLabelText(/Maximum Size/i)).toHaveValue(3);
+  });
+
   it("doesn't send a minimum size larger than the size", async () => {
     render(<InstancePoolSubmissionForm />, {
       wrapper: AllProvidersWrapperDefault,
