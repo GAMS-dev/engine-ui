@@ -32,6 +32,9 @@ export const poolSettingsPayload = (size, settings, smart) =>
 
 export const AUTOSCALING_KEYS = Object.keys(smartDefaults(0));
 
+export const poolScaling = ({ size, size_active, size_pending }) =>
+  size_active + size_pending > size ? 'down' : size_active < size ? 'up' : null;
+
 // Errors if the payload's min/max size don't include its size, or null.
 export const poolSizeErrors = ({ size, min_size, max_size }) => {
   const errors = {};

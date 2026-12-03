@@ -8,6 +8,7 @@ import Table from './Table';
 import { formatInstancesSelectInput, getResponseError } from '../util/util';
 import InstancePoolsActionsButtonGroup from './InstancePoolsActionsButtonGroup';
 import { AUTOSCALING_KEYS } from '../util/instancePools';
+import PoolSizeStatus from './PoolSizeStatus';
 import axios from 'axios';
 import SubmitButton from './SubmitButton';
 import { UserLink } from './UserLink';
@@ -173,20 +174,21 @@ const InstancePools = () => {
                 )[0].label,
             },
             {
-              field: 'size,min_size,max_size',
+              field: 'size,min_size,max_size,size_active,size_pending',
               column: 'Size',
               sorter: 'numerical',
-              displayer: (size, minSize, maxSize) => (
+              displayer: (
+                size,
+                min_size,
+                max_size,
+                size_active,
+                size_pending,
+              ) => (
                 <span className="text-nowrap">
                   {size}
-                  {minSize !== maxSize && (
-                    <span
-                      className="badge rounded-pill bg-secondary ms-2"
-                      title="Smart pool: minimum and maximum size"
-                    >
-                      Smart {minSize}&ndash;{maxSize}
-                    </span>
-                  )}
+                  <PoolSizeStatus
+                    {...{ size, min_size, max_size, size_active, size_pending }}
+                  />
                 </span>
               ),
             },

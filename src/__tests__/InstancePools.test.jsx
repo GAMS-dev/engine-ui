@@ -151,6 +151,27 @@ describe('InstancePools Component', () => {
     await waitFor(() => screen.findByText('Edit'));
   });
 
+  it("shows a smart pool's range next to its size", async () => {
+    axios.get.mockResolvedValueOnce({
+      status: 200,
+      data: {
+        instance_pools_available: [
+          makePool({
+            size: 3,
+            min_size: 1,
+            max_size: 4,
+            size_active: 3,
+            size_pending: 0,
+          }),
+        ],
+      },
+    });
+    render(<InstancePools />, { wrapper: AllProvidersWrapperEnabled });
+
+    // Exact, so swapped worker counts (showing "scaling up") would fail.
+    expect(await screen.findByText('Smart 1-4')).toBeInTheDocument();
+  });
+
   it('inviter role fetches the user list and grants write permission to invited, non-deleted owners', async () => {
     axios.get.mockResolvedValueOnce({
       status: 200,
