@@ -7,7 +7,12 @@ import { Link } from 'react-router';
 import AlertContext from '../contexts/AlertContext';
 import { useEffect } from 'react';
 import InstancePoolAutoscalingFields from './InstancePoolAutoscalingFields';
-import { isSmartPool, poolSettingsPayload } from '../util/instancePools';
+import {
+  AUTOSCALING_KEYS,
+  isSmartPool,
+  poolSettingsPayload,
+  responseFieldErrors,
+} from '../util/instancePools';
 
 const InstancePoolsActionsButtonGroup = ({
   label,
@@ -26,10 +31,12 @@ const InstancePoolsActionsButtonGroup = ({
   const [newPoolSettings, setNewPoolSettings] = useState({});
   const [smart, setSmart] = useState(false);
   const [submissionErrorMsg, setSubmissionErrorMsg] = useState('');
+  const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setSubmissionErrorMsg('');
+    setFormErrors({});
   }, [showConfirmDialog, showScalePoolDialog]);
 
   const handleRemoveInstance = async () => {
@@ -58,6 +65,7 @@ const InstancePoolsActionsButtonGroup = ({
   };
   const handleScalePool = async () => {
     setSubmissionErrorMsg('');
+    setFormErrors({});
     setIsSubmitting(true);
     try {
       await axios.put(`${server}/usage/pools`, {
@@ -76,13 +84,23 @@ const InstancePoolsActionsButtonGroup = ({
         refresh: refreshCnt + 1,
       }));
     } catch (err) {
-      let responseErrorMsg = getResponseError(err);
-      if (isPool && err.response?.status === 404) {
-        responseErrorMsg = 'You are not allowed to update this instance pool.';
+      const fieldErrors = responseFieldErrors(err, [
+        'size',
+        ...(smart ? AUTOSCALING_KEYS : []),
+      ]);
+      if (fieldErrors) {
+        setFormErrors(fieldErrors);
+        setSubmissionErrorMsg('Problems updating instance pool.');
+      } else {
+        let responseErrorMsg = getResponseError(err);
+        if (isPool && err.response?.status === 404) {
+          responseErrorMsg =
+            'You are not allowed to update this instance pool.';
+        }
+        setSubmissionErrorMsg(
+          `Problems updating instance pool. Error message: ${responseErrorMsg}`,
+        );
       }
-      setSubmissionErrorMsg(
-        `Problems updating instance pool. Error message: ${responseErrorMsg}`,
-      );
     }
     setIsSubmitting(false);
   };
@@ -153,7 +171,9 @@ const InstancePoolsActionsButtonGroup = ({
                 <input
                   type="number"
                   id="newPoolSize"
-                  className="form-control"
+                  className={
+                    'form-control' + (formErrors.size ? ' is-invalid' : '')
+                  }
                   min="0"
                   value={newPoolSettings.size}
                   required
@@ -164,6 +184,7 @@ const InstancePoolsActionsButtonGroup = ({
                     })
                   }
                 />
+                <div className="invalid-feedback">{formErrors.size}</div>
               </div>
               <InstancePoolAutoscalingFields
                 size={newPoolSettings.size}
@@ -171,6 +192,7 @@ const InstancePoolsActionsButtonGroup = ({
                 setValues={setNewPoolSettings}
                 smart={smart}
                 setSmart={setSmart}
+                formErrors={formErrors}
               />
             </fieldset>
           </Modal.Body>

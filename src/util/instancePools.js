@@ -31,3 +31,13 @@ export const poolSettingsPayload = (size, settings, smart) =>
       };
 
 export const AUTOSCALING_KEYS = Object.keys(smartDefaults(0));
+
+// The API's errors for the form fields `keys`, or null if it names none.
+export const responseFieldErrors = (err, keys) => {
+  const fieldErrors = Object.fromEntries(
+    Object.entries(err.response?.data?.errors ?? {}).filter(([key]) =>
+      keys.includes(key),
+    ),
+  );
+  return Object.keys(fieldErrors).length > 0 ? fieldErrors : null;
+};

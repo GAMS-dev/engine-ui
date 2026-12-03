@@ -160,6 +160,44 @@ describe('InstancePoolsActionsButtonGroup', () => {
     );
   });
 
+  it('marks the fields the API rejects when updating a pool', async () => {
+    axios.put.mockRejectedValueOnce({
+      response: {
+        data: {
+          message: 'Input payload validation failed',
+          errors: { size: 'out of range', min_size: 'too large' },
+        },
+      },
+    });
+
+    render(
+      <InstancePoolsActionsButtonGroup
+        label="pool-1"
+        server="testserver"
+        isPool={true}
+        poolIsCanceling={false}
+        instancePoolsEnabled={true}
+        hasPoolWritePerm={true}
+        poolSettings={{ size: 1, min_size: 1, max_size: 2 }}
+      />,
+      { wrapper: AllProvidersWrapperDefault },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Problems updating instance pool.'),
+      ).toBeInTheDocument(),
+    );
+    expect(screen.getByText('out of range')).toBeInTheDocument();
+    expect(screen.getByText('too large')).toBeInTheDocument();
+    expect(screen.getByLabelText('Size').className).toContain('is-invalid');
+    expect(screen.getByLabelText('Minimum Size').className).toContain(
+      'is-invalid',
+    );
+  });
+
   it('shows update error messages, including the 403/404-specific one, and keeps the dialog open', async () => {
     axios.put.mockRejectedValueOnce(
       Object.assign(new Error('forbidden'), { response: { status: 404 } }),

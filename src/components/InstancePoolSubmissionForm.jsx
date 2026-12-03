@@ -13,7 +13,11 @@ import SubmitButton from './SubmitButton';
 import ClipLoader from './ThemedClipLoader';
 import UserSettingsContext from '../contexts/UserSettingsContext';
 import InstancePoolAutoscalingFields from './InstancePoolAutoscalingFields';
-import { AUTOSCALING_KEYS, poolSettingsPayload } from '../util/instancePools';
+import {
+  AUTOSCALING_KEYS,
+  poolSettingsPayload,
+  responseFieldErrors,
+} from '../util/instancePools';
 
 const InstancePoolSubmissionForm = () => {
   const [, setAlertMsg] = useContext(AlertContext);
@@ -73,14 +77,14 @@ const InstancePoolSubmissionForm = () => {
       setAlertMsg('success:Instance Pool added successfully');
       setPoolUpdated(true);
     } catch (err) {
-      if (err.response && err.response.data && err.response.data.errors) {
-        const formErrorsTmp = {};
-        ['label', 'instance', 'size', ...AUTOSCALING_KEYS].forEach((key) => {
-          if (err.response.data?.errors?.[key] != null) {
-            formErrorsTmp[key] = err.response.data.errors[key];
-          }
-        });
-        setFormErrors(formErrorsTmp);
+      const fieldErrors = responseFieldErrors(err, [
+        'label',
+        'instance',
+        'size',
+        ...(smart ? AUTOSCALING_KEYS : []),
+      ]);
+      if (fieldErrors) {
+        setFormErrors(fieldErrors);
         setSubmissionErrorMsg('Problems adding instance pool.');
       } else {
         setSubmissionErrorMsg(
