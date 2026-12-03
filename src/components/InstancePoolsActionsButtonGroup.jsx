@@ -29,6 +29,8 @@ const InstancePoolsActionsButtonGroup = ({
 
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showScalePoolDialog, setShowScalePoolDialog] = useState(false);
+  // Changes are compared to these, not the refreshed poolSettings.
+  const [openedPoolSettings, setOpenedPoolSettings] = useState({});
   const [newPoolSettings, setNewPoolSettings] = useState({});
   const [smart, setSmart] = useState(false);
   const [submissionErrorMsg, setSubmissionErrorMsg] = useState('');
@@ -70,6 +72,15 @@ const InstancePoolsActionsButtonGroup = ({
       newPoolSettings,
       smart,
     );
+    const changes = Object.fromEntries(
+      Object.entries(settings).filter(
+        ([key, value]) => String(value) !== String(openedPoolSettings[key]),
+      ),
+    );
+    if (Object.keys(changes).length === 0) {
+      setShowScalePoolDialog(false);
+      return;
+    }
     const sizeErrors = poolSizeErrors(settings);
     setFormErrors(sizeErrors ?? {});
     setSubmissionErrorMsg(sizeErrors ? 'Problems updating instance pool.' : '');
@@ -78,14 +89,7 @@ const InstancePoolsActionsButtonGroup = ({
     }
     setIsSubmitting(true);
     try {
-      await axios.put(`${server}/usage/pools`, {
-        label: label,
-        ...Object.fromEntries(
-          Object.entries(settings).filter(
-            ([key, value]) => String(value) !== String(poolSettings[key]),
-          ),
-        ),
-      });
+      await axios.put(`${server}/usage/pools`, { label, ...changes });
       setAlertMsg('success:Instance Pool updated successfully');
       setShowScalePoolDialog(false);
       setRefresh((refreshCnt) => ({
@@ -124,6 +128,7 @@ const InstancePoolsActionsButtonGroup = ({
             <button
               className="btn btn-sm btn-outline-info"
               onClick={() => {
+                setOpenedPoolSettings(poolSettings);
                 setNewPoolSettings(poolSettings);
                 setSmart(isSmartPool(poolSettings));
                 setShowScalePoolDialog(true);

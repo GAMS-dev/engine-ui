@@ -160,6 +160,64 @@ describe('InstancePoolsActionsButtonGroup', () => {
     );
   });
 
+  describe('editing a smart pool', () => {
+    const smartPool = {
+      size: 2,
+      min_size: 1,
+      max_size: 4,
+      idle_timeout: 10,
+      scale_up_queue_length: 0,
+      scale_up_delay: 1,
+    };
+    const renderSmartPool = (poolSettings = smartPool) => (
+      <InstancePoolsActionsButtonGroup
+        label="pool-1"
+        server="testserver"
+        isPool={true}
+        poolIsCanceling={false}
+        instancePoolsEnabled={true}
+        hasPoolWritePerm={true}
+        poolSettings={poolSettings}
+        setRefresh={vi.fn()}
+      />
+    );
+
+    it('closes without a request when nothing changed', async () => {
+      render(renderSmartPool(), { wrapper: AllProvidersWrapperDefault });
+      fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+      );
+      expect(axios.put).not.toHaveBeenCalled();
+    });
+
+    it("doesn't send back values refreshed while the dialog was open", async () => {
+      axios.put.mockResolvedValueOnce({ status: 200 });
+      const { rerender } = render(renderSmartPool(), {
+        wrapper: AllProvidersWrapperDefault,
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+      // The pool scaled itself meanwhile.
+      rerender(renderSmartPool({ ...smartPool, size: 3 }));
+      fireEvent.click(
+        screen.getByRole('button', { name: /Advanced Settings/i }),
+      );
+      fireEvent.change(screen.getByLabelText(/Idle Timeout/i), {
+        target: { value: '30' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+
+      await waitFor(() =>
+        expect(axios.put).toHaveBeenCalledWith('testserver/usage/pools', {
+          label: 'pool-1',
+          idle_timeout: '30',
+        }),
+      );
+    });
+  });
+
   it("doesn't send a maximum size smaller than the size", async () => {
     render(
       <InstancePoolsActionsButtonGroup
