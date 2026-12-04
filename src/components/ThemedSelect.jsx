@@ -38,7 +38,63 @@ const indicatorStyle = (base) => ({
   '&:hover': { color: 'var(--bs-body-color)' },
 });
 
-const ThemedSelect = ({ theme, isDisabled, ...rest }) => {
+const bootstrapStyles = {
+  // Match Bootstrap's .form-control border, focus ring and padding.
+  // Disabled controls keep the normal border, like .form-control:disabled.
+  control: (base, { isFocused }) => ({
+    ...base,
+    borderColor: isFocused ? FOCUS_BORDER : 'var(--bs-border-color)',
+    boxShadow: isFocused
+      ? '0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color)'
+      : base.boxShadow,
+    '&:hover': {
+      borderColor: isFocused ? FOCUS_BORDER : 'var(--bs-border-color)',
+    },
+  }),
+  // 10px plus the value's own 2px margin gives Bootstrap's 12px inset.
+  valueContainer: (base) => ({ ...base, padding: '2px 10px' }),
+  // react-select greys out a disabled value; Bootstrap keeps the text color.
+  singleValue: (base) => ({ ...base, color: 'var(--bs-body-color)' }),
+  dropdownIndicator: indicatorStyle,
+  clearIndicator: indicatorStyle,
+  // Like .dropdown-menu: thin border instead of a drop shadow.
+  menu: (base) => ({
+    ...base,
+    border: '1px solid var(--bs-border-color-translucent)',
+    boxShadow: 'none',
+  }),
+  // Like .dropdown-item.active and :active: white text on the primary color,
+  // both when selected and while pressed.
+  option: (base, { isSelected, isDisabled }) => ({
+    ...base,
+    ...(isSelected && { color: '#fff' }),
+    ...(!isDisabled && { ':active': { ...base[':active'], color: '#fff' } }),
+  }),
+  // react-select halves theme.borderRadius for multi-value chips, which
+  // would yield NaN for the CSS variable string set in the theme below.
+  multiValue: (base) => ({
+    ...base,
+    borderRadius: HALF_RADIUS,
+    border: '1px solid var(--bs-border-color)',
+  }),
+  multiValueLabel: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
+  multiValueRemove: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
+};
+
+// A caller's style function builds on ours (it gets our result as its base)
+// instead of replacing it, so callers only need to set what they change.
+const composeStyles = (callerStyles) => {
+  const styles = { ...bootstrapStyles };
+  for (const [key, callerStyle] of Object.entries(callerStyles ?? {})) {
+    const ownStyle = bootstrapStyles[key];
+    styles[key] = ownStyle
+      ? (base, state) => callerStyle(ownStyle(base, state), state)
+      : callerStyle;
+  }
+  return styles;
+};
+
+const ThemedSelect = ({ theme, isDisabled, styles, ...rest }) => {
   const selectRef = useRef(null);
   const [inDisabledFieldset, setInDisabledFieldset] = useState(false);
 
@@ -60,51 +116,7 @@ const ThemedSelect = ({ theme, isDisabled, ...rest }) => {
       {...rest}
       ref={selectRef}
       isDisabled={isDisabled || inDisabledFieldset}
-      styles={{
-        // Match Bootstrap's .form-control border, focus ring and padding.
-        // Disabled controls keep the normal border, like .form-control:disabled.
-        control: (base, { isFocused }) => ({
-          ...base,
-          borderColor: isFocused ? FOCUS_BORDER : 'var(--bs-border-color)',
-          boxShadow: isFocused
-            ? '0 0 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color)'
-            : base.boxShadow,
-          '&:hover': {
-            borderColor: isFocused ? FOCUS_BORDER : 'var(--bs-border-color)',
-          },
-        }),
-        // 10px plus the value's own 2px margin gives Bootstrap's 12px inset.
-        valueContainer: (base) => ({ ...base, padding: '2px 10px' }),
-        // react-select greys out a disabled value; Bootstrap keeps the text color.
-        singleValue: (base) => ({ ...base, color: 'var(--bs-body-color)' }),
-        dropdownIndicator: indicatorStyle,
-        clearIndicator: indicatorStyle,
-        // Like .dropdown-menu: thin border instead of a drop shadow.
-        menu: (base) => ({
-          ...base,
-          border: '1px solid var(--bs-border-color-translucent)',
-          boxShadow: 'none',
-        }),
-        // Like .dropdown-item.active and :active: white text on the primary color,
-        // both when selected and while pressed.
-        option: (base, { isSelected, isDisabled }) => ({
-          ...base,
-          ...(isSelected && { color: '#fff' }),
-          ...(!isDisabled && {
-            ':active': { ...base[':active'], color: '#fff' },
-          }),
-        }),
-        // react-select halves theme.borderRadius for multi-value chips, which
-        // would yield NaN for the CSS variable string set in the theme below.
-        multiValue: (base) => ({
-          ...base,
-          borderRadius: HALF_RADIUS,
-          border: '1px solid var(--bs-border-color)',
-        }),
-        multiValueLabel: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
-        multiValueRemove: (base) => ({ ...base, borderRadius: HALF_RADIUS }),
-        ...rest.styles,
-      }}
+      styles={composeStyles(styles)}
       theme={(base) => {
         const withOverrides = theme ? theme(base) : base;
         return {

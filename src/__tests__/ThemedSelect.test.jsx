@@ -51,6 +51,16 @@ describe('ThemedSelect', () => {
     expect(screen.getByText('Option A')).toBeInTheDocument();
   });
 
+  it('passes its own styles as base to caller styles', () => {
+    const control = vi.fn((base) => base);
+    render(<Select options={options} styles={{ control }} />);
+
+    expect(control).toHaveBeenCalledWith(
+      expect.objectContaining({ borderColor: 'var(--bs-border-color)' }),
+      expect.anything(),
+    );
+  });
+
   it('is disabled by isDisabled without a fieldset', () => {
     const { container } = render(
       <Select classNamePrefix="sel" options={options} isDisabled={true} />,
