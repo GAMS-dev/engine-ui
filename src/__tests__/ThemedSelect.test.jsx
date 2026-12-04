@@ -1,5 +1,5 @@
-import { createRef, useState } from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { createRef, memo, useState } from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import Select from '../components/ThemedSelect';
@@ -49,6 +49,32 @@ describe('ThemedSelect', () => {
     expect(isSelectDisabled(container)).toBe(false);
     fireEvent.mouseDown(control(container), { button: 0 });
     expect(screen.getByText('Option A')).toBeInTheDocument();
+  });
+
+  it('follows the fieldset when it does not re-render itself', async () => {
+    const MemoSelect = memo(function MemoSelect() {
+      return <Select classNamePrefix="sel" options={options} />;
+    });
+    const MemoForm = () => {
+      const [disabled, setDisabled] = useState(false);
+      return (
+        <>
+          <fieldset disabled={disabled}>
+            <MemoSelect />
+          </fieldset>
+          <button type="button" onClick={() => setDisabled((d) => !d)}>
+            Toggle
+          </button>
+        </>
+      );
+    };
+    const { container } = render(<MemoForm />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle' }));
+    await waitFor(() => expect(isSelectDisabled(container)).toBe(true));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle' }));
+    await waitFor(() => expect(isSelectDisabled(container)).toBe(false));
   });
 
   it('forwards a ref passed by the caller', () => {

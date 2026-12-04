@@ -124,6 +124,30 @@ const ThemedSelect = ({ theme, isDisabled, styles, ref, ...rest }) => {
     }
   });
 
+  // The check above misses a fieldset that gets disabled without this
+  // select re-rendering (e.g. when it sits in a memoized child), so also
+  // watch the disabled attribute of every enclosing fieldset.
+  useLayoutEffect(() => {
+    const controlEl = selectRef.current?.controlRef;
+    if (!controlEl) {
+      return undefined;
+    }
+    const observer = new MutationObserver(() =>
+      setInDisabledFieldset(controlEl.closest('fieldset:disabled') != null),
+    );
+    for (
+      let fieldset = controlEl.closest('fieldset');
+      fieldset;
+      fieldset = fieldset.parentElement?.closest('fieldset')
+    ) {
+      observer.observe(fieldset, {
+        attributes: true,
+        attributeFilter: ['disabled'],
+      });
+    }
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <Select
       {...rest}
