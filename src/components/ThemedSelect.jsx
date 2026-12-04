@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Select from 'react-select';
 
 // Drop-in replacement for react-select's default export that takes all its
@@ -94,9 +94,22 @@ const composeStyles = (callerStyles) => {
   return styles;
 };
 
-const ThemedSelect = ({ theme, isDisabled, styles, ...rest }) => {
+const ThemedSelect = ({ theme, isDisabled, styles, ref, ...rest }) => {
   const selectRef = useRef(null);
   const [inDisabledFieldset, setInDisabledFieldset] = useState(false);
+
+  // Fill our ref and a ref passed by the caller (a plain prop in React 19).
+  const setRefs = useCallback(
+    (node) => {
+      selectRef.current = node;
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
 
   // A disabled <fieldset> disables native inputs, but react-select only
   // knows its own isDisabled prop and wouldn't look disabled. Checked
@@ -114,7 +127,7 @@ const ThemedSelect = ({ theme, isDisabled, styles, ...rest }) => {
   return (
     <Select
       {...rest}
-      ref={selectRef}
+      ref={setRefs}
       isDisabled={isDisabled || inDisabledFieldset}
       styles={composeStyles(styles)}
       theme={(base) => {

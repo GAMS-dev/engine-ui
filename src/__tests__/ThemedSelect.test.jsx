@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
@@ -49,6 +49,13 @@ describe('ThemedSelect', () => {
     expect(isSelectDisabled(container)).toBe(false);
     fireEvent.mouseDown(control(container), { button: 0 });
     expect(screen.getByText('Option A')).toBeInTheDocument();
+  });
+
+  it('forwards a ref passed by the caller', () => {
+    const ref = createRef();
+    render(<Select ref={ref} options={options} />);
+
+    expect(typeof ref.current?.focus).toBe('function');
   });
 
   it('passes its own styles as base to caller styles', () => {
