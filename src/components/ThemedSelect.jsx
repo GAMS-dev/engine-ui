@@ -28,6 +28,8 @@ const bootstrapColors = {
   neutral70: 'var(--bs-body-color)',
   neutral80: 'var(--bs-body-color)', // text
   neutral90: 'var(--bs-body-color)',
+  danger: 'var(--bs-danger-text-emphasis)', // multi-value remove (x) on hover
+  dangerLight: 'var(--bs-danger-bg-subtle)',
 };
 
 const indicatorStyle = (base) => ({
