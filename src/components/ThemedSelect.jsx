@@ -85,9 +85,15 @@ const ThemedSelect = ({ theme, isDisabled, ...rest }) => {
           border: '1px solid var(--bs-border-color-translucent)',
           boxShadow: 'none',
         }),
-        // Like .dropdown-item.active: white text on the primary color.
-        option: (base, { isSelected }) =>
-          isSelected ? { ...base, color: '#fff' } : base,
+        // Like .dropdown-item.active and :active: white text on the primary color,
+        // both when selected and while pressed.
+        option: (base, { isSelected, isDisabled }) => ({
+          ...base,
+          ...(isSelected && { color: '#fff' }),
+          ...(!isDisabled && {
+            ':active': { ...base[':active'], color: '#fff' },
+          }),
+        }),
         // react-select halves theme.borderRadius for multi-value chips, which
         // would yield NaN for the CSS variable string set in the theme below.
         multiValue: (base) => ({
