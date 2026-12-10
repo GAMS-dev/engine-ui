@@ -3118,6 +3118,33 @@ describe('ModelFileEditorPage', () => {
         );
       });
 
+      it("keeps the local copy's excluded files when merging", async () => {
+        await saveModelState(scope('global'), 'transport', {
+          files: [
+            { name: 'transport.gms', kind: 'text', content: 'x = 0;' },
+            {
+              name: 'run1.lst',
+              kind: 'text',
+              content: 'earlier run',
+              excluded: true,
+            },
+          ],
+        });
+        await renderJobResults({ loaded: 100 }, vi.fn(), 'transport');
+
+        expect(await screen.findByText('transport.lst')).toBeInTheDocument();
+        expect(screen.getByText('run1.lst')).toHaveAttribute(
+          'data-excluded',
+          'true',
+        );
+        await waitFor(async () => {
+          const { files } = await loadModelState(scope('global'), 'transport');
+          expect(files.map((f) => f.name)).toEqual(
+            expect.arrayContaining(['run1.lst', 'transport.lst']),
+          );
+        });
+      });
+
       it('merges into the saved model, not an older local copy without edits, keeping its editor settings', async () => {
         await saveModelState(scope('global'), 'transport', {
           files: [{ name: 'old.gms', kind: 'text', content: 'z' }],

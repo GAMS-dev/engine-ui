@@ -725,6 +725,16 @@ const ModelFileEditorPage = () => {
             setAlertMsg(
               `Couldn't load this model's existing files for editing - you can still add files below. Error message: ${getResponseError(session.filesError)}.`,
             );
+          } else if (persisted) {
+            // The server has no excluded files (e.g. earlier results), so
+            // they're kept from the local copy.
+            const onServer = new Set(session.files.map((f) => f.name));
+            session.files = mergeEditorFiles(
+              session.files,
+              persisted.files.filter(
+                (f) => f.excluded && !onServer.has(f.name),
+              ),
+            );
           }
         }
       }
