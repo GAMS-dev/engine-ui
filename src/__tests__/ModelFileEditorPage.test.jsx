@@ -44,8 +44,12 @@ vi.mock('../components/ModelFileEditor', () => ({
     onMinWidthChange,
     gdxSettings,
     onGdxSettingsChange,
+    savedFiles,
   }) => (
     <div>
+      <span data-testid="saved-files">
+        {savedFiles?.map((f) => `${f.name}: ${f.content}`).join(', ')}
+      </span>
       <ul>
         {initialFiles.map((f) => (
           <li
@@ -3049,6 +3053,10 @@ describe('ModelFileEditorPage', () => {
         );
         expect(setAlertMsg).toHaveBeenCalledWith(
           "success:Job results added to the editor. Overwritten by the job's results: transport.gms.",
+        );
+        // Compared to the model as on the server.
+        expect(screen.getByTestId('saved-files')).toHaveTextContent(
+          'transport.gms: x = 0;',
         );
       });
 

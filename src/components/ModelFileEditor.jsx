@@ -311,7 +311,8 @@ const ModelFileEditor = ({
   onActiveNameChange,
   initialGroupColors,
   onGroupColorsChange,
-  // The files as uploaded by the latest successful save.
+  // The files as uploaded by the latest successful save. On mount, they're
+  // the saved version if it differs from initialFiles.
   savedFiles,
   onDirtyChange,
   initialDirty = false,
@@ -385,7 +386,7 @@ const ModelFileEditor = ({
   const [savedContent, setSavedContent] = useState(
     () =>
       new Map(
-        seedFiles
+        [...seedFiles, ...(savedFiles ?? [])]
           .filter((f) => f.kind === 'text')
           .map((f) => [f.name, f.content]),
       ),

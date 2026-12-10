@@ -755,6 +755,7 @@ const ModelFileEditorPage = () => {
             session = {
               ...session,
               files: merged.files,
+              savedFiles: session.files,
               dirty: merged.changesUpload,
             };
             setAlertMsg(
@@ -797,6 +798,7 @@ const ModelFileEditorPage = () => {
       setLoadFailed(session.loadFailed ?? false);
       setSavedAsModelName('');
       setHasUnsavedChanges(session.dirty ?? false);
+      setSavedFiles(session.savedFiles ?? null);
       setSavedModelSettings(session.savedModelSettings ?? null);
       setDownloadProgress(null);
       setIsLoadingFiles(false);
@@ -1529,6 +1531,7 @@ const ModelFileEditorPage = () => {
       setFiles(serverModel.files);
       setSettings(serverModel.settings ?? DEFAULT_SETTINGS);
       setHasUnsavedChanges(false);
+      setSavedFiles(null);
       setSavedModelSettings(serverModel.savedModelSettings ?? null);
       setEditorKey((k) => k + 1);
       setAlertMsg('success:Editor reset to the latest saved version.');

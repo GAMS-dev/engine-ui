@@ -2602,6 +2602,23 @@ describe('ModelFileEditor', () => {
       expect(onDirtyChange).toHaveBeenLastCalledWith(false);
     });
 
+    it('compares to the saved files it mounts with', async () => {
+      render(
+        <ModelFileEditor
+          initialFiles={[{ name: 'a.gms', kind: 'text', content: 'x = 1;' }]}
+          savedFiles={[{ name: 'a.gms', kind: 'text', content: 'x = 0;' }]}
+          onChange={() => {}}
+        />,
+      );
+      expect(screen.getByRole('tab', { name: /a\.gms/ })).toHaveClass(
+        'modified',
+      );
+      await user.click(
+        screen.getByRole('button', { name: /compare to last version/i }),
+      );
+      expect(screen.getByTestId('diff-original')).toHaveTextContent('x = 0;');
+    });
+
     it('keeps edits made while a save uploaded as unsaved', async () => {
       const onDirtyChange = vi.fn();
       const { save, latestFiles } = renderWithSave({
