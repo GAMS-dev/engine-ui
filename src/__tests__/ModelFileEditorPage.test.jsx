@@ -557,7 +557,7 @@ describe('ModelFileEditorPage', () => {
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'success:Job finished - results added as new tabs.',
+        'success:Job finished - results added to the editor.',
       ),
     );
   });
@@ -647,10 +647,14 @@ describe('ModelFileEditorPage', () => {
     axios.delete.mockResolvedValue({ data: {} });
     axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
     const putBlob = vi.spyOn(modelDraftBlobs, 'putBlob');
+    const setAlertMsg = vi.fn();
 
-    render(<ModelFileEditorPage />, {
-      wrapper: defaultWrapper({ use_brokerv2: true }),
-    });
+    render(
+      <AlertContext.Provider value={['', setAlertMsg]}>
+        <ModelFileEditorPage />
+      </AlertContext.Provider>,
+      { wrapper: defaultWrapper({ use_brokerv2: true }) },
+    );
     await screen.findByText('data.gdx');
     await waitPastAutoSave();
     await user.click(screen.getByRole('button', { name: /Run/i }));
@@ -667,6 +671,9 @@ describe('ModelFileEditorPage', () => {
     );
     // The unchanged gdx keeps its stored bytes instead of being rewritten.
     expect(putBlob).toHaveBeenCalledTimes(1);
+    expect(setAlertMsg).toHaveBeenCalledWith(
+      "success:Job finished - results added to the editor. Overwritten by the job's results: transport.gms.",
+    );
     putBlob.mockRestore();
   });
 
@@ -2940,7 +2947,8 @@ describe('ModelFileEditorPage', () => {
       };
 
       it("merges them into a registered model's files", async () => {
-        await renderJobResults({ loaded: 100 }, vi.fn(), 'transport');
+        const setAlertMsg = vi.fn();
+        await renderJobResults({ loaded: 100 }, setAlertMsg, 'transport');
 
         expect(await screen.findByText('transport.lst')).toHaveAttribute(
           'data-excluded',
@@ -2954,6 +2962,9 @@ describe('ModelFileEditorPage', () => {
         expect(navigateSpy).toHaveBeenCalledWith(
           '/models/global/transport/editor',
           { replace: true },
+        );
+        expect(setAlertMsg).toHaveBeenCalledWith(
+          "success:Job results added to the model. Overwritten by the job's results: transport.gms.",
         );
       });
 

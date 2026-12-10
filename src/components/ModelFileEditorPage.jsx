@@ -95,7 +95,7 @@ const sameContent = (a, b) =>
       : sameBytes(a.bytes, b.bytes));
 
 // Merges in result files that differ from `prev`; new ones start excluded
-// from Run/Save, existing ones keep their choice.
+// from Run/Save, existing ones keep their choice. `replaced` names the latter.
 const mergeResultFiles = (prev = [], resultFiles) => {
   const prevByName = new Map(prev.map((f) => [f.name, f]));
   const changed = resultFiles
@@ -107,7 +107,16 @@ const mergeResultFiles = (prev = [], resultFiles) => {
   return {
     files: mergeEditorFiles(prev, changed),
     changesUpload: changed.some((f) => !f.excluded),
+    replaced: changed.filter((f) => prevByName.has(f.name)).map((f) => f.name),
   };
+};
+
+const replacedNote = (replaced) => {
+  if (!replaced.length) {
+    return '';
+  }
+  const more = replaced.length > 5 ? ` and ${replaced.length - 5} more` : '';
+  return ` Overwritten by the job's results: ${replaced.slice(0, 5).join(', ')}${more}.`;
 };
 
 // E.g. a new project's untouched editor, not worth keeping as a draft.
@@ -436,6 +445,11 @@ const ModelFileEditorPage = () => {
   const [userSettings] = useContext(UserSettingsContext);
 
   const [files, setFiles] = useState();
+  // Read by finishRun, which runs outside render.
+  const filesRef = useRef(files);
+  useEffect(() => {
+    filesRef.current = files;
+  }, [files]);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const {
     activeName,
@@ -694,6 +708,9 @@ const ModelFileEditorPage = () => {
               files: merged.files,
               dirty: session.dirty || merged.changesUpload,
             };
+            setAlertMsg(
+              `success:Job results added to the model.${replacedNote(merged.replaced)}`,
+            );
           } else {
             session = {
               files: resultFiles,
@@ -1073,8 +1090,11 @@ const ModelFileEditorPage = () => {
           if (isStale()) {
             return;
           }
+          const { replaced } = mergeResultFiles(filesRef.current, resultFiles);
           setFiles((prev) => mergeResultFiles(prev, resultFiles).files);
-          setAlertMsg('success:Job finished - results added as new tabs.');
+          setAlertMsg(
+            `success:Job finished - results added to the editor.${replacedNote(replaced)}`,
+          );
         } catch (err) {
           if (!isStale()) {
             setAlertMsg(
