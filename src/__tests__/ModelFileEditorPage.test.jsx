@@ -562,6 +562,59 @@ describe('ModelFileEditorPage', () => {
     );
   });
 
+  it("cancels a finished run's results download when leaving the editor", async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: 'transport',
+    });
+    const zip = new JSZip();
+    zip.file('main.gms', 'x = 1;');
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    axios.get.mockImplementation(
+      withModelMeta((url, config) => {
+        if (url === 'testserver/namespaces/global/models/transport') {
+          return Promise.resolve({ data: zipBlob });
+        }
+        if (url === 'testserver/jobs/tok-1') {
+          return Promise.resolve({
+            data: { status: 10, process_status: 0, result_exists: true },
+          });
+        }
+        return url === 'testserver/jobs/tok-1/result'
+          ? new Promise((resolve, reject) =>
+              config.signal.addEventListener('abort', () =>
+                reject(new Error('canceled')),
+              ),
+            )
+          : Promise.reject(new Error('not found'));
+      }),
+    );
+    axios.delete.mockResolvedValue({ data: {} });
+    axios.post.mockResolvedValue({ data: { token: 'tok-1' } });
+    const setAlertMsg = vi.fn();
+    const { unmount } = render(
+      <AlertContext.Provider value={['', setAlertMsg]}>
+        <ModelFileEditorPage />
+      </AlertContext.Provider>,
+      { wrapper: defaultWrapper({ use_brokerv2: true }) },
+    );
+    await screen.findByText('main.gms');
+    await user.click(screen.getByRole('button', { name: /Run/i }));
+    const resultRequest = () =>
+      axios.get.mock.calls.find(([url]) => url.endsWith('/tok-1/result'));
+    await waitFor(() => expect(resultRequest()).toBeDefined());
+    const { signal } = resultRequest()[1];
+    expect(signal.aborted).toBe(false);
+
+    unmount();
+
+    expect(signal.aborted).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(setAlertMsg).not.toHaveBeenCalledWith(
+      expect.stringContaining('could not be loaded'),
+    );
+  });
+
   it('merges changed results into included files, and leaves unchanged ones as they are', async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',

@@ -220,11 +220,18 @@ const fetchModelFiles = (server, namespace, modelname, options) =>
     options,
   );
 
-const fetchJobResultFiles = (server, token, options) =>
-  fetchArchiveFiles(
-    `${server}/jobs/${encodeURIComponent(token)}/result`,
-    options,
-  );
+// Passes a download's progress to `setProgress` until `signal` aborts.
+const trackProgress = (setProgress, label, signal) => (progress) => {
+  if (!signal.aborted) {
+    setProgress({ label, ...progress });
+  }
+};
+
+const fetchJobResultFiles = (server, token, setProgress, signal) =>
+  fetchArchiveFiles(`${server}/jobs/${encodeURIComponent(token)}/result`, {
+    onProgress: trackProgress(setProgress, 'Downloading job results', signal),
+    signal,
+  });
 
 // files is null (with filesError) when the archive can't be loaded.
 const fetchServerModel = async (server, namespace, modelname, options) => {
@@ -490,7 +497,7 @@ const ModelFileEditorPage = () => {
   const [canWrite, setCanWrite] = useState(true);
   const [accessGroups, setAccessGroups] = useState([]);
   const [isLoadingFiles, setIsLoadingFiles] = useState(true);
-  const [download, setDownload] = useState(null);
+  const [downloadProgress, setDownloadProgress] = useState(null);
   // Bumped to remount ModelFileEditor, which reads its initial* props once.
   const [editorKey, setEditorKey] = useState(0);
   const [projectName, setProjectName] = useState('New Model');
@@ -498,8 +505,9 @@ const ModelFileEditorPage = () => {
   // The route whose content is in memory, so the load effect skips routes
   // this session navigated to itself (a new draft, Save as New).
   const loadedRouteRef = useRef(null);
-  // Bumped per route load, so a job's results only merge into its own files.
-  const loadCountRef = useRef(0);
+  // Aborted when another route loads or the editor unmounts, so a job's
+  // results only merge into its own route's files.
+  const routeAbortRef = useRef(null);
   // A new draft's id from its first save, before draftId state has it.
   const pendingDraftIdRef = useRef(null);
   // Set when the model's files couldn't be fetched, so the empty editor
@@ -593,12 +601,8 @@ const ModelFileEditorPage = () => {
     loadedRouteRef.current = null;
     let cancelled = false;
     const controller = new AbortController();
-    const trackDownload = (label) => (progress) => {
-      if (!cancelled) {
-        setDownload({ label, ...progress });
-      }
-    };
-    loadCountRef.current += 1;
+    routeAbortRef.current?.abort();
+    routeAbortRef.current = new AbortController();
     // A job of the previous route doesn't belong to this one.
     setRunState(null);
     setRunError('');
@@ -633,7 +637,11 @@ const ModelFileEditorPage = () => {
           };
         } else {
           session = await fetchServerModel(server, namespace, modelname, {
-            onProgress: trackDownload('Downloading model files'),
+            onProgress: trackProgress(
+              setDownloadProgress,
+              'Downloading model files',
+              controller.signal,
+            ),
             signal: controller.signal,
           });
           session.loadFailed = !session.files;
@@ -673,10 +681,12 @@ const ModelFileEditorPage = () => {
             );
             return;
           }
-          const resultFiles = await fetchJobResultFiles(server, jobToken, {
-            onProgress: trackDownload('Downloading job results'),
-            signal: controller.signal,
-          });
+          const resultFiles = await fetchJobResultFiles(
+            server,
+            jobToken,
+            setDownloadProgress,
+            controller.signal,
+          );
           if (modelname) {
             const merged = mergeResultFiles(session.files, resultFiles);
             session = {
@@ -722,14 +732,14 @@ const ModelFileEditorPage = () => {
       setSavedAsModelName('');
       setHasUnsavedChanges(session.dirty ?? false);
       setSavedModelSettings(session.savedModelSettings ?? null);
-      setDownload(null);
+      setDownloadProgress(null);
       setIsLoadingFiles(false);
     };
     load();
     return () => {
       cancelled = true;
       controller.abort();
-      setDownload(null);
+      setDownloadProgress(null);
     };
   }, [
     server,
@@ -741,6 +751,8 @@ const ModelFileEditorPage = () => {
     navigate,
     setAlertMsg,
   ]);
+
+  useEffect(() => () => routeAbortRef.current?.abort(), []);
 
   useEffect(() => {
     setCanWrite(true);
@@ -995,9 +1007,8 @@ const ModelFileEditorPage = () => {
       return;
     }
     const token = runState.token;
-    const loadCount = loadCountRef.current;
-    // After navigating to another model, this job's output is no longer shown.
-    const isStale = () => loadCountRef.current !== loadCount;
+    const { signal } = routeAbortRef.current;
+    const isStale = () => signal.aborted;
     let stopped = false;
     let logTimer;
     let statusTimer;
@@ -1053,25 +1064,26 @@ const ModelFileEditorPage = () => {
       setRunState({ token, phase: 'finished', status, processStatus });
       if (resultExists) {
         try {
-          const resultFiles = await fetchJobResultFiles(server, token, {
-            onProgress: (progress) => {
-              if (!isStale()) {
-                setDownload({ label: 'Downloading job results', ...progress });
-              }
-            },
-          });
+          const resultFiles = await fetchJobResultFiles(
+            server,
+            token,
+            setDownloadProgress,
+            signal,
+          );
           if (isStale()) {
             return;
           }
           setFiles((prev) => mergeResultFiles(prev, resultFiles).files);
           setAlertMsg('success:Job finished - results added as new tabs.');
         } catch (err) {
-          setAlertMsg(
-            `Job finished, but its results could not be loaded. Error message: ${getResponseError(err)}.`,
-          );
+          if (!isStale()) {
+            setAlertMsg(
+              `Job finished, but its results could not be loaded. Error message: ${getResponseError(err)}.`,
+            );
+          }
         } finally {
           if (!isStale()) {
-            setDownload(null);
+            setDownloadProgress(null);
           }
         }
       } else if (status >= 10) {
@@ -1710,9 +1722,11 @@ const ModelFileEditorPage = () => {
       {runError && (
         <div className="invalid-feedback d-block mb-2">{runError}</div>
       )}
-      {download && <DownloadProgress progress={download} className="mb-2" />}
+      {downloadProgress && (
+        <DownloadProgress progress={downloadProgress} className="mb-2" />
+      )}
       {isLoadingFiles ? (
-        !download && <ClipLoader />
+        !downloadProgress && <ClipLoader />
       ) : (
         <div className="d-flex flex-fill min-h-0" ref={editorBodyRef}>
           <div className="split-pane-fill">

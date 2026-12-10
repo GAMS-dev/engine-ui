@@ -543,10 +543,11 @@ const MAX_EDITOR_DOWNLOAD_SIZE = 500e6;
 const fetchArchiveFiles = async (url, { onProgress, signal } = {}) => {
   // Follows `signal` without AbortSignal.any, which needs Safari 17.4.
   const controller = new AbortController();
+  const abort = () => controller.abort();
   if (signal?.aborted) {
-    controller.abort();
+    abort();
   } else {
-    signal?.addEventListener('abort', () => controller.abort(), { once: true });
+    signal?.addEventListener('abort', abort, { once: true });
   }
   let tooLarge;
   try {
@@ -571,6 +572,8 @@ const fetchArchiveFiles = async (url, { onProgress, signal } = {}) => {
     return await unzipArchive(data);
   } catch (err) {
     throw tooLarge ?? err;
+  } finally {
+    signal?.removeEventListener('abort', abort);
   }
 };
 
