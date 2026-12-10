@@ -928,7 +928,9 @@ const ModelFileEditorPage = () => {
       files == null ||
       (!draftId && isBlank(files)) ||
       isLoadingFiles ||
-      duplicateDraft
+      duplicateDraft ||
+      // Save as New deletes the draft.
+      isSaving
     ) {
       return;
     }
@@ -978,6 +980,7 @@ const ModelFileEditorPage = () => {
     settings,
     navigate,
     saveLocally,
+    isSaving,
   ]);
 
   // Auto-saves a registered model's editor state, so a reload resumes it.
@@ -1401,7 +1404,12 @@ const ModelFileEditorPage = () => {
   };
 
   // Resolves to the uploaded files, or null when there are none to upload.
-  const uploadModel = async (method, modelName, withDeleteSentinels) => {
+  const uploadModel = async (
+    method,
+    modelName,
+    withDeleteSentinels,
+    signal,
+  ) => {
     const uploaded = files;
     const uploadedSettings = settings;
     // Unless they were loaded, the model's settings would be overwritten
@@ -1425,23 +1433,32 @@ const ModelFileEditorPage = () => {
       form,
       { headers: { 'Content-Type': 'multipart/form-data' } },
     );
-    if (withSettings) {
+    if (withSettings && !signal.aborted) {
       setSavedModelSettings(serializeModelSettings(uploadedSettings));
     }
     return uploaded;
   };
 
   const handleSaveExisting = async () => {
+    const { signal } = routeAbortRef.current;
     setIsSaving(true);
     try {
-      const uploaded = await uploadModel('patch', effectiveModelName, true);
+      const uploaded = await uploadModel(
+        'patch',
+        effectiveModelName,
+        true,
+        signal,
+      );
       if (uploaded) {
         setAlertMsg(
           savedModelSettings === null
             ? "success:Model files saved - its settings couldn't be loaded, so they weren't changed."
             : 'success:Model files saved.',
         );
-        setSavedFiles(uploaded);
+        // Unless the editor shows another route now.
+        if (!signal.aborted) {
+          setSavedFiles(uploaded);
+        }
       }
     } catch (err) {
       setAlertMsg(
@@ -1458,19 +1475,26 @@ const ModelFileEditorPage = () => {
       setAlertMsg('Please enter a name for the new model.');
       return;
     }
+    const { signal } = routeAbortRef.current;
+    const savedDraftId = draftId ?? pendingDraftIdRef.current;
     setIsSaving(true);
     try {
-      const uploaded = await uploadModel('post', trimmed, false);
+      const uploaded = await uploadModel('post', trimmed, false, signal);
       if (!uploaded) {
         return;
       }
       setAlertMsg('success:Model successfully added.');
-      // Before deleting the draft, so its auto-save stops first.
-      setSavedAsModelName(trimmed);
-      setSavedFiles(uploaded);
-      const savedDraftId = draftId ?? pendingDraftIdRef.current;
+      // Before deleting the draft, so its auto-save stops; skipped once
+      // another route is open.
+      if (!signal.aborted) {
+        setSavedAsModelName(trimmed);
+        setSavedFiles(uploaded);
+      }
       if (savedDraftId) {
         await deleteDraft(scope, savedDraftId);
+      }
+      if (signal.aborted) {
+        return;
       }
       loadedRouteRef.current = routeKey(namespace, trimmed, null);
       navigate(modelEditorPath(namespace, trimmed), { replace: true });

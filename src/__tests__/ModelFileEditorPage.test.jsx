@@ -413,6 +413,109 @@ describe('ModelFileEditorPage', () => {
     ).toBeInTheDocument();
   });
 
+  describe('once another model was opened while saving', () => {
+    let finishUpload;
+    const openOther = async (rerender) => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'other',
+      });
+      rerender(<ModelFileEditorPage />);
+      await waitFor(() =>
+        expect(axios.get).toHaveBeenCalledWith(
+          'testserver/namespaces/global/models/other',
+          expect.anything(),
+        ),
+      );
+      await act(async () => finishUpload({ data: {} }));
+    };
+
+    beforeEach(async () => {
+      const zip = new JSZip();
+      zip.file('main.gms', 'x = 1;');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      axios.get.mockImplementation((url) =>
+        url.startsWith('testserver/namespaces/global/models/')
+          ? Promise.resolve({ data: zipBlob })
+          : Promise.reject(new Error('not found')),
+      );
+      const upload = () => new Promise((resolve) => (finishUpload = resolve));
+      axios.patch.mockImplementation(upload);
+      axios.post.mockImplementation(upload);
+    });
+
+    it("doesn't take the saved files as that model's", async () => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: 'transport',
+      });
+      const { rerender } = render(<ModelFileEditorPage />, {
+        wrapper: defaultWrapper(),
+      });
+      await screen.findByText('main.gms');
+      await user.click(screen.getByRole('button', { name: 'Save Model' }));
+      await waitFor(() => expect(axios.patch).toHaveBeenCalled());
+
+      await openOther(rerender);
+
+      expect(await screen.findByTestId('saved-files')).toBeEmptyDOMElement();
+    });
+
+    it("removes the saved draft, but doesn't open the new model", async () => {
+      await saveDraft(scope('global'), 'd1', {
+        name: 'mymodel',
+        files: [{ name: 'mymodel.gms', kind: 'text', content: 'x = 1;' }],
+      });
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: undefined,
+        draftId: 'd1',
+      });
+      const { rerender } = render(<ModelFileEditorPage />, {
+        wrapper: defaultWrapper(),
+      });
+      await screen.findByText('mymodel.gms');
+      await user.click(
+        screen.getByRole('button', { name: 'Save as New Model' }),
+      );
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+
+      await openOther(rerender);
+
+      await waitFor(async () =>
+        expect(await loadDraft(scope('global'), 'd1')).toBeNull(),
+      );
+      expect(navigateSpy).not.toHaveBeenCalledWith(
+        '/models/global/mymodel/editor',
+        expect.anything(),
+      );
+      expect(screen.getByText('global/other')).toBeInTheDocument();
+    });
+
+    it("doesn't leave a draft auto-saved while uploading", async () => {
+      vi.mocked(useParams).mockReturnValue({
+        namespace: 'global',
+        modelname: undefined,
+      });
+      const { rerender } = render(<ModelFileEditorPage />, {
+        wrapper: defaultWrapper(),
+      });
+      await user.click(
+        await screen.findByRole('button', { name: 'insert-model-gms-file' }),
+      );
+      await user.click(
+        screen.getByRole('button', { name: 'Save as New Model' }),
+      );
+      await waitFor(() => expect(axios.post).toHaveBeenCalled());
+      // Past the draft auto-save's debounce.
+      await new Promise((r) => setTimeout(r, 700));
+
+      await openOther(rerender);
+
+      expect(listDrafts(scope('global'))).toHaveLength(0);
+    });
+  });
+
   it('downloads every open file as a zip, regardless of the excluded flag', async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
