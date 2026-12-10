@@ -2900,6 +2900,7 @@ describe('ModelFileEditorPage', () => {
           uploadDate = '2026-01-01T00:00:00Z',
           jobModel = 'transport',
           openJobLater = false,
+          resultResponse,
         } = {},
       ) => {
         const resultZip = await zipOf({
@@ -2928,12 +2929,13 @@ describe('ModelFileEditorPage', () => {
             return Promise.resolve({ data: modelZip });
           }
           return url === 'testserver/jobs/abcdef1234/result'
-            ? downloadWith(resultProgress, resultZip)(url, config)
+            ? (resultResponse?.then(() => ({ data: resultZip })) ??
+                downloadWith(resultProgress, resultZip)(url, config))
             : Promise.reject(new Error('not found'));
         });
         const jobUrl = '/?job=abcdef1234';
         if (openJobLater) {
-          renderPage(
+          return renderPage(
             setAlertMsg,
             ['/'],
             <>
@@ -2941,10 +2943,36 @@ describe('ModelFileEditorPage', () => {
               <Link to="/">Drop job</Link>
             </>,
           );
-        } else {
-          renderPage(setAlertMsg, [jobUrl]);
         }
+        return renderPage(setAlertMsg, [jobUrl]);
       };
+
+      it('shows no alert once the editor was left before they were added', async () => {
+        const setAlertMsg = vi.fn();
+        let finishDownload;
+        // Ignores the abort, as unzipping an arrived download does.
+        const { unmount } = await renderJobResults(
+          undefined,
+          setAlertMsg,
+          'transport',
+          { resultResponse: new Promise((r) => (finishDownload = r)) },
+        );
+        await waitFor(() =>
+          expect(axios.get).toHaveBeenCalledWith(
+            'testserver/jobs/abcdef1234/result',
+            expect.anything(),
+          ),
+        );
+
+        unmount();
+        finishDownload();
+
+        // Time for unzipping.
+        await new Promise((r) => setTimeout(r, 50));
+        expect(setAlertMsg).not.toHaveBeenCalledWith(
+          expect.stringContaining('Job results added'),
+        );
+      });
 
       it("merges them into a registered model's files", async () => {
         const setAlertMsg = vi.fn();

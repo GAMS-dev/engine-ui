@@ -701,6 +701,10 @@ const ModelFileEditorPage = () => {
             setDownloadProgress,
             controller.signal,
           );
+          // Still resolves if the editor was left while unzipping.
+          if (cancelled) {
+            return;
+          }
           if (modelname) {
             const merged = mergeResultFiles(session.files, resultFiles);
             session = {
