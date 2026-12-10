@@ -114,7 +114,7 @@ vi.mock('react-router', async (importOriginal) => {
   };
 });
 
-import { useParams, useNavigate } from 'react-router';
+import { Link, useParams, useNavigate } from 'react-router';
 
 // Also answers the model's metadata request, without which a registered
 // model can't be run; these models run main.gms.
@@ -2746,10 +2746,11 @@ describe('ModelFileEditorPage', () => {
       return data ? Promise.resolve({ data }) : new Promise(() => {});
     };
 
-    const renderPage = (setAlertMsg, initialEntries) =>
+    const renderPage = (setAlertMsg, initialEntries, extra) =>
       render(
         <AlertContext.Provider value={['', setAlertMsg]}>
           <ModelFileEditorPage />
+          {extra}
         </AlertContext.Provider>,
         { wrapper: defaultWrapper({ initialEntries }) },
       );
@@ -2829,12 +2830,17 @@ describe('ModelFileEditorPage', () => {
         return zip.generateAsync({ type: 'blob' });
       };
 
-      // Opens the results as a new draft, or with `modelname`'s files.
+      // Opens the results as a new draft, or with `modelname`'s files;
+      // `openJobLater` opens them via a link once the editor is open.
       const renderJobResults = async (
         resultProgress,
         setAlertMsg,
         modelname,
-        { uploadDate = '2026-01-01T00:00:00Z', jobModel = 'transport' } = {},
+        {
+          uploadDate = '2026-01-01T00:00:00Z',
+          jobModel = 'transport',
+          openJobLater = false,
+        } = {},
       ) => {
         const resultZip = await zipOf({
           'transport.gms': 'x = 1;',
@@ -2865,7 +2871,19 @@ describe('ModelFileEditorPage', () => {
             ? downloadWith(resultProgress, resultZip)(url, config)
             : Promise.reject(new Error('not found'));
         });
-        renderPage(setAlertMsg, ['/?job=abcdef1234']);
+        const jobUrl = '/?job=abcdef1234';
+        if (openJobLater) {
+          renderPage(
+            setAlertMsg,
+            ['/'],
+            <>
+              <Link to={jobUrl}>Open job</Link>
+              <Link to="/">Drop job</Link>
+            </>,
+          );
+        } else {
+          renderPage(setAlertMsg, [jobUrl]);
+        }
       };
 
       it("merges them into a registered model's files", async () => {
@@ -2884,6 +2902,24 @@ describe('ModelFileEditorPage', () => {
           '/models/global/transport/editor',
           { replace: true },
         );
+      });
+
+      it('merges them into a model already open in the editor', async () => {
+        await renderJobResults({ loaded: 100 }, vi.fn(), 'transport', {
+          openJobLater: true,
+        });
+        expect(await screen.findByText('transport.gms')).toBeInTheDocument();
+        expect(screen.queryByText('transport.lst')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('link', { name: 'Open job' }));
+        expect(await screen.findByText('transport.lst')).toBeInTheDocument();
+
+        // As the editor's redirect after merging does.
+        await user.click(screen.getByRole('link', { name: 'Drop job' }));
+        expect(screen.getByText('transport.lst')).toBeInTheDocument();
+        expect(
+          axios.get.mock.calls.filter(([url]) => url.endsWith('/transport')),
+        ).toHaveLength(2);
       });
 
       it.each([

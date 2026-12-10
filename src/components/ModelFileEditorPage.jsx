@@ -411,7 +411,10 @@ const appendModelFields = (form, settings, withDeleteSentinels, modelName) => {
   );
 };
 
-const routeKey = (...parts) => JSON.stringify(parts.map((p) => p ?? null));
+const routeKey = (namespace, modelname, draftId, jobToken) =>
+  JSON.stringify(
+    [namespace, modelname, draftId, jobToken].map((p) => p ?? null),
+  );
 
 const ModelFileEditorPage = () => {
   const { namespace, modelname, draftId: routeDraftId } = useParams();
@@ -583,7 +586,7 @@ const ModelFileEditorPage = () => {
     });
 
   useEffect(() => {
-    const key = routeKey(namespace, modelname, routeDraftId);
+    const key = routeKey(namespace, modelname, routeDraftId, jobToken);
     if (loadedRouteRef.current === key) {
       return;
     }
@@ -703,7 +706,9 @@ const ModelFileEditorPage = () => {
       if (cancelled) {
         return;
       }
-      loadedRouteRef.current = key;
+      // Dropping ?job below keeps the merged files instead of reloading.
+      loadedRouteRef.current =
+        jobToken && modelname ? routeKey(namespace, modelname) : key;
       if (jobToken && modelname) {
         // So reloading doesn't merge the results again.
         navigate(modelEditorPath(namespace, modelname), { replace: true });
