@@ -5,7 +5,7 @@ import AlertContext from '../contexts/AlertContext';
 import axios from 'axios';
 import JobReqInfoTable from './JobReqInfoTable';
 import JobRespInfoTable from './JobRespInfoTable';
-import { getResponseError } from '../util/util';
+import { getResponseError, isModelUnchangedSinceJob } from '../util/util';
 import TextEntryView from './TextEntryView';
 import ServerInfoContext from '../contexts/ServerInfoContext';
 import ClipLoader from './ThemedClipLoader';
@@ -108,29 +108,14 @@ const Job = () => {
         return;
       }
       try {
-        const modelInfo = await axios.get(
-          `${server}/namespaces/${encodeURIComponent(jobData.namespace)}`,
-          {
-            params: {
-              model: jobData.model,
-            },
-            headers: { 'X-Fields': 'upload_date' },
-            cancelToken: source.token,
-          },
+        const modelConsistent = await isModelUnchangedSinceJob(
+          server,
+          jobData,
+          { cancelToken: source.token },
         );
-        if (modelInfo.data.length === 1) {
-          // TODO: we can get false positives here as the submission time is not the time the
-          // model is extracted. We should consider using the time the job was actually
-          // started (using the /usage endpoint)
-          const modelConsistent =
-            Date.parse(jobData.submitted_at) >
-            Date.parse(modelInfo.data[0].upload_date);
-          setJob(
-            modelConsistent ? { ...jobData, model_consistent: true } : jobData,
-          );
-        } else {
-          setJob(jobData);
-        }
+        setJob(
+          modelConsistent ? { ...jobData, model_consistent: true } : jobData,
+        );
       } catch (err) {
         if (!axios.isCancel(err) && err?.response?.status !== 403) {
           setAlertMsg(

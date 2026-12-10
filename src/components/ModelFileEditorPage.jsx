@@ -44,6 +44,7 @@ import {
 } from '../util/modelDrafts';
 import {
   fetchArchiveFiles,
+  isModelUnchangedSinceJob,
   mergeEditorFiles,
   filesToZipBlob,
   getResponseError,
@@ -283,16 +284,7 @@ const resultMergeConflict = async (
     job.namespace === namespace &&
     job.model === modelname
   ) {
-    const { data } = await axios.get(
-      `${server}/namespaces/${encodeURIComponent(namespace)}`,
-      {
-        params: { model: modelname },
-        headers: { 'X-Fields': 'upload_date' },
-        signal,
-      },
-    );
-    // As in Job.jsx: uploaded before the job was submitted.
-    if (Date.parse(data[0]?.upload_date) < Date.parse(job.submitted_at)) {
+    if (await isModelUnchangedSinceJob(server, job, { signal })) {
       return null;
     }
   }

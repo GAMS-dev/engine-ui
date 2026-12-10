@@ -574,6 +574,24 @@ const fetchArchiveFiles = async (url, { onProgress, signal } = {}) => {
   }
 };
 
+// Whether `job`'s model was uploaded before the job was submitted. TODO:
+// submission isn't when the model is extracted, so this can give false
+// positives; the start time from /usage would be exact.
+const isModelUnchangedSinceJob = async (server, job, config) => {
+  const { data } = await axios.get(
+    `${server}/namespaces/${encodeURIComponent(job.namespace)}`,
+    {
+      ...config,
+      params: { model: job.model },
+      headers: { 'X-Fields': 'upload_date' },
+    },
+  );
+  return (
+    data.length === 1 &&
+    Date.parse(data[0].upload_date) < Date.parse(job.submitted_at)
+  );
+};
+
 const draftEditorPath = (namespace, draftId) =>
   `/models/${encodeURIComponent(namespace)}/drafts/${encodeURIComponent(draftId)}/editor`;
 
@@ -586,6 +604,7 @@ const modelEditorPath = (namespace, model) =>
 
 export {
   fetchArchiveFiles,
+  isModelUnchangedSinceJob,
   isContentAvailable,
   includedFiles,
   downloadBlob,
