@@ -243,7 +243,14 @@ const fetchJobResultFiles = (server, token, setProgress, signal) =>
   });
 
 // files is null (with filesError) when the archive can't be loaded.
-const fetchServerModel = async (server, namespace, modelname, options) => {
+// `baseSettings` supplies the settings the model doesn't store, e.g. the
+// editor-only ones.
+const fetchServerModel = async (
+  server,
+  namespace,
+  modelname,
+  { baseSettings = DEFAULT_SETTINGS, ...options } = {},
+) => {
   const [filesRes, metaRes] = await Promise.allSettled([
     fetchModelFiles(server, namespace, modelname, options),
     axios.get(`${server}/namespaces/${encodeURIComponent(namespace)}`, {
@@ -255,7 +262,7 @@ const fetchServerModel = async (server, namespace, modelname, options) => {
     metaRes.status === 'fulfilled' ? metaRes.value.data[0] : undefined;
   const settings = meta
     ? {
-        ...DEFAULT_SETTINGS,
+        ...baseSettings,
         mainFileName: meta.run || `${modelname}.gms`,
         jobExecutable: meta.job_executable ?? '',
         clArgs: (meta.arguments ?? []).join(','),
@@ -703,6 +710,7 @@ const ModelFileEditorPage = () => {
               controller.signal,
             ),
             signal: controller.signal,
+            baseSettings: pickSettings(persisted),
           });
           session.loadFailed = !session.files;
           if (cancelled) {

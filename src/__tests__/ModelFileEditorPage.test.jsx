@@ -3118,14 +3118,23 @@ describe('ModelFileEditorPage', () => {
         );
       });
 
-      it('merges into the saved model, not an older local copy without edits', async () => {
+      it('merges into the saved model, not an older local copy without edits, keeping its editor settings', async () => {
         await saveModelState(scope('global'), 'transport', {
           files: [{ name: 'old.gms', kind: 'text', content: 'z' }],
+          gdxSignificantDigits: 3,
+          clArgs: 'old=1',
         });
         await renderJobResults({ loaded: 100 }, vi.fn(), 'transport');
 
         expect(await screen.findByText('transport.lst')).toBeInTheDocument();
         expect(screen.queryByText('old.gms')).not.toBeInTheDocument();
+        await waitFor(async () => {
+          const stored = await loadModelState(scope('global'), 'transport');
+          expect(stored.files.map((f) => f.name)).toContain('transport.lst');
+          expect(stored.gdxSignificantDigits).toBe(3);
+          // The model's own settings come from the server.
+          expect(stored.clArgs).toBe('');
+        });
       });
 
       it('opens them as a new draft named after the model', async () => {
