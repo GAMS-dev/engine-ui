@@ -29,7 +29,7 @@ describe('WebhookSubmissionForm', () => {
     render(<WebhookSubmissionForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Add new Webhook/));
+    await waitFor(() => screen.findByText(/Add New Webhook/));
   });
 
   it('submits successfully with defaults and navigates to the webhooks list', async () => {
@@ -154,7 +154,7 @@ describe('WebhookSubmissionForm', () => {
         <WebhookSubmissionForm />
       </AllProvidersWrapperDefault>,
     );
-    await waitFor(() => screen.findByText(/Add new Webhook/));
+    await waitFor(() => screen.findByText(/Add New Webhook/));
     expect(screen.queryByText(/Register webhook/)).toBeNull();
   });
 });

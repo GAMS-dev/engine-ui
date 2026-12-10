@@ -81,7 +81,7 @@ const InstancePoolSubmissionForm = () => {
         ...settings,
       };
       await axios.post(`${server}/usage/pools`, payload);
-      setAlertMsg('success:Instance Pool added successfully');
+      setAlertMsg('success:Instance pool added successfully.');
       setPoolUpdated(true);
     } catch (err) {
       const fieldErrors = responseFieldErrors(err, [
@@ -95,7 +95,7 @@ const InstancePoolSubmissionForm = () => {
         setSubmissionErrorMsg('Problems adding instance pool.');
       } else {
         setSubmissionErrorMsg(
-          `Problems adding instance pool. Error message: ${getResponseError(err)}`,
+          `Problems adding instance pool. Error message: ${getResponseError(err)}.`,
         );
       }
       setIsSubmitting(false);
@@ -105,7 +105,7 @@ const InstancePoolSubmissionForm = () => {
   return (
     <div>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <h1 className="h2">Add new Instance Pool</h1>
+        <h1 className="h2">Add New Instance Pool</h1>
       </div>
       {errorMsg ? (
         <div

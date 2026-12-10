@@ -143,7 +143,7 @@ describe('GroupActionsButtonGroup', () => {
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems deleting user group. Error message: Test error',
+        'Problems deleting user group. Error message: Test error.',
       ),
     );
     await waitFor(() =>

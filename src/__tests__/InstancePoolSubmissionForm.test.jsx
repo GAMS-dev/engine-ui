@@ -225,7 +225,7 @@ describe('InstancePoolSubmissionForm', () => {
     });
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'success:Instance Pool added successfully',
+        'success:Instance pool added successfully.',
       ),
     );
     await waitFor(() =>

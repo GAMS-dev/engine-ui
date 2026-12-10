@@ -39,7 +39,7 @@ const InstanceSubmissionForm = () => {
         iReq = await axios.get(`${server}/usage/instances`);
       } catch (err) {
         setErrorMsg(
-          `Problems while while retrieving instance data. Error message: ${getResponseError(err)}.`,
+          `Problems while retrieving instance data. Error message: ${getResponseError(err)}.`,
         );
         setIsLoading(false);
         return;
@@ -73,7 +73,7 @@ const InstanceSubmissionForm = () => {
         );
         setIsLoading(false);
       } else {
-        setErrorMsg(`Instance: ${label} does not exist`);
+        setErrorMsg(`Instance ${label} does not exist.`);
         setIsLoading(false);
       }
     };
@@ -122,7 +122,7 @@ const InstanceSubmissionForm = () => {
         data: payload,
       });
       setAlertMsg(
-        `success:Instance ${label ? 'updated' : 'added'} successfully`,
+        `success:Instance ${label ? 'updated' : 'added'} successfully.`,
       );
       setInstanceUpdated(true);
     } catch (err) {
@@ -149,7 +149,7 @@ const InstanceSubmissionForm = () => {
         );
       } else {
         setSubmissionErrorMsg(
-          `Problems ${label ? 'updating' : 'adding'} instance. Error message: ${getResponseError(err)}`,
+          `Problems ${label ? 'updating' : 'adding'} instance. Error message: ${getResponseError(err)}.`,
         );
       }
       setIsSubmitting(false);
@@ -160,7 +160,7 @@ const InstanceSubmissionForm = () => {
     <div>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 className="h2">
-          {label ? `Update Instance: '${label}'` : 'Add new Instance'}
+          {label ? `Update Instance: '${label}'` : 'Add New Instance'}
         </h1>
       </div>
       {errorMsg ? (

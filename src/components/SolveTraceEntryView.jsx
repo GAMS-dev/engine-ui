@@ -47,7 +47,7 @@ const SolveTraceEntryView = ({
           setRefreshJob((refresh) => refresh + 1);
         } else {
           setErrorMsg(
-            `A problem occurred while retrieving the stream entry. Error message: ${getResponseError(err)}`,
+            `A problem occurred while retrieving the stream entry. Error message: ${getResponseError(err)}.`,
           );
         }
         return;
@@ -76,7 +76,7 @@ const SolveTraceEntryView = ({
         }
       } catch (err) {
         setErrorMsg(
-          `Problems parsing solvetrace file. Error message: ${getResponseError(err)}`,
+          `Problems parsing solvetrace file. Error message: ${getResponseError(err)}.`,
         );
       }
     };

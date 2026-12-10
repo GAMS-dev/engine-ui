@@ -38,7 +38,7 @@ describe('InstanceSubmissionForm', () => {
     render(<InstanceSubmissionForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Add new Instance/i));
+    await waitFor(() => screen.findByText(/Add New Instance/i));
     expect(axios.get).not.toHaveBeenCalled();
   });
 
@@ -69,7 +69,7 @@ describe('InstanceSubmissionForm', () => {
       </AlertContext.Provider>,
       { wrapper: AllProvidersWrapperDefault },
     );
-    await waitFor(() => screen.findByText(/Add new Instance/i));
+    await waitFor(() => screen.findByText(/Add New Instance/i));
 
     await user.type(screen.getByLabelText(/Instance Label/i), 'new-instance');
     await user.type(screen.getByLabelText(/^CPU/i), '2');
@@ -90,7 +90,7 @@ describe('InstanceSubmissionForm', () => {
     expect(call.data.gams_license).toBeUndefined();
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'success:Instance added successfully',
+        'success:Instance added successfully.',
       ),
     );
   });
@@ -101,7 +101,7 @@ describe('InstanceSubmissionForm', () => {
     render(<InstanceSubmissionForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Add new Instance/i));
+    await waitFor(() => screen.findByText(/Add New Instance/i));
 
     await user.type(screen.getByLabelText(/Instance Label/i), 'new-instance');
     await user.type(screen.getByLabelText(/^CPU/i), '2');
@@ -143,7 +143,7 @@ describe('InstanceSubmissionForm', () => {
     render(<InstanceSubmissionForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Add new Instance/i));
+    await waitFor(() => screen.findByText(/Add New Instance/i));
 
     await user.type(screen.getByLabelText(/Instance Label/i), 'new-instance');
     await user.type(screen.getByLabelText(/^CPU/i), '2');
@@ -171,7 +171,7 @@ describe('InstanceSubmissionForm', () => {
     render(<InstanceSubmissionForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Add new Instance/i));
+    await waitFor(() => screen.findByText(/Add New Instance/i));
 
     await user.type(screen.getByLabelText(/Instance Label/i), 'new-instance');
     await user.type(screen.getByLabelText(/^CPU/i), '2');
@@ -291,7 +291,7 @@ describe('InstanceSubmissionForm', () => {
       });
       await waitFor(() =>
         expect(
-          screen.getByText(/Instance: instance1 does not exist/i),
+          screen.getByText(/Instance instance1 does not exist/i),
         ).toBeInTheDocument(),
       );
       expect(screen.queryByText(/Instance Label/i)).not.toBeInTheDocument();
@@ -305,7 +305,7 @@ describe('InstanceSubmissionForm', () => {
       });
       await waitFor(() =>
         expect(
-          screen.getByText(/Problems while while retrieving instance data/i),
+          screen.getByText(/Problems while retrieving instance data/i),
         ).toBeInTheDocument(),
       );
     });
@@ -349,7 +349,7 @@ describe('InstanceSubmissionForm', () => {
       expect(call.data.old_label).toBe('instance1');
       await waitFor(() =>
         expect(setAlertMsg).toHaveBeenCalledWith(
-          'success:Instance updated successfully',
+          'success:Instance updated successfully.',
         ),
       );
     });

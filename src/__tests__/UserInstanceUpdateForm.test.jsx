@@ -570,7 +570,7 @@ describe('UserInstanceUpdateForm', () => {
 
     await waitFor(() =>
       screen.findByText(
-        /Problems while while retrieving user instances\. Error message: server down\./,
+        /Problems while retrieving user instances\. Error message: server down\./,
       ),
     );
   });

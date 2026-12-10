@@ -32,7 +32,7 @@ const WebhooksActionsButtonGroup = ({
       }));
     } catch (err) {
       setSubmissionErrorMsg(
-        `Problems deleting webhook. Error message: ${getResponseError(err)}`,
+        `Problems deleting webhook. Error message: ${getResponseError(err)}.`,
       );
     }
     setIsSubmitting(false);
@@ -46,7 +46,7 @@ const WebhooksActionsButtonGroup = ({
           className="btn btn-sm btn-outline-info"
           onClick={() => {
             navigator.clipboard.writeText(url);
-            setAlertMsg('success:URL copied to clipboard!');
+            setAlertMsg('success:URL copied to clipboard.');
           }}
         >
           Copy URL
@@ -70,7 +70,7 @@ const WebhooksActionsButtonGroup = ({
           }}
         >
           <Modal.Header closeButton>
-            <Modal.Title>Please confirm</Modal.Title>
+            <Modal.Title>Please Confirm</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <div

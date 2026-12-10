@@ -45,7 +45,7 @@ const UserChangeNameForm = () => {
     if (user === username) {
       navigate('/logout');
     } else {
-      setAlertMsg('success:Username successfully updated!');
+      setAlertMsg('success:Username successfully updated.');
       setUsernameUpdated(true);
     }
   };

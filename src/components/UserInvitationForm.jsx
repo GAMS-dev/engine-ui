@@ -573,13 +573,13 @@ const UserInvitationForm = () => {
             onHide={() => setShowConfirmNoInstanceDialog(false)}
           >
             <Modal.Header closeButton>
-              <Modal.Title>Please confirm</Modal.Title>
+              <Modal.Title>Please Confirm</Modal.Title>
             </Modal.Header>
             <Modal.Body>
               <p>
                 You are about to invite a user without instances. As a result,
                 this user will not be able to solve any jobs until instances are
-                assigned to him/her.
+                assigned to them.
               </p>
             </Modal.Body>
             <Modal.Footer>

@@ -49,7 +49,7 @@ describe('LicenseUpdateForm', () => {
       wrapper: AllProvidersWrapper,
     });
     await waitFor(() =>
-      screen.findByText(/User does not have and does not inherit any license/),
+      screen.findByText(/User neither has nor inherits a license\./),
     );
   });
 
@@ -58,7 +58,7 @@ describe('LicenseUpdateForm', () => {
       wrapper: AllProvidersWrapper,
     });
     await waitFor(() =>
-      screen.findByText(/User does not have and does not inherit any license/),
+      screen.findByText(/User neither has nor inherits a license\./),
     );
   });
 
@@ -124,7 +124,7 @@ describe('LicenseUpdateForm', () => {
       wrapper: AllProvidersWrapper,
     });
     await waitFor(() =>
-      screen.findByText(/User does not have and does not inherit any license/),
+      screen.findByText(/User neither has nor inherits a license\./),
     );
     const input = screen.getByRole('textbox');
     await user.type(input, 'new license');
@@ -137,10 +137,10 @@ describe('LicenseUpdateForm', () => {
       wrapper: AllProvidersWrapper,
     });
     await waitFor(() =>
-      screen.findByText(/User does not have and does not inherit any license/),
+      screen.findByText(/User neither has nor inherits a license\./),
     );
     await user.click(screen.getByRole('button'));
-    await waitFor(() => screen.findByText(/Cannot submit empty license/));
+    await waitFor(() => screen.findByText(/Cannot submit an empty license\./));
   });
 
   it('handles errors of submit correctly', async () => {
@@ -156,7 +156,7 @@ describe('LicenseUpdateForm', () => {
       wrapper: AllProvidersWrapper,
     });
     await waitFor(() =>
-      screen.findByText(/User does not have and does not inherit any license/),
+      screen.findByText(/User neither has nor inherits a license\./),
     );
     const input = screen.getByRole('textbox');
     await user.type(input, 'new license');

@@ -138,7 +138,7 @@ const Jobs = () => {
         });
       } catch (err) {
         setAlertMsg(
-          `Problems fetching job information. Error message: ${getResponseError(err)}`,
+          `Problems fetching job information. Error message: ${getResponseError(err)}.`,
         );
         setIsLoading(false);
         return;
@@ -164,7 +164,7 @@ const Jobs = () => {
         });
       } catch (err) {
         setAlertMsg(
-          `Problems fetching Hypercube job information. Error message: ${getResponseError(err)}`,
+          `Problems fetching Hypercube job information. Error message: ${getResponseError(err)}.`,
         );
         setIsLoading(false);
         return;
@@ -206,7 +206,7 @@ const Jobs = () => {
         scReq = await axios.get(server + `/jobs/status-codes`);
       } catch (err) {
         setAlertMsg(
-          `Problems fetching status code map. Error message: ${getResponseError(err)}`,
+          `Problems fetching status code map. Error message: ${getResponseError(err)}.`,
         );
         return;
       }

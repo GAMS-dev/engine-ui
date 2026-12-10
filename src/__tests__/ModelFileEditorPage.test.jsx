@@ -398,7 +398,7 @@ describe('ModelFileEditorPage', () => {
     expect(url).toBe('testserver/namespaces/global/models/mymodel');
     expect(formData.get('data')).toBeInstanceOf(Blob);
     expect(setAlertMsg).toHaveBeenCalledWith(
-      'success:Model successfully added!',
+      'success:Model successfully added.',
     );
     expect(navigateSpy).toHaveBeenCalledWith('/models/global/mymodel/editor', {
       replace: true,
@@ -2304,7 +2304,7 @@ describe('ModelFileEditorPage', () => {
     expect(screen.getByText('team-a')).toBeInTheDocument();
   });
 
-  it("keeps the GDX viewer's significant digits with the settings, in sync with the viewer", async () => {
+  it("keeps the GDX Viewer's significant digits with the settings, in sync with the viewer", async () => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',
       modelname: undefined,

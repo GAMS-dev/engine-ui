@@ -32,7 +32,7 @@ describe('UsageTimelines', () => {
       endDate: new Date('2024-01-02T00:00:00.000Z'),
     });
 
-    expect(await screen.findByText('No Usage data found')).toBeInTheDocument();
+    expect(await screen.findByText('No Usage Data Found')).toBeInTheDocument();
   });
 
   it('does not compute chart data when job_usage/hypercube_job_usage are missing', async () => {
@@ -42,7 +42,7 @@ describe('UsageTimelines', () => {
       endDate: new Date('2024-01-02T00:00:00.000Z'),
     });
 
-    expect(await screen.findByText('No Usage data found')).toBeInTheDocument();
+    expect(await screen.findByText('No Usage Data Found')).toBeInTheDocument();
   });
 
   it('aggregates mixed job and hypercube usage across users and displays totals', async () => {

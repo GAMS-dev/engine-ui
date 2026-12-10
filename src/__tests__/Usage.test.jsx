@@ -255,7 +255,7 @@ describe('Usage', () => {
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
         expect.stringContaining(
-          'Problems fetching usage information: network error',
+          'Problems fetching usage information. Error message: network error.',
         ),
       ),
     );
@@ -290,7 +290,7 @@ describe('Usage', () => {
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
         expect.stringContaining(
-          'Problems fetching usage information: initial fetch boom',
+          'Problems fetching usage information. Error message: initial fetch boom.',
         ),
       ),
     );

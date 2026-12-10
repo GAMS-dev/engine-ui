@@ -50,7 +50,7 @@ const JobTimingInfoBar = ({
       } catch (err) {
         setHasError(true);
         setAlertMsg(
-          `A problem occurred while retrieving job progress info. Error message: ${getResponseError(err)}`,
+          `A problem occurred while retrieving job progress info. Error message: ${getResponseError(err)}.`,
         );
         return;
       }
@@ -73,7 +73,7 @@ const JobTimingInfoBar = ({
           );
         } catch (err) {
           console.error(
-            `A problem occurred while retrieving job queue position. Error message: ${getResponseError(err)}`,
+            `A problem occurred while retrieving job queue position. Error message: ${getResponseError(err)}.`,
           );
           return;
         }

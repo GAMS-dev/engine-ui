@@ -91,7 +91,7 @@ const UserQuotaUpdateForm = () => {
       );
       await Promise.all([updateRequest, deleteRequests]);
 
-      setAlertMsg('success:User quotas successfully updated!');
+      setAlertMsg('success:User quotas successfully updated.');
       setUserEdited(true);
     } catch (err) {
       setIsSubmitting(false);

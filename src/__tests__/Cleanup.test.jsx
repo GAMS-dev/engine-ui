@@ -153,10 +153,10 @@ describe('Cleanup', () => {
     );
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems fetching cleanup information. Error message: cleanup fetch failed',
+        'Problems fetching cleanup information. Error message: cleanup fetch failed.',
       ),
     );
-    await waitFor(() => screen.findByText('No Datasets found'));
+    await waitFor(() => screen.findByText('No Datasets Found'));
   });
 
   it('shows an error when the housekeeping threshold is not a valid integer', async () => {
@@ -167,7 +167,7 @@ describe('Cleanup', () => {
     fireEvent.submit(input.closest('form'));
     await waitFor(() =>
       screen.findByText(
-        'The number of days you entered is not a valid integer!',
+        'The number of days you entered is not a valid integer.',
       ),
     );
   });
@@ -242,7 +242,7 @@ describe('Cleanup', () => {
     await user.clear(input);
     await user.type(input, '5');
     await user.click(screen.getByRole('button', { name: 'Submit' }));
-    await waitFor(() => screen.findByText('Nothing to remove'));
+    await waitFor(() => screen.findByText('Nothing to remove.'));
   });
 
   it('shows an error if fetching the housekeeping tokens fails', async () => {
@@ -268,7 +268,7 @@ describe('Cleanup', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() =>
       screen.findByText(
-        'Problems deleting dataset. Error message: threshold fetch failed',
+        'Problems deleting dataset. Error message: threshold fetch failed.',
       ),
     );
   });
@@ -326,7 +326,7 @@ describe('Cleanup', () => {
     await user.click(dialog.getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
       screen.findByText(
-        'Problems deleting dataset. Error message: delete failed',
+        'Problems deleting dataset. Error message: delete failed.',
       ),
     );
   });

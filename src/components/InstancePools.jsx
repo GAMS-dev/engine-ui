@@ -75,7 +75,7 @@ const InstancePools = () => {
       await setServerConfig({ instance_pool_access: accessConfig });
     } catch (err) {
       setPoolAccessSubmissionError(
-        `Problems updating instance pool access configuration. Error message: ${getResponseError(err)}`,
+        `Problems updating instance pool access configuration. Error message: ${getResponseError(err)}.`,
       );
       setPoolAccessIsSubmitting(false);
       return;

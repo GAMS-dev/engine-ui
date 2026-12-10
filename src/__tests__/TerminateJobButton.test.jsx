@@ -142,7 +142,7 @@ describe('TerminateJobButton', () => {
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems terminating job. Error message: Test error',
+        'Problems terminating job. Error message: Test error.',
       ),
     );
   });

@@ -149,7 +149,7 @@ describe('Webhooks', () => {
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems fetching webhooks. Error message: boom',
+        'Problems fetching webhooks. Error message: boom.',
       ),
     );
     expect(screen.getByText('No Webhooks Found')).toBeInTheDocument();
@@ -251,7 +251,7 @@ describe('Webhooks', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems updating webhook access configuration. Error message: Test error',
+          'Problems updating webhook access configuration. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );

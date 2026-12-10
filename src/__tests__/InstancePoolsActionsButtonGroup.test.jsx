@@ -110,7 +110,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
       }),
     );
     expect(setAlertMsg).toHaveBeenCalledWith(
-      'success:Instance Pool updated successfully',
+      'success:Instance pool updated successfully.',
     );
     expect(setRefresh.mock.calls[0][0](1)).toBe(2);
     await waitFor(() =>
@@ -361,7 +361,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems updating instance pool. Error message: Test error',
+          'Problems updating instance pool. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );
@@ -413,7 +413,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems deleting instance . Error message: Test error',
+          'Problems deleting instance. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );
@@ -491,7 +491,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems deleting instance pool. Error message: Test error',
+          'Problems deleting instance pool. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );

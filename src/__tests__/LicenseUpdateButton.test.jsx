@@ -198,7 +198,7 @@ describe('LicUpdateButton', () => {
     await user.click(screen.getByRole('button', { name: 'Update' }));
 
     await waitFor(() =>
-      screen.findByText('Cannot submit empty Engine license'),
+      screen.findByText('Cannot submit an empty Engine license.'),
     );
     expect(axios.put).not.toHaveBeenCalled();
   });
@@ -227,7 +227,9 @@ describe('LicUpdateButton', () => {
 
     await user.click(screen.getByRole('button', { name: 'Update' }));
 
-    await waitFor(() => screen.findByText('Cannot submit empty GAMS license'));
+    await waitFor(() =>
+      screen.findByText('Cannot submit an empty GAMS license.'),
+    );
     expect(axios.put).not.toHaveBeenCalled();
   });
 

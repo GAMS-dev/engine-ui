@@ -433,7 +433,7 @@ describe('AuthProviderForm', () => {
 
     await waitFor(() =>
       expect(alertMsgMock).toHaveBeenCalledWith(
-        'Unknown identity provider type',
+        'Unknown identity provider type.',
       ),
     );
   });
@@ -529,7 +529,7 @@ describe('AuthProviderForm', () => {
 
     await waitFor(() =>
       expect(alertMsgMock).toHaveBeenCalledWith(
-        'success:Identity provider added successfully!',
+        'success:Identity provider added successfully.',
       ),
     );
   });
@@ -676,7 +676,7 @@ describe('AuthProviderForm', () => {
 
     await waitFor(() =>
       expect(alertMsgMock).toHaveBeenCalledWith(
-        'success:Identity provider added successfully!',
+        'success:Identity provider added successfully.',
       ),
     );
   });
@@ -762,7 +762,7 @@ describe('AuthProviderForm', () => {
 
     await waitFor(() =>
       expect(alertMsgMock).toHaveBeenCalledWith(
-        'success:Identity provider updated successfully!',
+        'success:Identity provider updated successfully.',
       ),
     );
   });
@@ -1505,7 +1505,7 @@ describe('AuthProviderForm', () => {
       target: { value: '636' },
     });
     await userEvent.click(
-      screen.getByLabelText(/Is LDAP server an Active Directory/),
+      screen.getByLabelText(/Is the LDAP server an Active Directory/),
     );
     fireEvent.change(
       screen.getByLabelText(/LDAP attribute that is used as username/),

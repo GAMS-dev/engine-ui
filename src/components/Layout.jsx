@@ -88,7 +88,7 @@ const Layout = () => {
         elReq = await axios.get(`${server}/licenses/engine`);
       } catch (err) {
         setAlertMsg(
-          `Problems fetching license information. Error message: ${getResponseError(err)}`,
+          `Problems fetching license information. Error message: ${getResponseError(err)}.`,
         );
         return;
       }

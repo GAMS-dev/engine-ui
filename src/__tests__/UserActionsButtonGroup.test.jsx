@@ -165,7 +165,7 @@ describe('UserActionsButtonGroup', () => {
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('token1234');
     expect(setAlertMsg).toHaveBeenCalledWith(
-      'success:Token copied to clipboard!',
+      'success:Token copied to clipboard.',
     );
   });
 

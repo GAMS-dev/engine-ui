@@ -276,7 +276,7 @@ describe('webpush', () => {
       };
 
       await expect(subscribe('https://server/api')).rejects.toThrow(
-        'Problems subscribing to webhook. Error message: boom',
+        'Problems subscribing to Web Push notifications. Error message: boom.',
       );
     });
   });
@@ -346,7 +346,7 @@ describe('webpush', () => {
       await expect(
         unsubscribe('https://server/api', pushSubscription, true),
       ).rejects.toThrow(
-        'Problems deleting Web Push subscription. Error message: server exploded',
+        'Problems deleting Web Push subscription. Error message: server exploded.',
       );
       expect(pushSubscription.unsubscribe).not.toHaveBeenCalled();
     });

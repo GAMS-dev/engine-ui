@@ -95,9 +95,7 @@ describe('ModelSubmissionForm', () => {
     render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
     await waitFor(() =>
       expect(
-        screen.getByText(
-          /Model: transport does not exist in namespace: global/i,
-        ),
+        screen.getByText(/Model transport does not exist in namespace global/i),
       ).toBeInTheDocument(),
     );
   });
@@ -113,7 +111,7 @@ describe('ModelSubmissionForm', () => {
     render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
     await waitFor(() =>
       expect(
-        screen.getByText(/Problems while while retrieving model info/i),
+        screen.getByText(/Problems while retrieving model info/i),
       ).toBeInTheDocument(),
     );
   });
@@ -157,7 +155,7 @@ describe('ModelSubmissionForm', () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
       await waitFor(() =>
         expect(
-          screen.getByText(/Problems while while user group info/i),
+          screen.getByText(/Problems while retrieving user group info/i),
         ).toBeInTheDocument(),
       );
       expect(
@@ -177,7 +175,7 @@ describe('ModelSubmissionForm', () => {
 
       await waitFor(() =>
         expect(
-          screen.getByText(/Model name must not end with '\.gms'!/i),
+          screen.getByText(/Model name must not end with '\.gms'\./i),
         ).toBeInTheDocument(),
       );
       expect(axios).not.toHaveBeenCalled();
@@ -195,7 +193,7 @@ describe('ModelSubmissionForm', () => {
 
       await waitFor(() =>
         expect(
-          screen.getByText(/No model data provided!/i),
+          screen.getByText(/No model data provided\./i),
         ).toBeInTheDocument(),
       );
       expect(axios).not.toHaveBeenCalled();
@@ -241,7 +239,7 @@ describe('ModelSubmissionForm', () => {
       expect(formData.get('delete_user_groups')).toBeNull();
       await waitFor(() =>
         expect(setAlertMsg).toHaveBeenCalledWith(
-          'success:Model successfully added!',
+          'success:Model successfully added.',
         ),
       );
     });
@@ -368,7 +366,7 @@ describe('ModelSubmissionForm', () => {
       expect(formData.get('delete_inex_file')).toBe('true');
       await waitFor(() =>
         expect(setAlertMsg).toHaveBeenCalledWith(
-          'success:Model successfully updated!',
+          'success:Model successfully updated.',
         ),
       );
     });

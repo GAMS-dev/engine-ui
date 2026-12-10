@@ -96,7 +96,7 @@ const Webhooks = () => {
       await setServerConfig({ webhook_access: accessConfig });
     } catch (err) {
       setSubmissionErrorMsg(
-        `Problems updating webhook access configuration. Error message: ${getResponseError(err)}`,
+        `Problems updating webhook access configuration. Error message: ${getResponseError(err)}.`,
       );
       setIsSubmitting(false);
       return;
@@ -116,7 +116,7 @@ const Webhooks = () => {
         wReq = await axios.get(`${server}/users/webhooks`);
       } catch (err) {
         setAlertMsg(
-          `Problems fetching webhooks. Error message: ${getResponseError(err)}`,
+          `Problems fetching webhooks. Error message: ${getResponseError(err)}.`,
         );
         setIsLoading(false);
         return;

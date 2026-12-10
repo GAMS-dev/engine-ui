@@ -356,7 +356,7 @@ describe('JobReqInfoTable', () => {
     await user.type(input, 'newtag{Enter}');
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems updating job tag. Error message: boom',
+        'Problems updating job tag. Error message: boom.',
       ),
     );
   });
@@ -412,7 +412,7 @@ describe('JobReqInfoTable', () => {
     await user.click(screen.getByRole('button', { name: 'Update' }));
     await waitFor(() =>
       screen.findByText(
-        'Problems updating access groups. Error message: access denied',
+        'Problems updating access groups. Error message: access denied.',
       ),
     );
   });

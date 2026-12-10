@@ -64,13 +64,13 @@ const COLUMN_DEFS = {
   },
   fails: {
     field: 'fails',
-    column: 'Number Crashes',
+    column: 'Number of Crashes',
     sorter: 'numerical',
     displayer: Number,
   },
   jobs: {
     field: 'jobs',
-    column: 'Number Jobs',
+    column: 'Number of Jobs',
     sorter: 'numerical',
     displayer: Number,
   },
@@ -184,7 +184,7 @@ const Quotas = () => {
       COLUMN_DEFS.user,
       {
         field: 'token,is_hypercube',
-        column: 'Job token',
+        column: 'Job Token',
         displayer: (name, is_hypercube) => (
           <JobTokenLink
             name={name}
@@ -216,7 +216,7 @@ const Quotas = () => {
       COLUMN_DEFS.fails,
       {
         field: 'jobs',
-        column: 'Number Pools',
+        column: 'Number of Pools',
         sorter: 'numerical',
         displayer: Number,
       },
@@ -343,9 +343,24 @@ const Quotas = () => {
   } = useMemo(() => {
     const combinedData = ungroupedDataJobs.concat(ungroupedDataPools);
     const metrics = [
-      { count: numUser, label: 'usernames', key: 'userChartData' },
-      { count: numInstances, label: 'instance', key: 'instanceChartData' },
-      { count: numPools, label: 'pool_label', key: 'poolLabelChartData' },
+      {
+        count: numUser,
+        label: 'usernames',
+        name: 'users',
+        key: 'userChartData',
+      },
+      {
+        count: numInstances,
+        label: 'instance',
+        name: 'instances',
+        key: 'instanceChartData',
+      },
+      {
+        count: numPools,
+        label: 'pool_label',
+        name: 'pool labels',
+        key: 'poolLabelChartData',
+      },
     ];
 
     const result = {
@@ -355,12 +370,12 @@ const Quotas = () => {
       truncateWarning: '',
     };
 
-    metrics.forEach(({ count, label, key }) => {
+    metrics.forEach(({ count, label, name, key }) => {
       if (count > 1) {
         const { chartData, truncated } = getChartData(label, combinedData);
         result[key] = chartData;
         if (truncated) {
-          result.truncateWarning += `Only the ${CHART_COLORS.length} most used ${label} displayed in the chart. `;
+          result.truncateWarning += `Only the ${CHART_COLORS.length} most used ${name} are displayed in the chart. `;
         }
       }
     });
@@ -490,7 +505,7 @@ const Quotas = () => {
               <div data-testid="tableJobs">
                 <Table
                   data={tableDataJobs}
-                  noDataMsg="No Usage data found"
+                  noDataMsg="No Usage Data Found"
                   displayFields={displayFieldsJobs}
                   isLoading={false}
                   idFieldName={'unique_id'}
@@ -500,7 +515,7 @@ const Quotas = () => {
               <div data-testid="tableIdlePool">
                 <Table
                   data={tableDataPools}
-                  noDataMsg="No Usage data found"
+                  noDataMsg="No Usage Data Found"
                   displayFields={displayFieldsPools}
                   isLoading={false}
                   idFieldName={'unique_id'}

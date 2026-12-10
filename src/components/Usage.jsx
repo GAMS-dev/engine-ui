@@ -181,7 +181,7 @@ const Usage = () => {
           setAlertMsg('Request canceled by the user.');
         } else {
           setAlertMsg(
-            `Problems fetching usage information: ${getResponseError(err)}`,
+            `Problems fetching usage information. Error message: ${getResponseError(err)}.`,
           );
         }
       } finally {
@@ -298,7 +298,7 @@ const Usage = () => {
           setAlertMsg('Request canceled by the user.');
         } else {
           setAlertMsg(
-            `Problems fetching usage information: ${getResponseError(err)}`,
+            `Problems fetching usage information. Error message: ${getResponseError(err)}.`,
           );
         }
         setIsLoading(false);
@@ -335,7 +335,7 @@ const Usage = () => {
         setAlertMsg(
           `Problems fetching quota data. Error message: ${getResponseError(
             err,
-          )}`,
+          )}.`,
         );
       }
     };
@@ -392,7 +392,7 @@ const Usage = () => {
           <div style={{ minWidth: '280px' }}>
             <DateTimePicker
               type="range"
-              label="Pick Data Range"
+              label="Pick Date Range"
               size="sm"
               maxDate={new Date()}
               leftSection={<Calendar size={16} />}

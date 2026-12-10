@@ -23,7 +23,7 @@ const LicUpdateButton = ({ type, setLicenseExpiration }) => {
     settings.id = 'engineLicense';
     settings.fontSize = '10pt';
     settings.buttonLabel = 'Update Engine license';
-    settings.successMsg = 'Engine license successfully updated!';
+    settings.successMsg = 'Engine license successfully updated.';
     settings.noRows = 8;
     b64enc = false;
   } else {
@@ -33,7 +33,7 @@ const LicUpdateButton = ({ type, setLicenseExpiration }) => {
     settings.id = 'systemLicense';
     settings.fontSize = '8pt';
     settings.buttonLabel = 'Update GAMS license';
-    settings.successMsg = 'GAMS license successfully updated!';
+    settings.successMsg = 'GAMS license successfully updated.';
     settings.noRows = 8;
     b64enc = true;
   }
@@ -99,7 +99,7 @@ const LicUpdateButton = ({ type, setLicenseExpiration }) => {
       setLicenseExpiration(expirationDate);
     } catch (err) {
       setAlertMsg(
-        `The license was updated, but the displayed expiration date could not be refreshed. Error message: ${getResponseError(err)}`,
+        `The license was updated, but the displayed expiration date could not be refreshed. Error message: ${getResponseError(err)}.`,
       );
     }
   };
@@ -111,7 +111,7 @@ const LicUpdateButton = ({ type, setLicenseExpiration }) => {
     if (b64enc) {
       const licenseB64 = window.btoa(engineLicense.trim());
       if (licenseB64 === '') {
-        setSubmissionErrorMsg('Cannot submit empty GAMS license');
+        setSubmissionErrorMsg('Cannot submit an empty GAMS license.');
         setIsSubmitting(false);
         return;
       }
@@ -119,7 +119,7 @@ const LicUpdateButton = ({ type, setLicenseExpiration }) => {
     } else {
       const licenseTrimmed = engineLicense.replace(/\r?\n|\r/g, '');
       if (licenseTrimmed === '') {
-        setSubmissionErrorMsg('Cannot submit empty Engine license');
+        setSubmissionErrorMsg('Cannot submit an empty Engine license.');
         setIsSubmitting(false);
         return;
       }

@@ -31,9 +31,7 @@ const LicenseUpdateForm = () => {
         });
       } catch (err) {
         if (err.response.status === 404) {
-          setLicenseErrorMsg(
-            'User does not have and does not inherit any license',
-          );
+          setLicenseErrorMsg('User neither has nor inherits a license.');
           setIsLoading(false);
         } else {
           setLicenseErrorMsg(
@@ -66,7 +64,7 @@ const LicenseUpdateForm = () => {
         await axios.delete(`${server}/licenses/`, { data: licenseUpdateForm });
       } catch (err) {
         if (err.response.status === 404) {
-          setLicenseErrorMsg('User does not have a license');
+          setLicenseErrorMsg('User does not have a license.');
           setIsSubmitting(false);
           return;
         } else {
@@ -77,11 +75,11 @@ const LicenseUpdateForm = () => {
           return;
         }
       }
-      setAlertMsg('success:User license successfully deleted!');
+      setAlertMsg('success:User license successfully deleted.');
     } else {
       const licenseModified = license.trim();
       if (licenseModified === '') {
-        setLicenseErrorMsg('Cannot submit empty license');
+        setLicenseErrorMsg('Cannot submit an empty license.');
         setIsSubmitting(false);
         return;
       }
@@ -97,7 +95,7 @@ const LicenseUpdateForm = () => {
         setIsSubmitting(false);
         return;
       }
-      setAlertMsg('success:User license successfully updated!');
+      setAlertMsg('success:User license successfully updated.');
     }
 
     setUserEdited(true);

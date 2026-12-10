@@ -143,7 +143,7 @@ describe('ModelActionsButtonGroup', () => {
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems deleting model. Error message: Test error',
+        'Problems deleting model. Error message: Test error.',
       ),
     );
     await waitFor(() =>

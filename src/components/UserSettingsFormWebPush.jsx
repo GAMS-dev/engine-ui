@@ -81,7 +81,7 @@ const UserSettingsFormWebPush = () => {
           parameterized_events: webPushParameterizedEvents,
         }),
       );
-      setAlertMsg('success:Notification settings updated');
+      setAlertMsg('success:Notification settings updated.');
     } catch (err) {
       setWebPushSubmissionErrorMsg(err.message);
       setWebpushSettingsJSON(null);
@@ -165,9 +165,9 @@ const UserSettingsFormWebPush = () => {
             {isMobileDevice() ? (
               <>
                 {' '}
-                You may need to install the app first (e.g.on iOS by tapping the
-                &quot; Share&quot; <Share size={14} /> button and selecting
-                &quot; Add to home screen&quot;).
+                You may need to install the app first (e.g. on iOS by tapping
+                the &quot;Share&quot; <Share size={14} /> button and selecting
+                &quot;Add to Home Screen&quot;).
               </>
             ) : (
               ''

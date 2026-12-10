@@ -54,7 +54,7 @@ describe('Quotas with single job', () => {
     const tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Job token Instance Pool Label Number Crashes Solve Time Multiplier Cost',
+        name: 'User Job Token Instance Pool Label Number of Crashes Solve Time Multiplier Cost',
       }),
     ).toBeInTheDocument();
     expect(tableJobs.getByRole('cell', { name: 'user1' })).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('Quotas with single job', () => {
 
     const tablePool = within(screen.getByTestId('tableIdlePool'));
     expect(
-      tablePool.getByRole('cell', { name: 'No Usage data found' }),
+      tablePool.getByRole('cell', { name: 'No Usage Data Found' }),
     ).toBeInTheDocument();
   });
 
@@ -136,12 +136,12 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
 
     const tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
-      tableJobs.queryByRole('cell', { name: 'No Usage data found' }),
+      tableJobs.queryByRole('cell', { name: 'No Usage Data Found' }),
     ).toBeNull();
 
     const tablePool = within(screen.getByTestId('tableIdlePool'));
     expect(
-      tablePool.queryByRole('cell', { name: 'No Usage data found' }),
+      tablePool.queryByRole('cell', { name: 'No Usage Data Found' }),
     ).toBeNull();
   });
 
@@ -158,7 +158,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Job token Instance Pool Label Number Crashes Solve Time Multiplier Cost',
+        name: 'User Job Token Instance Pool Label Number of Crashes Solve Time Multiplier Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -188,7 +188,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tablePool = within(screen.getByTestId('tableIdlePool'));
     expect(
       tablePool.getByRole('row', {
-        name: 'User Pool Label Instance Number Crashes Idle Time Multiplier Cost',
+        name: 'User Pool Label Instance Number of Crashes Idle Time Multiplier Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -206,7 +206,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Number Crashes Number Jobs Solve Time Cost',
+        name: 'User Number of Crashes Number of Jobs Solve Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -227,7 +227,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tablePool = within(screen.getByTestId('tableIdlePool'));
     expect(
       tablePool.getByRole('row', {
-        name: 'User Number Crashes Number Pools Idle Time Cost',
+        name: 'User Number of Crashes Number of Pools Idle Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -246,7 +246,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'Instance Number Crashes Number Jobs Solve Time Cost',
+        name: 'Instance Number of Crashes Number of Jobs Solve Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -266,7 +266,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tablePool = within(screen.getByTestId('tableIdlePool'));
     expect(
       tablePool.getByRole('row', {
-        name: 'Instance Number Crashes Number Pools Idle Time Cost',
+        name: 'Instance Number of Crashes Number of Pools Idle Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -289,7 +289,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'Pool Label Number Crashes Number Jobs Solve Time Cost',
+        name: 'Pool Label Number of Crashes Number of Jobs Solve Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -301,7 +301,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     const tablePool = within(screen.getByTestId('tableIdlePool'));
     expect(
       tablePool.getByRole('row', {
-        name: 'Pool Label Number Crashes Number Pools Idle Time Cost',
+        name: 'Pool Label Number of Crashes Number of Pools Idle Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -320,7 +320,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
     let tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Job token Instance Pool Label Number Crashes Solve Time Multiplier Cost',
+        name: 'User Job Token Instance Pool Label Number of Crashes Solve Time Multiplier Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -338,7 +338,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
 
     expect(
       tableJobs.getByRole('row', {
-        name: 'Pool Label Number Crashes Number Jobs Solve Time Cost',
+        name: 'Pool Label Number of Crashes Number of Jobs Solve Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -352,7 +352,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
 
     expect(
       tableJobs.getByRole('row', {
-        name: 'Instance Number Crashes Number Jobs Solve Time Cost',
+        name: 'Instance Number of Crashes Number of Jobs Solve Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -364,7 +364,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
 
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Number Crashes Number Jobs Solve Time Cost',
+        name: 'User Number of Crashes Number of Jobs Solve Time Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -378,7 +378,7 @@ describe('Quotas loads with multiple jobs (with hypercube and pool)', () => {
 
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Job token Instance Pool Label Number Crashes Solve Time Multiplier Cost',
+        name: 'User Job Token Instance Pool Label Number of Crashes Solve Time Multiplier Cost',
       }),
     ).toBeInTheDocument();
     expect(
@@ -404,7 +404,7 @@ describe('charts cut of correctly when to many parts are given', () => {
 
     expect(screen.getAllByRole('img')).toHaveLength(1);
     const truncateWarning = screen.getByText(
-      'Only the 10 most used pool_label displayed in the chart.',
+      'Only the 10 most used pool labels are displayed in the chart.',
     );
     expect(truncateWarning).toBeInTheDocument();
     expect(truncateWarning.closest('[role="alert"]')).toBeInTheDocument();
@@ -458,7 +458,7 @@ describe('test h also works', () => {
     let tableJobs = within(screen.getByTestId('tableJobs'));
     expect(
       tableJobs.getByRole('row', {
-        name: 'User Job token Instance Pool Label Number Crashes Solve Time Multiplier Cost',
+        name: 'User Job Token Instance Pool Label Number of Crashes Solve Time Multiplier Cost',
       }),
     ).toBeInTheDocument();
     expect(

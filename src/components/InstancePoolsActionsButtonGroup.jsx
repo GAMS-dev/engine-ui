@@ -56,10 +56,10 @@ const InstancePoolsActionsButtonGroup = ({
     } catch (err) {
       let responseErrorMsg = getResponseError(err);
       if (isPool && err.response?.status === 404) {
-        responseErrorMsg = 'You are not allowed to delete this instance pool.';
+        responseErrorMsg = 'You are not allowed to delete this instance pool';
       }
       setSubmissionErrorMsg(
-        `Problems deleting instance ${isPool ? 'pool' : ''}. Error message: ${responseErrorMsg}`,
+        `Problems deleting instance${isPool ? ' pool' : ''}. Error message: ${responseErrorMsg}.`,
       );
     }
     setIsSubmitting(false);
@@ -88,7 +88,7 @@ const InstancePoolsActionsButtonGroup = ({
     setIsSubmitting(true);
     try {
       await axios.put(`${server}/usage/pools`, { label, ...changes });
-      setAlertMsg('success:Instance Pool updated successfully');
+      setAlertMsg('success:Instance pool updated successfully.');
       setShowScalePoolDialog(false);
       setRefresh((refreshCnt) => refreshCnt + 1);
     } catch (err) {
@@ -102,11 +102,10 @@ const InstancePoolsActionsButtonGroup = ({
       } else {
         let responseErrorMsg = getResponseError(err);
         if (isPool && err.response?.status === 404) {
-          responseErrorMsg =
-            'You are not allowed to update this instance pool.';
+          responseErrorMsg = 'You are not allowed to update this instance pool';
         }
         setSubmissionErrorMsg(
-          `Problems updating instance pool. Error message: ${responseErrorMsg}`,
+          `Problems updating instance pool. Error message: ${responseErrorMsg}.`,
         );
       }
     }
@@ -240,7 +239,7 @@ const InstancePoolsActionsButtonGroup = ({
           }}
         >
           <Modal.Header closeButton>
-            <Modal.Title>Please confirm</Modal.Title>
+            <Modal.Title>Please Confirm</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <div

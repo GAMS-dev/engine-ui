@@ -39,7 +39,7 @@ const UserChangePassForm = ({ hideTitle }) => {
       if (userToEdit === username) {
         navigate('/logout');
       } else {
-        setAlertMsg('success:Password successfully updated!');
+        setAlertMsg('success:Password successfully updated.');
         setPasswordUpdated(true);
       }
     } catch (err) {

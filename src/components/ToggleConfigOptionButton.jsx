@@ -53,11 +53,11 @@ const ToggleConfigOptionButton = ({ configKey }) => {
     } catch (err) {
       if (confirmedViaDialog) {
         setSubmissionErrorMsg(
-          `Problems updating configuration. Error message: ${getResponseError(err)}`,
+          `Problems updating configuration. Error message: ${getResponseError(err)}.`,
         );
       } else {
         setAlertMsg(
-          `Problems updating configuration. Error message: ${getResponseError(err)}`,
+          `Problems updating configuration. Error message: ${getResponseError(err)}.`,
         );
       }
     } finally {

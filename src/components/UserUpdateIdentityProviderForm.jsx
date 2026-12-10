@@ -110,7 +110,7 @@ const UserUpdateIdentityProviderForm = () => {
         );
       }
       await axios.put(`${server}/users/identity-provider`, authProviderForm);
-      setAlertMsg('success:Identity provider successfully updated!');
+      setAlertMsg('success:Identity provider successfully updated.');
       setProviderUpdated(true);
     } catch (err) {
       if (err.response && err.response.data && err.response.data.errors) {

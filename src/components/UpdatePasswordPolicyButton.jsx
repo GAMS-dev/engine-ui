@@ -61,7 +61,7 @@ const UpdatePasswordPolicyButton = () => {
         not_in_popular_passwords: notInPopular,
       });
       setShowDialog(false);
-      setAlertMsg('success:Password policy updated successfully!');
+      setAlertMsg('success:Password policy updated successfully.');
     } catch (err) {
       setSubmissionErrorMsg(
         `Couldn't set new password policy. Error message: ${getResponseError(err)}.`,
@@ -90,7 +90,7 @@ const UpdatePasswordPolicyButton = () => {
           }}
         >
           <Modal.Header closeButton>
-            <Modal.Title>Update password policy</Modal.Title>
+            <Modal.Title>Update Password Policy</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <div

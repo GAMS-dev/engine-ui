@@ -45,7 +45,7 @@ const ServerConfigProvider = ({ children }) => {
         setAlertMsg(
           `Problems fetching configuration. Error message: ${getResponseError(
             err,
-          )}`,
+          )}.`,
         );
       }
     };

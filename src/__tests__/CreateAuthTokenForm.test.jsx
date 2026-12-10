@@ -135,7 +135,7 @@ describe('CreateAuthTokenForm', () => {
     });
     await waitFor(() => screen.findByText('Expiration Date'));
 
-    await user.click(screen.getByLabelText('Readonly access'));
+    await user.click(screen.getByLabelText('Read-only access'));
 
     await user.click(
       screen.getByRole('button', { name: 'Create Authentication Token' }),
@@ -157,7 +157,7 @@ describe('CreateAuthTokenForm', () => {
       'Jobs',
       'Users',
     ]);
-    await user.click(screen.getByLabelText('Readonly access'));
+    await user.click(screen.getByLabelText('Read-only access'));
 
     await user.click(
       screen.getByRole('button', { name: 'Create Authentication Token' }),

@@ -8,6 +8,7 @@ import AuthContext from '../contexts/AuthContext';
 import axios from 'axios';
 import {
   zipAsync,
+  errorMessage,
   getResponseError,
   getInstanceData,
   formatInstancesSelectInput,
@@ -153,7 +154,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
         }
         if (response.status !== 'fulfilled') {
           setSubmissionErrorMsg(
-            `Problems fetching quota data. Error message: ${getResponseError(response.reason)}`,
+            `Problems fetching quota data. Error message: ${getResponseError(response.reason)}.`,
           );
           return;
         }
@@ -349,10 +350,10 @@ const JobSubmissionForm = ({ newHcJob }) => {
 
     if (newHcJob) {
       if (!hcFile || !hcFile.name) {
-        setSubmissionErrorMsg('Hypercube description file must be provided!');
+        setSubmissionErrorMsg('Hypercube description file must be provided.');
         return;
       } else if (!hcFile.name.toLowerCase().endsWith('.json')) {
-        setSubmissionErrorMsg('Hypercube description must be a JSON file!');
+        setSubmissionErrorMsg('Hypercube description must be a JSON file.');
         return;
       }
       jobSubmissionForm.append('hypercube_file', hcFile, 'hc.json');
@@ -427,7 +428,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
       );
     } catch (err) {
       setSubmissionErrorMsg(
-        `Problems posting job as data could not be zipped. Error message: ${err.message}`,
+        `Problems posting job: its data could not be zipped. Error message: ${errorMessage(err)}.`,
       );
       setIsSubmitting(false);
       return;
@@ -452,7 +453,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
           ),
         );
       } else {
-        setAlertMsg('success:Job successfully submitted!');
+        setAlertMsg('success:Job successfully submitted.');
       }
       setJobPosted(true);
     } catch (err) {
@@ -695,7 +696,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                   </div>
                 )}
                 <div className="mb-3">
-                  <label htmlFor="namespace">Select a Namespace</label>
+                  <label htmlFor="namespace">Select a namespace</label>
                   <Select
                     inputId="namespace"
                     isClearable={false}
@@ -731,7 +732,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                 )}
                 {useRegisteredModel && registeredModels.length !== 0 ? (
                   <div className="mb-3">
-                    <label htmlFor="registeredModelName">Select a Model</label>
+                    <label htmlFor="registeredModelName">Select a model</label>
                     <Select
                       inputId="registeredModelName"
                       isClearable={false}
@@ -758,7 +759,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                     </div>
                     <div className="mb-3">
                       <label htmlFor="modelName" className="visually-hidden">
-                        Name of the Main File
+                        Name of the main file
                       </label>
                       <input
                         type="text"

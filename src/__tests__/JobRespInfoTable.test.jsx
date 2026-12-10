@@ -285,7 +285,7 @@ describe('JobRespInfoTable', () => {
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems deleting dataset. Error message: boom',
+        'Problems deleting dataset. Error message: boom.',
       ),
     );
     await waitFor(() =>

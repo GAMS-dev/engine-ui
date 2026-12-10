@@ -75,7 +75,7 @@ const Job = () => {
         } catch (err) {
           if (!axios.isCancel(err)) {
             setErrorMessage(
-              `Problems fetching Hypercube job information. Error message: ${getResponseError(err)}`,
+              `Problems fetching Hypercube job information. Error message: ${getResponseError(err)}.`,
             );
             setIsLoading(false);
           }
@@ -95,7 +95,7 @@ const Job = () => {
         } catch (err) {
           if (!axios.isCancel(err)) {
             setErrorMessage(
-              `Problems fetching job information. Error message: ${getResponseError(err)}`,
+              `Problems fetching job information. Error message: ${getResponseError(err)}.`,
             );
             setIsLoading(false);
           }
@@ -119,7 +119,7 @@ const Job = () => {
       } catch (err) {
         if (!axios.isCancel(err) && err?.response?.status !== 403) {
           setAlertMsg(
-            `Problems fetching model information. Error message: ${getResponseError(err)}`,
+            `Problems fetching model information. Error message: ${getResponseError(err)}.`,
           );
         }
         setJob(jobData);
@@ -141,7 +141,7 @@ const Job = () => {
         jReq = await axios.get(`${server}/jobs/status-codes`);
       } catch (err) {
         setAlertMsg(
-          `Problems fetching job information. Error message: ${getResponseError(err)}`,
+          `Problems fetching job information. Error message: ${getResponseError(err)}.`,
         );
         return;
       }

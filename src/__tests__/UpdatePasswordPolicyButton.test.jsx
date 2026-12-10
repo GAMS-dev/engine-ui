@@ -209,7 +209,11 @@ describe('test UpdatePasswordPolicyButton', () => {
       }),
     );
     await user.click(screen.getByRole('button', { name: 'Update' }));
-    await waitFor(() => screen.getByText('Update password policy'));
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Update Password Policy'),
+      ).not.toBeInTheDocument(),
+    );
 
     expect(axios.put).toBeCalledWith('testserver/auth/password-policy', {
       min_password_length: 10,
@@ -250,11 +254,19 @@ describe('test UpdatePasswordPolicyButton', () => {
 
     await user.click(screen.getByText('Update password policy'));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => screen.getByText('Update password policy'));
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Update Password Policy'),
+      ).not.toBeInTheDocument(),
+    );
 
     await user.click(screen.getByText('Update password policy'));
     await user.click(screen.getByRole('button', { name: 'Close' }));
-    await waitFor(() => screen.getByText('Update password policy'));
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Update Password Policy'),
+      ).not.toBeInTheDocument(),
+    );
 
     await expect(axios.put).toHaveBeenCalledTimes(0);
   });

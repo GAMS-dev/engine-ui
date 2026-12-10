@@ -51,7 +51,7 @@ const Users = () => {
     },
     {
       field: 'inviter_name',
-      column: 'Invited by',
+      column: 'Invited By',
       sorter: 'alphabetical',
       displayer: (username) =>
         isAdmin ? (
@@ -105,7 +105,7 @@ const Users = () => {
       );
     } catch (err) {
       setAlertMsg(
-        `Problems deleting user. Error message: ${getResponseError(err)}`,
+        `Problems deleting user. Error message: ${getResponseError(err)}.`,
       );
       setIsSubmitting(false);
       setShowDeleteConfirmDialog(false);
@@ -184,7 +184,7 @@ const Users = () => {
         );
       } catch (err) {
         setAlertMsg(
-          `Problems fetching user information. Error message: ${getResponseError(err)}`,
+          `Problems fetching user information. Error message: ${getResponseError(err)}.`,
         );
       } finally {
         setIsLoading(false);

@@ -24,7 +24,7 @@ const InstancesActionsButtonGroup = ({ label, server, setRefresh }) => {
       }));
     } catch (err) {
       setSubmissionErrorMsg(
-        `Problems deleting instance. Error message: ${getResponseError(err)}`,
+        `Problems deleting instance. Error message: ${getResponseError(err)}.`,
       );
     }
     setIsSubmitting(false);
@@ -53,7 +53,7 @@ const InstancesActionsButtonGroup = ({ label, server, setRefresh }) => {
           }}
         >
           <Modal.Header closeButton>
-            <Modal.Title>Please confirm</Modal.Title>
+            <Modal.Title>Please Confirm</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <div

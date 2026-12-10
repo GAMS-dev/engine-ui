@@ -661,7 +661,7 @@ const ModelFileEditorPage = () => {
           session.loadFailed = !session.files;
           if (session.loadFailed && !cancelled) {
             setAlertMsg(
-              `Couldn't load this model's existing files for editing - you can still add files below. Error message: ${getResponseError(session.filesError)}`,
+              `Couldn't load this model's existing files for editing - you can still add files below. Error message: ${getResponseError(session.filesError)}.`,
             );
           }
         }
@@ -726,7 +726,7 @@ const ModelFileEditorPage = () => {
             return;
           }
           setAlertMsg(
-            `Couldn't open the job's results in the editor. Error message: ${getResponseError(err)}`,
+            `Couldn't open the job's results in the editor. Error message: ${getResponseError(err)}.`,
           );
         }
       }
@@ -1379,7 +1379,7 @@ const ModelFileEditorPage = () => {
         setAlertMsg(
           savedModelSettings === null
             ? "success:Model files saved - its settings couldn't be loaded, so they weren't changed."
-            : 'success:Model files saved!',
+            : 'success:Model files saved.',
         );
         setSavedFiles(uploaded);
       }
@@ -1404,7 +1404,7 @@ const ModelFileEditorPage = () => {
       if (!uploaded) {
         return;
       }
-      setAlertMsg('success:Model successfully added!');
+      setAlertMsg('success:Model successfully added.');
       // Before deleting the draft, so its auto-save stops first.
       setSavedAsModelName(trimmed);
       setSavedFiles(uploaded);
@@ -1928,7 +1928,7 @@ const ModelFileEditorPage = () => {
             </Form.Text>
           </div>
           <hr className="mt-4" />
-          <h6>GDX viewer</h6>
+          <h6>GDX Viewer</h6>
           <div className="mb-3">
             <label htmlFor="gdxSignificantDigits" className="form-label">
               Significant digits
@@ -1956,7 +1956,7 @@ const ModelFileEditorPage = () => {
       </Modal>
       <Modal show={!!duplicateDraft} backdrop="static" keyboard={false}>
         <Modal.Header>
-          <Modal.Title>Local model already exists</Modal.Title>
+          <Modal.Title>Local Model Already Exists</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           You already have a local, unregistered model named &quot;

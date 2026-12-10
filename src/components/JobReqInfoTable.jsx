@@ -90,7 +90,7 @@ const JobReqInfoTable = ({
       }
     } catch (err) {
       setAlertMsg(
-        `Problems updating job tag. Error message: ${getResponseError(err)}`,
+        `Problems updating job tag. Error message: ${getResponseError(err)}.`,
       );
     } finally {
       setJobTagUpdating(false);
@@ -173,7 +173,7 @@ const JobReqInfoTable = ({
       setRefreshJob((refresh) => refresh + 1);
     } catch (err) {
       setSubmissionErrorMsg(
-        `Problems updating access groups. Error message: ${getResponseError(err)}`,
+        `Problems updating access groups. Error message: ${getResponseError(err)}.`,
       );
     }
     setIsSubmitting(false);
@@ -228,13 +228,13 @@ const JobReqInfoTable = ({
               </td>
             </tr>
             <tr>
-              <th>Submitted by</th>
+              <th>Submitted By</th>
               <td>
                 <UserLink user={job.user} />
               </td>
             </tr>
             <tr>
-              <th>Submitted at</th>
+              <th>Submitted At</th>
               <td>
                 <TimeDisplay time={job.submitted_at} />
               </td>
@@ -372,7 +372,7 @@ const JobReqInfoTable = ({
           </thead>
           <tbody>
             <tr>
-              <th>Standard output filename</th>
+              <th>Standard Output Filename</th>
               <td>{job.stdout_filename || '-'}</td>
             </tr>
             {!isHcJob && (

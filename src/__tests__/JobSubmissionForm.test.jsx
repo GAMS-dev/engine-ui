@@ -487,7 +487,7 @@ describe('JobSubmissionForm', () => {
       type: 'text/plain',
     });
     await user.upload(modelInput, modelFile);
-    expect(screen.getByLabelText(/Name of the Main File/i)).toHaveValue(
+    expect(screen.getByLabelText(/Name of the main file/i)).toHaveValue(
       'mymodel.gms',
     );
 
@@ -514,7 +514,7 @@ describe('JobSubmissionForm', () => {
     });
     await user.upload(modelInput, modelFile);
 
-    const nameInput = screen.getByLabelText(/Name of the Main File/i);
+    const nameInput = screen.getByLabelText(/Name of the main file/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'customname');
 
@@ -542,7 +542,7 @@ describe('JobSubmissionForm', () => {
         screen.getByLabelText(/Drop static model files here/i),
         new File(['x'], 'model.txt', { type: 'text/plain' }),
       );
-      const nameInput = screen.getByLabelText(/Name of the Main File/i);
+      const nameInput = screen.getByLabelText(/Name of the main file/i);
       await user.clear(nameInput);
       await user.type(nameInput, typed);
 
@@ -568,7 +568,7 @@ describe('JobSubmissionForm', () => {
       new File(['print(1)'], 'trnsport.py', { type: 'text/plain' }),
     );
 
-    expect(screen.getByLabelText(/Name of the Main File/i)).toHaveValue(
+    expect(screen.getByLabelText(/Name of the main file/i)).toHaveValue(
       'trnsport.py',
     );
   });
@@ -585,7 +585,7 @@ describe('JobSubmissionForm', () => {
       new File(['* dummy'], 'trnsport.gms', { type: 'text/plain' }),
     );
 
-    expect(screen.getByLabelText(/Name of the Main File/i)).toHaveValue(
+    expect(screen.getByLabelText(/Name of the main file/i)).toHaveValue(
       'trnsport.gms',
     );
   });
@@ -602,7 +602,7 @@ describe('JobSubmissionForm', () => {
       new File(['a'.repeat(20)], 'trnsport.zip', { type: 'application/zip' }),
     );
 
-    expect(screen.getByLabelText(/Name of the Main File/i)).toHaveValue(
+    expect(screen.getByLabelText(/Name of the main file/i)).toHaveValue(
       'trnsport.gms',
     );
   });
@@ -618,7 +618,7 @@ describe('JobSubmissionForm', () => {
       screen.getByLabelText(/Drop static model files here/i),
       new File(['* dummy'], 'anything.txt', { type: 'text/plain' }),
     );
-    const nameInput = screen.getByLabelText(/Name of the Main File/i);
+    const nameInput = screen.getByLabelText(/Name of the main file/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'my.model.txt');
 
@@ -661,7 +661,7 @@ describe('JobSubmissionForm', () => {
       screen.getByLabelText(/Drop static model files here/i),
       new File(['print(1)'], 'solve.py', { type: 'text/plain' }),
     );
-    const nameInput = screen.getByLabelText(/Name of the Main File/i);
+    const nameInput = screen.getByLabelText(/Name of the main file/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'solve.py');
 
@@ -878,7 +878,7 @@ describe('JobSubmissionForm', () => {
     await waitFor(() => screen.findByText(/Submit Job/));
 
     await user.type(
-      screen.getByLabelText(/Name of the Main File/i),
+      screen.getByLabelText(/Name of the main file/i),
       'mymodel.gms',
     );
     await user.click(screen.getByRole('button', { name: /Submit Job/i }));
@@ -947,7 +947,7 @@ describe('JobSubmissionForm', () => {
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'success:Job successfully submitted!',
+        'success:Job successfully submitted.',
       ),
     );
   });
@@ -1089,7 +1089,7 @@ describe('JobSubmissionForm', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText(/Problems posting job as data could not be zipped/i),
+        screen.getByText(/Problems posting job: its data could not be zipped/i),
       ).toBeInTheDocument(),
     );
     expect(axios.post).not.toHaveBeenCalled();
@@ -1156,7 +1156,7 @@ describe('JobSubmissionForm', () => {
 
     // Opening a registered model also needs read permission.
     await user.click(screen.getByLabelText(/Use a Registered Model\?/i));
-    await screen.findByLabelText(/Select a Model/i);
+    await screen.findByLabelText(/Select a model/i);
     expect(
       screen.queryByRole('link', { name: /Open Editor/i }),
     ).not.toBeInTheDocument();
@@ -1325,7 +1325,7 @@ describe('JobSubmissionForm', () => {
 
     await act(async () => {
       await selectEvent.select(
-        screen.getByLabelText(/Select a Namespace/i),
+        screen.getByLabelText(/Select a namespace/i),
         'other_namespace',
       );
     });
@@ -1363,7 +1363,7 @@ describe('JobSubmissionForm', () => {
     await user.click(screen.getByLabelText(/Use a Registered Model\?/i));
 
     await selectEvent.select(
-      screen.getByLabelText(/Select a Model/i),
+      screen.getByLabelText(/Select a model/i),
       'alpha_model.zip',
     );
 

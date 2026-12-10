@@ -31,11 +31,11 @@ describe('InstancesActionsButtonGroup', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await user.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(screen.getByText('Please confirm')).toBeInTheDocument();
+    expect(screen.getByText('Please Confirm')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() =>
-      expect(screen.queryByText('Please confirm')).not.toBeInTheDocument(),
+      expect(screen.queryByText('Please Confirm')).not.toBeInTheDocument(),
     );
   });
 
@@ -57,7 +57,7 @@ describe('InstancesActionsButtonGroup', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Instance' }));
 
     await waitFor(() =>
-      expect(screen.queryByText('Please confirm')).not.toBeInTheDocument(),
+      expect(screen.queryByText('Please Confirm')).not.toBeInTheDocument(),
     );
     expect(axios.delete).toHaveBeenCalledWith('testserver/usage/instances', {
       params: { label: 'instance-1' },
@@ -84,10 +84,10 @@ describe('InstancesActionsButtonGroup', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems deleting instance. Error message: Test error',
+          'Problems deleting instance. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );
-    expect(screen.getByText('Please confirm')).toBeInTheDocument();
+    expect(screen.getByText('Please Confirm')).toBeInTheDocument();
   });
 });

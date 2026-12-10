@@ -61,7 +61,7 @@ describe('LoginForm with OAuth2 flow', () => {
     });
     await waitFor(() => {
       expect(
-        screen.getByText('Invalid native client id: toString'),
+        screen.getByText('Invalid native client ID: toString.'),
       ).toBeInTheDocument();
       expect(
         screen.queryByText(
@@ -103,7 +103,7 @@ describe('LoginForm with OAuth2 flow', () => {
     });
     await waitFor(() => {
       expect(
-        screen.getByText('Missing native client parameters'),
+        screen.getByText('Missing native client parameters.'),
       ).toBeInTheDocument();
       expect(
         screen.queryByText(
@@ -145,7 +145,7 @@ describe('LoginForm with OAuth2 flow', () => {
     });
     await waitFor(() => {
       expect(
-        screen.getByText('Missing native client parameters'),
+        screen.getByText('Missing native client parameters.'),
       ).toBeInTheDocument();
       expect(
         screen.queryByText(

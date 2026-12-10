@@ -413,7 +413,7 @@ describe('InstancePools Component', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Problems updating instance pool access configuration. Error message: Test error',
+          'Problems updating instance pool access configuration. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );

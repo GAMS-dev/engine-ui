@@ -8,6 +8,7 @@ import { Info } from 'lucide-react';
 import Select from './ThemedSelect';
 import {
   zipAsync,
+  errorMessage,
   getResponseError,
   jobExecutableForRunFile,
   deriveRunFileName,
@@ -117,12 +118,12 @@ const ModelSubmissionForm = () => {
           );
         } else {
           setErrorMsg(
-            `Model: ${modelname} does not exist in namespace: ${namespace}`,
+            `Model ${modelname} does not exist in namespace ${namespace}.`,
           );
         }
       } catch (err) {
         setErrorMsg(
-          `Problems while while retrieving model info. Error message: ${getResponseError(err)}.`,
+          `Problems while retrieving model info. Error message: ${getResponseError(err)}.`,
         );
       } finally {
         setIsLoading(false);
@@ -144,7 +145,7 @@ const ModelSubmissionForm = () => {
         );
       } catch (err) {
         setErrorMsg(
-          `Problems while while user group info. Error message: ${getResponseError(err)}.`,
+          `Problems while retrieving user group info. Error message: ${getResponseError(err)}.`,
         );
       } finally {
         setIsLoading(false);
@@ -164,7 +165,7 @@ const ModelSubmissionForm = () => {
   const handleModelSubmission = async () => {
     const runFile = runName.trim();
     if (newModelName.toLowerCase().endsWith('.gms')) {
-      setSubmissionErrorMsg("Model name must not end with '.gms'!");
+      setSubmissionErrorMsg("Model name must not end with '.gms'.");
       return;
     }
     if (!env.isValid) {
@@ -183,7 +184,7 @@ const ModelSubmissionForm = () => {
     const modelSubmissionForm = new FormData();
     if (!modelFiles || modelFiles.length === 0) {
       if (!modelname) {
-        setSubmissionErrorMsg('No model data provided!');
+        setSubmissionErrorMsg('No model data provided.');
         setIsSubmitting(false);
         return;
       }
@@ -264,7 +265,7 @@ const ModelSubmissionForm = () => {
         modelSubmissionForm.append('data', zipData, 'model.zip');
       }
     } catch (err) {
-      setSubmissionErrorMsg(getResponseError(err));
+      setSubmissionErrorMsg(`${errorMessage(err)}.`);
       setIsSubmitting(false);
       return;
     }
@@ -286,7 +287,7 @@ const ModelSubmissionForm = () => {
     }
     setIsSubmitting(false);
     setAlertMsg(
-      `success:Model successfully ${modelname ? 'updated' : 'added'}!`,
+      `success:Model successfully ${modelname ? 'updated' : 'added'}.`,
     );
     setModelAdded(true);
   };
@@ -373,7 +374,7 @@ const ModelSubmissionForm = () => {
             )}
             <div className="mb-3">
               <label htmlFor="runName" className="visually-hidden">
-                Name of the Main File
+                Name of the main file
               </label>
               <input
                 type="text"

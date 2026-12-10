@@ -23,7 +23,7 @@ const ModelActionsButtonGroup = ({ id, namespace, server, setRefresh }) => {
         setIsSubmitting(false);
         setShowDeleteModelDialog(false);
         setAlertMsg(
-          `Problems deleting model. Error message: ${getResponseError(err)}`,
+          `Problems deleting model. Error message: ${getResponseError(err)}.`,
         );
         return;
       }

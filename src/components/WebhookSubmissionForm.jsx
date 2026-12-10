@@ -72,7 +72,7 @@ const WebhookSubmissionForm = () => {
       });
 
       await axios.post(`${server}/users/webhooks`, webhookSubmissionForm);
-      setAlertMsg('success:Webhook created successfully');
+      setAlertMsg('success:Webhook created successfully.');
       setWebhookCreated(true);
     } catch (err) {
       if (err?.response?.data?.errors) {
@@ -86,7 +86,7 @@ const WebhookSubmissionForm = () => {
         setSubmissionErrorMsg('Problems creating webhook instance.');
       } else {
         setSubmissionErrorMsg(
-          `Problems creating webhook. Error message: ${getResponseError(err)}`,
+          `Problems creating webhook. Error message: ${getResponseError(err)}.`,
         );
       }
       setIsSubmitting(false);
@@ -95,7 +95,7 @@ const WebhookSubmissionForm = () => {
   return (
     <div>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <h1 className="h2">Add new Webhook</h1>
+        <h1 className="h2">Add New Webhook</h1>
       </div>
       <form
         className="m-auto"
@@ -149,8 +149,8 @@ const WebhookSubmissionForm = () => {
                   {formErrors.url ? formErrors.url : ''}
                 </div>
                 <small id="urlHelp" className="form-text text-muted">
-                  URL of the server that receives the webhook requests. Only{' '}
-                  <i>HTTP</i> and <i>HTTPS</i> protocols supported.
+                  URL of the server that receives the webhook requests. Only the{' '}
+                  <i>HTTP</i> and <i>HTTPS</i> protocols are supported.
                 </small>
               </div>
             </fieldset>

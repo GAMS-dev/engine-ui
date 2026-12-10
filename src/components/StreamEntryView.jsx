@@ -42,7 +42,7 @@ const StreamEntryView = ({ streamEntry, isStdOut, server, setRefreshJob }) => {
           setRefreshJob((refresh) => refresh + 1);
         } else {
           setErrorMsg(
-            `A problem occurred while retrieving the stream entry. Error message: ${getResponseError(err)}`,
+            `A problem occurred while retrieving the stream entry. Error message: ${getResponseError(err)}.`,
           );
         }
         return;

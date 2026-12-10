@@ -68,7 +68,7 @@ const Instances = () => {
         iReq = await axios.get(`${server}/usage/instances`);
       } catch (err) {
         setAlertMsg(
-          `Problems fetching instance information. Error message: ${getResponseError(err)}`,
+          `Problems fetching instance information. Error message: ${getResponseError(err)}.`,
         );
         setIsLoading(false);
         return;

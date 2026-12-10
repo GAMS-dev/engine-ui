@@ -135,7 +135,7 @@ const UserInstanceUpdateForm = () => {
         }
       } catch (err) {
         setErrorMsg(
-          `Problems while while retrieving user instances. Error message: ${getResponseError(err)}.`,
+          `Problems while retrieving user instances. Error message: ${getResponseError(err)}.`,
         );
       } finally {
         setIsLoading(false);
@@ -152,7 +152,7 @@ const UserInstanceUpdateForm = () => {
           `${server}/usage/instances/${encodeURIComponent(userToEdit)}`,
         );
         setAlertMsg(
-          `success:Instances of user: ${userToEdit} updated successfully`,
+          `success:Instances of user ${userToEdit} updated successfully.`,
         );
       } catch (err) {
         setIsSubmitting(false);
@@ -200,7 +200,7 @@ const UserInstanceUpdateForm = () => {
         }
       }
       setAlertMsg(
-        `success:Instances of user: ${userToEdit} updated successfully`,
+        `success:Instances of user ${userToEdit} updated successfully.`,
       );
       setUserEdited(true);
     } catch (err) {

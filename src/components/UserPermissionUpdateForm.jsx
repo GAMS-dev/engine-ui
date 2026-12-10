@@ -213,7 +213,7 @@ const UserPermissionUpdateForm = () => {
         namespacePermissions.map((el) => ({ name: el.name, perm: el.perm })),
       );
     }
-    setAlertMsg('success:User permissions successfully updated!');
+    setAlertMsg('success:User permissions successfully updated.');
     setUserEdited(true);
   };
 

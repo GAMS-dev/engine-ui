@@ -27,7 +27,7 @@ const RemoveAuthProviderModal = ({
         },
       });
       setAlertMsg(
-        `success:Identity provider: ${providerId} removed successfully!`,
+        `success:Identity provider ${providerId} removed successfully.`,
       );
       setRefreshProviders((curr) => curr + 1);
     } catch (err) {

@@ -73,7 +73,7 @@ const JobRespInfoTable = ({
         setIsSubmitting(false);
         setShowRemoveConfirmDialog(false);
         setAlertMsg(
-          `Problems deleting dataset. Error message: ${getResponseError(err)}`,
+          `Problems deleting dataset. Error message: ${getResponseError(err)}.`,
         );
         return;
       }
@@ -122,7 +122,7 @@ const JobRespInfoTable = ({
                     placement="bottom"
                     overlay={
                       <Tooltip id="tooltip">
-                        Receive push notifications when job finishes
+                        Receive push notifications when the job finishes
                       </Tooltip>
                     }
                   >

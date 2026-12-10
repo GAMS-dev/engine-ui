@@ -83,7 +83,7 @@ describe('ServerConfigProvider', () => {
 
     await waitFor(() => {
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems fetching configuration. Error message: boom',
+        'Problems fetching configuration. Error message: boom.',
       );
     });
   });

@@ -40,7 +40,7 @@ const UserActionsButtonGroup = ({
                   className="btn btn-sm btn-outline-info"
                   onClick={() => {
                     navigator.clipboard.writeText(id);
-                    setAlertMsg('success:Token copied to clipboard!');
+                    setAlertMsg('success:Token copied to clipboard.');
                   }}
                 >
                   Copy token

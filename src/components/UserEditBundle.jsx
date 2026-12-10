@@ -54,14 +54,14 @@ const UserEditBundle = () => {
           setInvalidUserMessage(
             `You do not have permission to view information about user: ${userToEdit}.`,
           );
-          setAlertMsg(`Unauthorized. Error message: ${getResponseError(err)}`);
+          setAlertMsg(`Unauthorized. Error message: ${getResponseError(err)}.`);
         } else {
           setInvalidUserRequest(true);
           setInvalidUserMessage(
-            `Failed to fetch user information. Error message: ${getResponseError(err)}`,
+            `Failed to fetch user information. Error message: ${getResponseError(err)}.`,
           );
           setAlertMsg(
-            `Failed to fetch user information. Error message: ${getResponseError(err)}`,
+            `Failed to fetch user information. Error message: ${getResponseError(err)}.`,
           );
         }
       }

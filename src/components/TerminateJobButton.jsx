@@ -20,7 +20,7 @@ const TerminateJobButton = ({ token, status, server, setRefresh }) => {
         );
       } catch (err) {
         setAlertMsg(
-          `Problems terminating job. Error message: ${getResponseError(err)}`,
+          `Problems terminating job. Error message: ${getResponseError(err)}.`,
         );
         return;
       }

@@ -43,7 +43,7 @@ const Cleanup = () => {
   const [displayFields] = useState([
     {
       field: 'token,type',
-      column: 'Job token',
+      column: 'Job Token',
       displayer: (name, type) => <JobTokenLink name={name} type={type} />,
     },
     {
@@ -66,7 +66,7 @@ const Cleanup = () => {
     },
     {
       field: 'upload_date',
-      column: 'Upload date',
+      column: 'Upload Date',
       sorter: 'datetime',
       displayer: (e) => <TimeDisplay time={e} />,
     },
@@ -104,7 +104,7 @@ const Cleanup = () => {
       } catch (err) {
         if (!axios.isCancel(err)) {
           setAlertMsg(
-            `Problems fetching volume quota. Error message: ${getResponseError(err)}`,
+            `Problems fetching volume quota. Error message: ${getResponseError(err)}.`,
           );
         }
       }
@@ -130,7 +130,7 @@ const Cleanup = () => {
         });
       } catch (err) {
         setAlertMsg(
-          `Problems fetching cleanup information. Error message: ${getResponseError(err)}`,
+          `Problems fetching cleanup information. Error message: ${getResponseError(err)}.`,
         );
         setIsLoading(false);
         return;
@@ -194,7 +194,7 @@ const Cleanup = () => {
       const daysThresholdTmp = parseInt(deleteDataThreshold, 10);
       if (isNaN(daysThresholdTmp)) {
         setSubmissionErrorMsg(
-          'The number of days you entered is not a valid integer!',
+          'The number of days you entered is not a valid integer.',
         );
         setIsSubmitting(false);
         return;
@@ -206,7 +206,7 @@ const Cleanup = () => {
         );
       } catch (err) {
         setSubmissionErrorMsg(
-          `Problems deleting dataset. Error message: ${getResponseError(err)}`,
+          `Problems deleting dataset. Error message: ${getResponseError(err)}.`,
         );
         setIsSubmitting(false);
         return;
@@ -215,7 +215,7 @@ const Cleanup = () => {
       tokensToRemove = dataToRemove;
     }
     if (tokensToRemove.length === 0) {
-      setSubmissionErrorMsg('Nothing to remove');
+      setSubmissionErrorMsg('Nothing to remove.');
       setIsSubmitting(false);
       return;
     }
@@ -237,7 +237,7 @@ const Cleanup = () => {
         });
       } catch (err) {
         setSubmissionErrorMsg(
-          `Problems deleting dataset. Error message: ${getResponseError(err)}`,
+          `Problems deleting dataset. Error message: ${getResponseError(err)}.`,
         );
         setIsSubmitting(false);
         return;
@@ -294,7 +294,7 @@ const Cleanup = () => {
       </small>
       <Table
         data={datasets}
-        noDataMsg="No Datasets found"
+        noDataMsg="No Datasets Found"
         displayFields={displayFields}
         sortedAsc={sortAsc}
         rowsPerPage={rowsPerPage}
@@ -386,10 +386,10 @@ const Cleanup = () => {
           >
             {submissionErrorMsg}
           </div>
-          Are you sure you want to delete the data of job with token:{' '}
+          Are you sure you want to delete the data of the job with token:{' '}
           <code>{dataToRemove.length ? dataToRemove[0].token : ''}</code> (user:{' '}
-          <code>{dataToRemove.length ? dataToRemove[0].username : ''}</code>)
-          data? This cannot be undone!
+          <code>{dataToRemove.length ? dataToRemove[0].username : ''}</code>)?
+          This cannot be undone!
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={handleCloseDeleteConfirmDialog}>

@@ -28,7 +28,7 @@ const GroupActionsButtonGroup = ({
         setIsSubmitting(false);
         setShowDeleteDialog(false);
         setAlertMsg(
-          `Problems deleting user group. Error message: ${getResponseError(err)}`,
+          `Problems deleting user group. Error message: ${getResponseError(err)}.`,
         );
         return;
       }

@@ -83,7 +83,7 @@ describe('RemoveAuthProviderModal', () => {
     );
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'success:Identity provider: my-provider removed successfully!',
+        'success:Identity provider my-provider removed successfully.',
       ),
     );
     expect(setRefreshProviders).toHaveBeenCalled();

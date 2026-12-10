@@ -71,13 +71,13 @@ const UsageTimeline = () => {
     },
     {
       field: 'nojobs',
-      column: 'Number Jobs',
+      column: 'Number of Jobs',
       sorter: 'numerical',
       displayer: Number,
     },
     {
       field: 'nocrash',
-      column: 'Number Crashes',
+      column: 'Number of Crashes',
       sorter: 'numerical',
       displayer: Number,
     },
@@ -115,7 +115,7 @@ const UsageTimeline = () => {
     },
     {
       field: 'token,job_count',
-      column: 'Job token',
+      column: 'Job Token',
       displayer: (name, job_count) => (
         <JobTokenLink
           name={name}
@@ -567,7 +567,7 @@ const UsageTimeline = () => {
           )}
           <Table
             data={aggregated ? dataAggregated : dataDisaggregated}
-            noDataMsg="No Usage data found"
+            noDataMsg="No Usage Data Found"
             displayFields={
               aggregated ? displayFields : displayFieldsDisaggregated
             }

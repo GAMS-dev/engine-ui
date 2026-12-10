@@ -1,6 +1,6 @@
 import { useState, useContext } from 'react';
 import axios from 'axios';
-import { downloadBlob, getResponseError } from '../util/util';
+import { downloadBlob, errorMessage, getResponseError } from '../util/util';
 import AlertContext from '../contexts/AlertContext';
 
 export default function DownloadLink({
@@ -40,7 +40,7 @@ export default function DownloadLink({
         fileHandle?.remove?.().catch(() => {});
         if (err.name !== 'AbortError') {
           setAlertMsg(
-            `Problems saving ${filename}. Error message: ${err.message}`,
+            `Problems saving ${filename}. Error message: ${errorMessage(err)}.`,
           );
         }
         return;
@@ -91,7 +91,7 @@ export default function DownloadLink({
             .catch(() => undefined);
         }
         setAlertMsg(
-          `Problems fetching ${filename}. Error message: ${getResponseError(err)}`,
+          `Problems fetching ${filename}. Error message: ${getResponseError(err)}.`,
         );
       }
     }

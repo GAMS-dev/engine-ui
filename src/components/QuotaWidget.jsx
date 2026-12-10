@@ -79,7 +79,7 @@ const QuotaWidget = ({ isVisible, className }) => {
           setData([
             {
               key: 'error',
-              text: `Problems fetching quota data. Error message: ${getResponseError(err)}`,
+              text: `Problems fetching quota data. Error message: ${getResponseError(err)}.`,
               className: '',
             },
           ]);

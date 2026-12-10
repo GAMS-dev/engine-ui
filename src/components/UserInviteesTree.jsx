@@ -174,11 +174,11 @@ const UserInviteesTree = () => {
         setRootInviterRole(inviterRoleTmp);
       } catch (err) {
         setAlertMsg(
-          `Failed to fetch users information. Error message: ${getResponseError(err)}`,
+          `Failed to fetch user information. Error message: ${getResponseError(err)}.`,
         );
         setInvalidUserRequest(true);
         setInvalidUserMessage(
-          `Failed to fetch users information. Error message: ${getResponseError(err)}`,
+          `Failed to fetch user information. Error message: ${getResponseError(err)}.`,
         );
       }
       setIsLoading(false);

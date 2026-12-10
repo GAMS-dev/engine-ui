@@ -266,7 +266,7 @@ describe('UserInviteesTree', () => {
     });
     await waitFor(() =>
       screen.findByText(
-        /Failed to fetch users information. Error message: undefined/,
+        /Failed to fetch user information. Error message: undefined/,
       ),
     );
   });

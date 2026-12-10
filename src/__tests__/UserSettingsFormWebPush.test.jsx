@@ -212,7 +212,7 @@ describe('UserSettingsFormWebPush', () => {
       JSON.stringify({ events: [allEvents[0]], parameterized_events: [] }),
     );
     expect(setAlertMsg).toHaveBeenCalledWith(
-      'success:Notification settings updated',
+      'success:Notification settings updated.',
     );
   });
 

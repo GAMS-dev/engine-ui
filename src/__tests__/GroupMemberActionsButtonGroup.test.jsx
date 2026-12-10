@@ -133,7 +133,7 @@ describe('GroupMemberActionsButtonGroup', () => {
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
-        'Problems removing user: otheruser grom group: mygroup. Error message: Test error',
+        'Problems removing user otheruser from group mygroup. Error message: Test error.',
       ),
     );
     await waitFor(() =>

@@ -79,7 +79,7 @@ const CreateAuthTokenForm = () => {
         setSubmissionErrorMsg('Problems creating authentication token.');
       } else {
         setSubmissionErrorMsg(
-          `Problems creating authentication token. Error message: ${getResponseError(err)}`,
+          `Problems creating authentication token. Error message: ${getResponseError(err)}.`,
         );
       }
     } finally {
@@ -177,7 +177,7 @@ const CreateAuthTokenForm = () => {
                 <Form.Check
                   type="checkbox"
                   id="readonlyToken"
-                  label="Readonly access"
+                  label="Read-only access"
                   className="fw-medium text-secondary"
                   checked={readonlyToken}
                   onChange={(e) => setReadonlyToken(e.target.checked)}

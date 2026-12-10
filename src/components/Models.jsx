@@ -279,19 +279,19 @@ const Models = () => {
     }
   };
   const handleAddNamespace = () => {
-    setAlertMsg('success:Namespace successfully added!');
+    setAlertMsg('success:Namespace successfully added.');
     setRefresh((refreshCnt) => ({
       refresh: refreshCnt + 1,
     }));
   };
   const handleRemoveNamespace = () => {
-    setAlertMsg('success:Namespace successfully removed!');
+    setAlertMsg('success:Namespace successfully removed.');
     setRefresh((refreshCnt) => ({
       refresh: refreshCnt + 1,
     }));
   };
   const handleUpdateQuota = () => {
-    setAlertMsg('success:Namespace quota successfully updated!');
+    setAlertMsg('success:Namespace quota successfully updated.');
   };
   const filteredNamespaces = availableNamespaces.filter((ns) =>
     ns.name.toLowerCase().includes(nsFilter.trim().toLowerCase()),
@@ -500,7 +500,7 @@ const Models = () => {
                       },
                       {
                         field: 'upload_date',
-                        column: 'Upload date',
+                        column: 'Upload Date',
                         sorter: 'datetime',
                         displayer: (e) => <TimeDisplay time={e} />,
                       },

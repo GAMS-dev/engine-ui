@@ -29,7 +29,7 @@ const GroupMemberActionsButtonGroup = ({
         setIsSubmitting(false);
         setShowDeleteDialog(false);
         setAlertMsg(
-          `Problems removing user: ${username} grom group: ${label}. Error message: ${getResponseError(err)}`,
+          `Problems removing user ${username} from group ${label}. Error message: ${getResponseError(err)}.`,
         );
       }
       setIsSubmitting(false);

@@ -2,14 +2,18 @@ import axios from 'axios';
 import JSZip from 'jszip';
 import { Layers } from 'lucide-react';
 
+// Without a final period, which the messages that include it add.
+const errorMessage = (err) => String(err?.message).replace(/\.$/, '');
+
+// As errorMessage, but prefers the server's message.
 const getResponseError = (err) => {
   if (!navigator.onLine) {
-    return 'You are not connected to the internet.';
+    return 'You are not connected to the internet';
   }
-  if (err.response && err.response.data && err.response.data.message) {
-    return err.response.data.message;
-  }
-  return err.message;
+  const message = err.response?.data?.message;
+  return message && typeof message === 'string'
+    ? message.replace(/\.$/, '')
+    : errorMessage(err);
 };
 const formatDecimal = (val) =>
   new Intl.NumberFormat('en-US', { style: 'decimal' }).format(val);
@@ -606,6 +610,7 @@ const modelEditorPath = (namespace, model) =>
     : `/models/${encodeURIComponent(namespace)}/${encodeURIComponent(model)}/editor`;
 
 export {
+  errorMessage,
   fetchArchiveFiles,
   isModelUnchangedSinceJob,
   isContentAvailable,

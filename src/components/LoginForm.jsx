@@ -128,7 +128,7 @@ const LoginForm = ({ showRegistrationForm }) => {
           );
         } catch (err) {
           console.error(err);
-          setLoginErrorMsg('Failed to encrypt JWT token');
+          setLoginErrorMsg('Failed to encrypt JWT token.');
           setIsSubmitting(false);
           setIsOAuthProcessing(false);
         }
@@ -209,7 +209,7 @@ const LoginForm = ({ showRegistrationForm }) => {
           'Some error occurred while trying to connect to the Engine Server. Please try again later.',
         );
       } else {
-        setLoginErrorMsg('Invalid username and/or password');
+        setLoginErrorMsg('Invalid username or password.');
       }
     } finally {
       setIsSubmitting(false);
@@ -429,13 +429,13 @@ const LoginForm = ({ showRegistrationForm }) => {
 
     if (nativeClientId != null) {
       if (!Object.hasOwn(VALID_NATIVE_CLIENT_IDS, nativeClientId)) {
-        setLoginErrorMsg(`Invalid native client id: ${nativeClientId}`);
+        setLoginErrorMsg(`Invalid native client ID: ${nativeClientId}.`);
         return;
       }
       const ncRedirectUri = searchParams.get('nc_redirect_uri');
       if (!/^[a-z0-9/]+$/i.test(ncRedirectUri)) {
         setLoginErrorMsg(
-          `Invalid native client redirect URI: ${ncRedirectUri}`,
+          `Invalid native client redirect URI: ${ncRedirectUri}.`,
         );
         return;
       }
@@ -447,7 +447,7 @@ const LoginForm = ({ showRegistrationForm }) => {
       if (
         Object.values(nativeClientParams).findIndex((val) => val == null) !== -1
       ) {
-        setLoginErrorMsg('Missing native client parameters');
+        setLoginErrorMsg('Missing native client parameters.');
         return;
       }
     }

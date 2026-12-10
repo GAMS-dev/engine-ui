@@ -214,7 +214,7 @@ describe('LoginForm', () => {
       await user.type(screen.getByPlaceholderText('Username'), 'admin');
       await user.type(screen.getByPlaceholderText('Password'), 'wrong');
       await user.click(screen.getByRole('button', { name: 'Login' }));
-      await screen.findByText('Invalid username and/or password');
+      await screen.findByText('Invalid username or password.');
     });
 
     it('shows a generic error when the server cannot be reached', async () => {
@@ -272,12 +272,12 @@ describe('LoginForm', () => {
       await user.type(screen.getByPlaceholderText('Username'), 'admin');
       await user.type(screen.getByPlaceholderText('Password'), 'wrong');
       await user.click(screen.getByRole('button', { name: 'Login' }));
-      await screen.findByText('Invalid username and/or password');
+      await screen.findByText('Invalid username or password.');
 
       await user.click(screen.getByRole('link', { name: 'Register' }));
 
       expect(
-        screen.queryByText('Invalid username and/or password'),
+        screen.queryByText('Invalid username or password.'),
       ).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: 'Register' }),
@@ -697,7 +697,7 @@ describe('LoginForm', () => {
         configurable: true,
       });
       renderLoginForm();
-      await screen.findByText('Invalid native client redirect URI: inv@lid');
+      await screen.findByText('Invalid native client redirect URI: inv@lid.');
     });
 
     it('cancels the native client confirmation and navigates away', async () => {
@@ -759,7 +759,7 @@ describe('LoginForm', () => {
       renderLoginForm();
       await user.click(await screen.findByText('Simulate OAuth Token'));
 
-      await screen.findByText('Failed to encrypt JWT token');
+      await screen.findByText('Failed to encrypt JWT token.');
       consoleErrorSpy.mockRestore();
     });
   });

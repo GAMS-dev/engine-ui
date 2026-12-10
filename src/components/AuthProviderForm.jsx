@@ -399,7 +399,7 @@ const AuthProviderForm = () => {
         setLdapBase(ldapProviderConfig.base);
         setLdapUserFilter(ldapProviderConfig.user_filter);
       } else {
-        setAlertMsg('Unknown identity provider type');
+        setAlertMsg('Unknown identity provider type.');
       }
     }
   }, [
@@ -557,7 +557,7 @@ const AuthProviderForm = () => {
       authProviderForm.append('base', ldapBase);
       authProviderForm.append('user_filter', ldapUserFilter);
     } else {
-      setAlertMsg('Invalid auth provider type!');
+      setAlertMsg('Invalid auth provider type.');
       return;
     }
     try {
@@ -567,7 +567,7 @@ const AuthProviderForm = () => {
         await axios.put(authURI, authProviderForm);
       }
       setAlertMsg(
-        `success:Identity provider ${selectedAuthProvider === '__+add_new' ? 'added' : 'updated'} successfully!`,
+        `success:Identity provider ${selectedAuthProvider === '__+add_new' ? 'added' : 'updated'} successfully.`,
       );
       setRefreshProviders((curr) => curr + 1);
     } catch (err) {
@@ -576,7 +576,7 @@ const AuthProviderForm = () => {
         setSubmissionErrorMsg('Problems updating identity providers.');
       } else {
         setSubmissionErrorMsg(
-          `Problems updating identity providers. Error message: ${getResponseError(err)}`,
+          `Problems updating identity providers. Error message: ${getResponseError(err)}.`,
         );
       }
     } finally {
@@ -755,7 +755,7 @@ const AuthProviderForm = () => {
                       </div>
                       <small id="issuerHelp" className="form-text text-muted">
                         Using the <i>HTTPS</i> scheme with no query or fragment
-                        component
+                        component.
                       </small>
                     </div>
                     <div className="mt-3 mb-3">
@@ -1487,7 +1487,7 @@ const AuthProviderForm = () => {
                         {formErrors.host ? formErrors.host : ''}
                       </div>
                       <small id="ldapHostHelp" className="form-text text-muted">
-                        Excluding protocol and port
+                        Excluding protocol and port.
                       </small>
                     </div>
                     <div className="mt-3 mb-3">
@@ -1511,7 +1511,7 @@ const AuthProviderForm = () => {
                       </div>
                       <small id="ldapPortHelp" className="form-text text-muted">
                         Examples: 389 (Plain or StartTLS) and 636 (for Simple
-                        TLS)
+                        TLS).
                       </small>
                     </div>
                     <div className="form-check mt-3">
@@ -1529,13 +1529,13 @@ const AuthProviderForm = () => {
                         className="form-check-label"
                         htmlFor="ldapActiveDirectory"
                       >
-                        Is LDAP server an Active Directory (AD) LDAP server?
+                        Is the LDAP server an Active Directory (AD) server?
                       </label>
                       <small
                         id="ldapActiveDirectoryHelp"
                         className="form-text text-muted"
                       >
-                        For AD, <code>NTLMv2</code> authentication is used
+                        For AD, <code>NTLMv2</code> authentication is used.
                       </small>
                     </div>
                     <div className="mt-3 mb-3">
@@ -1673,7 +1673,7 @@ const AuthProviderForm = () => {
                         </code>{' '}
                         or{' '}
                         <code>
-                          &((objetClass=User),(employeeType=developer))
+                          (&(objectClass=User)(employeeType=developer))
                         </code>
                         .
                       </small>

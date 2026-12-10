@@ -40,7 +40,7 @@ const TextEntryView = ({ textEntries, server }) => {
         );
       } catch (err) {
         setAlertMsg(
-          `A problem has occurred while retrieving the text entry. Error message: ${getResponseError(err)}`,
+          `A problem has occurred while retrieving the text entry. Error message: ${getResponseError(err)}.`,
         );
         return;
       }
