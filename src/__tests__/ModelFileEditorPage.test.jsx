@@ -2901,6 +2901,9 @@ describe('ModelFileEditorPage', () => {
           jobModel = 'transport',
           openJobLater = false,
           resultResponse,
+          checkFails = false,
+          modelFails = false,
+          jobFails = false,
         } = {},
       ) => {
         const resultZip = await zipOf({
@@ -2914,6 +2917,9 @@ describe('ModelFileEditorPage', () => {
         });
         axios.get.mockImplementation((url, config) => {
           if (url === 'testserver/jobs/abcdef1234') {
+            if (jobFails) {
+              return Promise.reject(new Error('job gone'));
+            }
             return Promise.resolve({
               data: {
                 namespace: 'global',
@@ -2923,10 +2929,14 @@ describe('ModelFileEditorPage', () => {
             });
           }
           if (url === 'testserver/namespaces/global') {
-            return Promise.resolve({ data: [{ upload_date: uploadDate }] });
+            return checkFails
+              ? Promise.reject(new Error('unavailable'))
+              : Promise.resolve({ data: [{ upload_date: uploadDate }] });
           }
           if (url === 'testserver/namespaces/global/models/transport') {
-            return Promise.resolve({ data: modelZip });
+            return modelFails
+              ? Promise.reject(new Error('model gone'))
+              : Promise.resolve({ data: modelZip });
           }
           return url === 'testserver/jobs/abcdef1234/result'
             ? (resultResponse?.then(() => ({ data: resultZip })) ??
@@ -3017,17 +3027,22 @@ describe('ModelFileEditorPage', () => {
       it.each([
         {
           when: 'was uploaded after the job',
-          reason: "isn't the version the job ran",
+          reason: "This model isn't the version the job ran",
           options: { uploadDate: '2026-01-03T00:00:00Z' },
         },
         {
           when: 'is not the one the job ran',
-          reason: "isn't the version the job ran",
+          reason: "This model isn't the one the job ran",
           options: { jobModel: 'other' },
         },
         {
+          when: "version can't be checked",
+          reason: "This model's version couldn't be checked",
+          options: { checkFails: true },
+        },
+        {
           when: 'has unsaved changes',
-          reason: 'has unsaved changes',
+          reason: 'This model has unsaved changes',
           dirty: true,
         },
       ])(
@@ -3054,14 +3069,54 @@ describe('ModelFileEditorPage', () => {
             ),
           );
           expect(setAlertMsg).toHaveBeenCalledWith(
-            `This model ${reason}, so the job's results open as a new draft instead.`,
+            `${reason}, so the job's results open as a new draft instead.`,
           );
-          expect(axios.get).not.toHaveBeenCalledWith(
-            'testserver/jobs/abcdef1234/result',
-            expect.anything(),
-          );
+          // Neither the model nor the results are downloaded for it.
+          expect(
+            axios.get.mock.calls.filter(([url]) =>
+              /\/(models\/transport|result)$/.test(url),
+            ),
+          ).toEqual([]);
         },
       );
+
+      it("opens them as a new draft when the model's files can't be loaded", async () => {
+        const setAlertMsg = vi.fn();
+        await renderJobResults({ loaded: 100 }, setAlertMsg, 'transport', {
+          modelFails: true,
+        });
+
+        await waitFor(() =>
+          expect(navigateSpy).toHaveBeenCalledWith(
+            '/models/global/drafts/new/editor?job=abcdef1234',
+            { replace: true },
+          ),
+        );
+        expect(setAlertMsg).toHaveBeenCalledWith(
+          "This model couldn't be loaded, so the job's results open as a new draft instead.",
+        );
+        expect(axios.get).not.toHaveBeenCalledWith(
+          'testserver/jobs/abcdef1234/result',
+          expect.anything(),
+        );
+      });
+
+      it("opens the model alone when the job can't be fetched", async () => {
+        const setAlertMsg = vi.fn();
+        await renderJobResults({ loaded: 100 }, setAlertMsg, 'transport', {
+          jobFails: true,
+        });
+
+        expect(await screen.findByText('transport.gms')).toBeInTheDocument();
+        expect(screen.queryByText('transport.lst')).not.toBeInTheDocument();
+        expect(setAlertMsg).toHaveBeenCalledWith(
+          "Couldn't open the job's results in the editor. Error message: job gone.",
+        );
+        expect(navigateSpy).toHaveBeenCalledWith(
+          '/models/global/transport/editor',
+          { replace: true },
+        );
+      });
 
       it('merges into the saved model, not an older local copy without edits', async () => {
         await saveModelState(scope('global'), 'transport', {

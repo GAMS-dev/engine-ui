@@ -283,28 +283,30 @@ const fetchServerModel = async (server, namespace, modelname, options) => {
   };
 };
 
-// Why `job`'s results can't be merged into the model loaded as `session`.
+// Why `job`'s results can't be merged into the model (`persisted` is its
+// local copy); checked before downloading the model.
 const resultMergeConflict = async (
-  session,
+  persisted,
   job,
   { server, namespace, modelname, signal },
 ) => {
-  if (session.dirty) {
-    return 'has unsaved changes';
-  }
-  if (session.loadFailed) {
-    return "couldn't be loaded";
+  if (persisted?.dirty) {
+    return 'This model has unsaved changes';
   }
   if (
-    !job.is_temporary_model &&
-    job.namespace === namespace &&
-    job.model === modelname
+    job.is_temporary_model ||
+    job.namespace !== namespace ||
+    job.model !== modelname
   ) {
-    if (await isModelUnchangedSinceJob(server, job, { signal })) {
-      return null;
-    }
+    return "This model isn't the one the job ran";
   }
-  return "isn't the version the job ran";
+  try {
+    return (await isModelUnchangedSinceJob(server, job, { signal }))
+      ? null
+      : "This model isn't the version the job ran";
+  } catch {
+    return "This model's version couldn't be checked";
+  }
 };
 
 const parseEnv = (env) => (env ? JSON.parse(env) : {});
@@ -624,6 +626,35 @@ const ModelFileEditorPage = () => {
     setShowLogPanel(false);
     const load = async () => {
       setIsLoadingFiles(true);
+      const openResultsAsDraft = (reason) => {
+        setAlertMsg(
+          `${reason}, so the job's results open as a new draft instead.`,
+        );
+        navigate(
+          `${modelEditorPath(namespace)}?job=${encodeURIComponent(jobToken)}`,
+          { replace: true },
+        );
+      };
+      let job;
+      if (jobToken) {
+        try {
+          ({ data: job } = await axios.get(
+            `${server}/jobs/${encodeURIComponent(jobToken)}`,
+            {
+              headers: {
+                'X-Fields': 'namespace,model,is_temporary_model,submitted_at',
+              },
+              signal: controller.signal,
+            },
+          ));
+        } catch (err) {
+          if (!cancelled) {
+            setAlertMsg(
+              `Couldn't open the job's results in the editor. Error message: ${getResponseError(err)}.`,
+            );
+          }
+        }
+      }
       let session = { files: [] };
       if (routeDraftId) {
         const draft = await loadDraft(scope, routeDraftId);
@@ -641,8 +672,23 @@ const ModelFileEditorPage = () => {
         }
       } else if (modelname) {
         const persisted = await loadModelState(scope, modelname);
-        // Results merge into the model as saved, unless it has local edits.
-        if (persisted && (persisted.dirty || !jobToken)) {
+        const conflict =
+          job &&
+          (await resultMergeConflict(persisted, job, {
+            server,
+            namespace,
+            modelname,
+            signal: controller.signal,
+          }));
+        if (cancelled) {
+          return;
+        }
+        if (conflict) {
+          openResultsAsDraft(conflict);
+          return;
+        }
+        // A job's results merge into the model as saved on the server.
+        if (persisted && !job) {
           session = {
             files: persisted.files,
             settings: pickSettings(persisted),
@@ -659,42 +705,22 @@ const ModelFileEditorPage = () => {
             signal: controller.signal,
           });
           session.loadFailed = !session.files;
-          if (session.loadFailed && !cancelled) {
+          if (cancelled) {
+            return;
+          }
+          if (session.loadFailed) {
+            if (job) {
+              openResultsAsDraft("This model couldn't be loaded");
+              return;
+            }
             setAlertMsg(
               `Couldn't load this model's existing files for editing - you can still add files below. Error message: ${getResponseError(session.filesError)}.`,
             );
           }
         }
       }
-      if (jobToken && !cancelled) {
+      if (job && !cancelled) {
         try {
-          const { data: job } = await axios.get(
-            `${server}/jobs/${encodeURIComponent(jobToken)}`,
-            {
-              headers: {
-                'X-Fields': 'namespace,model,is_temporary_model,submitted_at',
-              },
-              signal: controller.signal,
-            },
-          );
-          const conflict =
-            modelname &&
-            (await resultMergeConflict(session, job, {
-              server,
-              namespace,
-              modelname,
-              signal: controller.signal,
-            }));
-          if (conflict) {
-            setAlertMsg(
-              `This model ${conflict}, so the job's results open as a new draft instead.`,
-            );
-            navigate(
-              `${modelEditorPath(namespace)}?job=${encodeURIComponent(jobToken)}`,
-              { replace: true },
-            );
-            return;
-          }
           const resultFiles = await fetchJobResultFiles(
             server,
             jobToken,
@@ -710,7 +736,7 @@ const ModelFileEditorPage = () => {
             session = {
               ...session,
               files: merged.files,
-              dirty: session.dirty || merged.changesUpload,
+              dirty: merged.changesUpload,
             };
             setAlertMsg(
               `success:Job results added to the model.${replacedNote(merged.replaced)}`,
