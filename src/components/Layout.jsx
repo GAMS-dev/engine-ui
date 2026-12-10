@@ -56,7 +56,7 @@ const ModelFileEditorPage = lazy(() =>
           className="btn btn-link p-0 align-baseline"
           onClick={() => window.location.reload()}
         >
-          Reload the page
+          Reload the Page
         </button>
       </div>
     ),

@@ -365,7 +365,7 @@ describe('JobReqInfoTable', () => {
     const { container } = render(<JobReqInfoTable job={baseJob()} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Access groups'));
+    await waitFor(() => screen.findByText('Access Groups'));
     const editButton = container.querySelector('.btn.btn-sm.ms-1');
     await user.click(editButton);
     expect(screen.getByText('Change Access Groups')).toBeInTheDocument();
@@ -387,7 +387,7 @@ describe('JobReqInfoTable', () => {
       />,
       { wrapper: AllProvidersWrapperDefault },
     );
-    await waitFor(() => screen.findByText('Access groups'));
+    await waitFor(() => screen.findByText('Access Groups'));
     const editButton = container.querySelector('.btn.btn-sm.ms-1');
     await user.click(editButton);
     await user.click(screen.getByRole('button', { name: 'Update' }));
@@ -406,7 +406,7 @@ describe('JobReqInfoTable', () => {
       <JobReqInfoTable job={baseJob({ token: 't1' })} />,
       { wrapper: AllProvidersWrapperDefault },
     );
-    await waitFor(() => screen.findByText('Access groups'));
+    await waitFor(() => screen.findByText('Access Groups'));
     const editButton = container.querySelector('.btn.btn-sm.ms-1');
     await user.click(editButton);
     await user.click(screen.getByRole('button', { name: 'Update' }));

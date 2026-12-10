@@ -36,7 +36,7 @@ describe('Header', () => {
       { wrapper: AllProvidersWrapperDefault },
     );
     expect(
-      screen.getByText(/License expires in: \d+ days/),
+      screen.getByText(/License expires in \d+ days?/),
     ).toBeInTheDocument();
   });
 

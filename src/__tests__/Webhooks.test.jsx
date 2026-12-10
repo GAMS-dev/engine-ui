@@ -192,7 +192,7 @@ describe('Webhooks', () => {
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: 'Enable for admins only' }),
+      screen.getByRole('button', { name: 'Enable for Admins Only' }),
     );
 
     expect(setServerConfig).toHaveBeenCalledWith({
@@ -216,7 +216,7 @@ describe('Webhooks', () => {
 
     await user.click(screen.getByRole('button', { name: 'Enable Webhooks' }));
     await user.click(
-      screen.getByRole('button', { name: 'Enable for everyone' }),
+      screen.getByRole('button', { name: 'Enable for Everyone' }),
     );
 
     expect(setServerConfig).toHaveBeenCalledWith({

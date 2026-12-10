@@ -54,7 +54,7 @@ describe('UserChangeNameForm', () => {
     });
     expect(
       screen.getByText(
-        /You have no permission to change the username of user: user1./,
+        /You do not have permission to change the username of user 'user1'./,
       ),
     ).toBeInTheDocument();
     expect(
@@ -69,7 +69,7 @@ describe('UserChangeNameForm', () => {
     });
     expect(
       screen.getByText(
-        /You have no permission to change the username of user: admin./,
+        /You do not have permission to change the username of user 'admin'./,
       ),
     ).toBeInTheDocument();
   });
@@ -79,7 +79,7 @@ describe('UserChangeNameForm', () => {
     render(<UserChangeNameForm />, {
       wrapper: AllProvidersWrapper,
     });
-    const input = screen.getByPlaceholderText('New Username');
+    const input = screen.getByPlaceholderText('New username');
     await user.type(input, 'newuser1');
     expect(input).toHaveValue('newuser1');
     await user.click(screen.getByRole('button'));
@@ -94,7 +94,7 @@ describe('UserChangeNameForm', () => {
     render(<UserChangeNameForm />, {
       wrapper: AllProvidersWrapper,
     });
-    const input = screen.getByPlaceholderText('New Username');
+    const input = screen.getByPlaceholderText('New username');
     await user.type(input, 'newuser1');
     await user.click(screen.getByRole('button'));
     await waitFor(() => screen.findByText('after submit went to newuser1'));
@@ -112,7 +112,7 @@ describe('UserChangeNameForm', () => {
         </AllProvidersWrapperDefault>
       ),
     });
-    const input = screen.getByPlaceholderText('New Username');
+    const input = screen.getByPlaceholderText('New username');
     await user.type(input, 'newuser1');
     await user.click(screen.getByRole('button'));
     await waitFor(() => screen.findByText('logged out'));
@@ -130,7 +130,7 @@ describe('UserChangeNameForm', () => {
     render(<UserChangeNameForm />, {
       wrapper: AllProvidersWrapper,
     });
-    const input = screen.getByPlaceholderText('New Username');
+    const input = screen.getByPlaceholderText('New username');
     await user.type(input, 'newuser1');
     await user.click(screen.getByRole('button'));
     await waitFor(() =>
@@ -155,7 +155,7 @@ describe('UserChangeNameForm', () => {
     render(<UserChangeNameForm />, {
       wrapper: AllProvidersWrapper,
     });
-    const input = screen.getByPlaceholderText('New Username');
+    const input = screen.getByPlaceholderText('New username');
     await user.type(input, 'newuser1');
     await user.click(screen.getByRole('button'));
     await waitFor(() => screen.findByText(/Username is already taken./));
@@ -179,7 +179,7 @@ describe('UserChangeNameForm', () => {
     render(<UserChangeNameForm />, {
       wrapper: AllProvidersWrapper,
     });
-    const input = screen.getByPlaceholderText('New Username');
+    const input = screen.getByPlaceholderText('New username');
     await user.type(input, 'newuser1');
     await user.click(screen.getByRole('button'));
     await waitFor(() =>

@@ -94,7 +94,7 @@ describe('UserActionsButtonGroup', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });
 
-  it('shows a Copy token button for pending invitations in a secure context', () => {
+  it('shows a Copy Token button for pending invitations in a secure context', () => {
     Object.defineProperty(window, 'isSecureContext', {
       writable: true,
       value: true,
@@ -112,12 +112,12 @@ describe('UserActionsButtonGroup', () => {
       },
     );
     expect(
-      screen.getByRole('button', { name: 'Copy token' }),
+      screen.getByRole('button', { name: 'Copy Token' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });
 
-  it('does not show the Copy token button for invitations in an insecure context', () => {
+  it('does not show the Copy Token button for invitations in an insecure context', () => {
     Object.defineProperty(window, 'isSecureContext', {
       writable: true,
       value: false,
@@ -135,7 +135,7 @@ describe('UserActionsButtonGroup', () => {
       },
     );
     expect(
-      screen.queryByRole('button', { name: 'Copy token' }),
+      screen.queryByRole('button', { name: 'Copy Token' }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });
@@ -161,7 +161,7 @@ describe('UserActionsButtonGroup', () => {
         wrapper: AllProvidersWrapperDefault,
       },
     );
-    await user.click(screen.getByRole('button', { name: 'Copy token' }));
+    await user.click(screen.getByRole('button', { name: 'Copy Token' }));
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('token1234');
     expect(setAlertMsg).toHaveBeenCalledWith(

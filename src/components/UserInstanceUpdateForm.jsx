@@ -293,7 +293,7 @@ const UserInstanceUpdateForm = () => {
                     <>
                       <div className="mb-3">
                         <label htmlFor="instancesAllowed">
-                          Instances user is allowed to use
+                          Instances the user is allowed to use
                         </label>
                         <Select
                           id="instancesAllowedDD"

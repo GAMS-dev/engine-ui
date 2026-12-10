@@ -115,7 +115,7 @@ const WebhookSubmissionForm = () => {
           <div className="col-md-6 col-12">
             <fieldset disabled={isSubmitting}>
               <div className="mb-3">
-                <label htmlFor="instanceLabel">Payload URL</label>
+                <label htmlFor="url">Payload URL</label>
                 <input
                   type="text"
                   className={
@@ -178,7 +178,7 @@ const WebhookSubmissionForm = () => {
           <div className="col-12">
             <fieldset disabled={isSubmitting}>
               <div className="mb-3">
-                <label htmlFor="cpuReq">Secret token</label>
+                <label htmlFor="secret">Secret Token</label>
                 <input
                   type="text"
                   className={
@@ -193,13 +193,14 @@ const WebhookSubmissionForm = () => {
                   {formErrors.secret ? formErrors.secret : ''}
                 </div>
                 <small id="secretHelp" className="form-text text-muted">
-                  Used to authenticate payload of webhook via <i>HMAC-SHA256</i>
-                  . HMAC is sent in the HTTP header <code>X-ENGINE-HMAC</code>.
+                  Used to authenticate the webhook&apos;s payload via{' '}
+                  <i>HMAC-SHA256</i>. The HMAC is sent in the HTTP header{' '}
+                  <code>X-ENGINE-HMAC</code>.
                 </small>
               </div>
               <div className="mb-3">
                 <label htmlFor="events">
-                  Events for which webhook should be triggered
+                  Events for which the webhook should be triggered
                 </label>
                 <Select
                   inputId="events"
@@ -235,7 +236,7 @@ const WebhookSubmissionForm = () => {
                 validationErrors={formErrors.parameterized_events}
               />
               <div className="mb-3">
-                <label htmlFor="contentType">Content type</label>
+                <label htmlFor="contentType">Content Type</label>
                 <Select
                   inputId="contentType"
                   isClearable={false}

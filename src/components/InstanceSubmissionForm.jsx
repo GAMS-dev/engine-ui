@@ -227,7 +227,7 @@ const InstanceSubmissionForm = () => {
                   </div>
                 </div>
                 <div className="mb-3">
-                  <label htmlFor="memReq">Memory (in MiB)</label>
+                  <label htmlFor="memReq">Memory (MiB)</label>
                   <input
                     type="number"
                     className={
@@ -293,7 +293,7 @@ const InstanceSubmissionForm = () => {
                 <div className="mb-3">
                   <label htmlFor="multiplier_idle">
                     Idle Multiplier ({userSettings.multiplierUnit}, applied when
-                    worker in instance pool is idle)
+                    a worker in an instance pool is idle)
                   </label>
                   <input
                     type="number"

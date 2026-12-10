@@ -87,7 +87,7 @@ const AddUserGroupModal = ({
                 type="text"
                 className={'form-control' + (labelError ? ' is-invalid' : '')}
                 id="groupLabel"
-                placeholder="Group Label"
+                placeholder="Group label"
                 value={groupLabel}
                 onChange={(e) => setGroupLabel(e.target.value)}
                 required

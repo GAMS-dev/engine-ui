@@ -185,7 +185,7 @@ describe('UserUpdateIdentityProviderForm', () => {
     // the text is split in a <div> ... <code> ...</code> ... </div> so need to check for the text in blocks
     expect(
       screen.queryByText(
-        /You are about to remove the identity provider from the user:/,
+        /You are about to remove the identity provider from the user/,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/user1/)).toBeInTheDocument();
@@ -223,7 +223,7 @@ describe('UserUpdateIdentityProviderForm', () => {
     // the text is split in a <div> ... <code> ...</code> ... </div> so need to check for the text in blocks
     expect(
       screen.queryByText(
-        /You are about to remove the identity provider from the user:/,
+        /You are about to remove the identity provider from the user/,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/user1/)).toBeInTheDocument();

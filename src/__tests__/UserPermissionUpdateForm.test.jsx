@@ -276,7 +276,9 @@ describe('UserPermissionUpdateForm', () => {
     });
     await userEvent.selectOptions(roleSelectorEl, 'Inviter');
     await waitFor(() =>
-      screen.findByText(/Identity providers user is allowed to invite with/),
+      screen.findByText(
+        /Identity providers the user is allowed to invite with/,
+      ),
     );
     await user.click(
       screen.getByRole('button', { name: 'Remove gams_engine' }),
@@ -300,7 +302,9 @@ describe('UserPermissionUpdateForm', () => {
     });
     await userEvent.selectOptions(roleSelectorEl, 'Inviter');
     await waitFor(() =>
-      screen.findByText(/Identity providers user is allowed to invite with/),
+      screen.findByText(
+        /Identity providers the user is allowed to invite with/,
+      ),
     );
     await user.click(
       screen.getByRole('button', { name: 'Remove gams_engine' }),

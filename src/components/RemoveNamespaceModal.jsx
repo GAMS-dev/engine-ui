@@ -61,7 +61,7 @@ const RemoveNamespaceModal = ({
             {submissionErrorMsg}
           </div>
           <p>
-            Are you sure you want to remove the namespace:{' '}
+            Are you sure you want to remove the namespace{' '}
             <code>{namespace}</code>?
           </p>
           <p>

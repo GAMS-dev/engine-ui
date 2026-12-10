@@ -1446,7 +1446,7 @@ const ModelFileEditor = ({
                             onClick={() => setDiffMode((v) => !v)}
                           >
                             <GitCompare size={13} className="me-1" />
-                            Compare to last version
+                            Compare to Last Version
                           </button>
                         </div>
                         <div className="flex-fill min-h-0">

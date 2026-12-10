@@ -87,7 +87,7 @@ const AddNamespaceModal = ({
                 type="text"
                 className="form-control"
                 id="namespaceName"
-                placeholder="Namespace Name"
+                placeholder="Namespace name"
                 value={namespaceName}
                 onChange={(e) => setNamespaceName(e.target.value)}
                 required

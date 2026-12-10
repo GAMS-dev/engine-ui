@@ -89,14 +89,14 @@ describe('DefaultInstanceSelector', () => {
     render(<DefaultInstanceSelector className={'form-group mt-3 mb-3'} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Default instance'));
+    await waitFor(() => screen.findByText('Default Instance'));
   });
 
   it('hides the missing-default warning and preselects the current default when one is assigned', async () => {
     render(<DefaultInstanceSelector className={'form-group mt-3 mb-3'} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Default instance'));
+    await waitFor(() => screen.findByText('Default Instance'));
 
     expect(
       screen.getByText('You do not currently have a default instance assigned'),
@@ -111,7 +111,7 @@ describe('DefaultInstanceSelector', () => {
     render(<DefaultInstanceSelector className={'form-group mt-3 mb-3'} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Default instance'));
+    await waitFor(() => screen.findByText('Default Instance'));
 
     expect(
       screen.getByText('You do not currently have a default instance assigned'),
@@ -134,7 +134,7 @@ describe('DefaultInstanceSelector', () => {
       expect(axios.get).toHaveBeenCalledWith('testserver/usage/pools/admin'),
     );
     await waitFor(() =>
-      expect(screen.queryByText('Default instance')).not.toBeInTheDocument(),
+      expect(screen.queryByText('Default Instance')).not.toBeInTheDocument(),
     );
   });
 
@@ -143,12 +143,12 @@ describe('DefaultInstanceSelector', () => {
     render(<DefaultInstanceSelector className={'form-group mt-3 mb-3'} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Default instance'));
+    await waitFor(() => screen.findByText('Default Instance'));
     await screen.findByText(/TestInstance \(3 vCPU/);
 
     await act(async () => {
       await selectEvent.select(
-        screen.getByLabelText('Default instance'),
+        screen.getByLabelText('Default Instance'),
         'Test2 (2 vCPU, 100 MiB RAM, 6¢/s)',
       );
     });
@@ -169,11 +169,11 @@ describe('DefaultInstanceSelector', () => {
     render(<DefaultInstanceSelector className={'form-group mt-3 mb-3'} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Default instance'));
+    await waitFor(() => screen.findByText('Default Instance'));
     await screen.findByText(/TestInstance \(3 vCPU/);
 
     await selectEvent.select(
-      screen.getByLabelText('Default instance'),
+      screen.getByLabelText('Default Instance'),
       'TestInstance (3 vCPU, 100 MiB RAM, 3¢/s)',
     );
 
@@ -185,12 +185,12 @@ describe('DefaultInstanceSelector', () => {
     render(<DefaultInstanceSelector className={'form-group mt-3 mb-3'} />, {
       wrapper: AlertWrapper,
     });
-    await waitFor(() => screen.findByText('Default instance'));
+    await waitFor(() => screen.findByText('Default Instance'));
     await screen.findByText(/TestInstance \(3 vCPU/);
 
     await act(async () => {
       await selectEvent.select(
-        screen.getByLabelText('Default instance'),
+        screen.getByLabelText('Default Instance'),
         'Test2 (2 vCPU, 100 MiB RAM, 6¢/s)',
       );
     });

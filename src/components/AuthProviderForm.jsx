@@ -664,7 +664,7 @@ const AuthProviderForm = () => {
                   </div>
                 </div>
                 <div className="mt-3 mb-3">
-                  <label htmlFor="providerType">Provider type</label>
+                  <label htmlFor="providerType">Provider Type</label>
                   <Select
                     inputId="providerType"
                     isClearable={false}
@@ -1752,7 +1752,7 @@ const AuthProviderForm = () => {
           <Modal.Title>Please Confirm</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          Are you sure you want to update the hostname to:{' '}
+          Are you sure you want to update the hostname to{' '}
           <code>{expectedConfigHostname}</code>? This will invalidate all JWT
           tokens and consequently log out all users (including yourself).
         </Modal.Body>

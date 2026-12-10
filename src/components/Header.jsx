@@ -31,7 +31,7 @@ const Header = ({ licenseExpiration, isAdmin }) => {
                 : 'No license'
               : expiresIn < 0
                 ? 'License expired'
-                : `License expires in: ${expiresIn} days`}
+                : `License expires in ${expiresIn} day${expiresIn === 1 ? '' : 's'}`}
           </div>
         )}
         {serverInfo && (

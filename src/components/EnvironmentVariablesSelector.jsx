@@ -312,7 +312,7 @@ const EnvironmentVariablesSelector = ({
             }
           >
             <Plus size={16} className="me-1" />
-            Add variable
+            Add Variable
           </button>
         </>
       )}

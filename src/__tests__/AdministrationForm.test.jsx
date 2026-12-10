@@ -25,7 +25,7 @@ describe('AdministrationForm', () => {
         ),
       });
       expect(
-        await screen.findByRole('button', { name: /Enable job priorities/ }),
+        await screen.findByRole('button', { name: /Enable Job Priorities/ }),
       ).toBeInTheDocument();
     },
   );

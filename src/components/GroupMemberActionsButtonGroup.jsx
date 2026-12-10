@@ -71,7 +71,7 @@ const GroupMemberActionsButtonGroup = ({
             onClick={deleteMember}
             disabled={isSubmitting}
           >
-            Delete
+            Remove
           </Button>
         </Modal.Footer>
       </Modal>

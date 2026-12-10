@@ -81,7 +81,7 @@ const DefaultInstanceSelector = ({ className }) => {
         <>
           <fieldset disabled={isSubmitting}>
             <div className={className}>
-              <label htmlFor="defaultInstance">Default instance</label>
+              <label htmlFor="defaultInstance">Default Instance</label>
               <div
                 className="invalid-feedback"
                 style={{

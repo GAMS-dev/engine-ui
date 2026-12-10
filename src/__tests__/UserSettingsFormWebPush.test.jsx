@@ -243,7 +243,7 @@ describe('UserSettingsFormWebPush', () => {
     await user.click(switchInput);
 
     const eventsSelect = screen.getByLabelText(
-      'Events for which notification should be triggered',
+      'Events for which notifications should be triggered',
     );
     await user.click(eventsSelect);
     const option = await screen.findByText('Job finished');

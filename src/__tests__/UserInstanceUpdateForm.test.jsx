@@ -517,7 +517,9 @@ describe('UserInstanceUpdateForm', () => {
     render(<UserInstanceUpdateForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Instances user is allowed to use/));
+    await waitFor(() =>
+      screen.findByText(/Instances the user is allowed to use/),
+    );
     const instancesAllowedDropdown = within(
       document.getElementById('instancesAllowedDD'),
     );
@@ -644,7 +646,9 @@ describe('UserInstanceUpdateForm', () => {
 
     render(<UserInstanceUpdateForm />, { wrapper: Wrapper });
 
-    await waitFor(() => screen.findByText(/Instances user is allowed to use/));
+    await waitFor(() =>
+      screen.findByText(/Instances the user is allowed to use/),
+    );
     await user.click(screen.getByRole('button', { name: 'Update Instances' }));
 
     await waitFor(() =>
@@ -664,7 +668,9 @@ describe('UserInstanceUpdateForm', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    await waitFor(() => screen.findByText(/Instances user is allowed to use/));
+    await waitFor(() =>
+      screen.findByText(/Instances the user is allowed to use/),
+    );
     await user.click(screen.getByRole('button', { name: 'Update Instances' }));
 
     await waitFor(() =>

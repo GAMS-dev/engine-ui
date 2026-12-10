@@ -2069,8 +2069,8 @@ const ModelFileEditorPage = () => {
       >
         {effectiveModelName ? (
           <>
-            Are you sure you want to delete the model:{' '}
-            <code>{effectiveModelName}</code> from the namespace:{' '}
+            Are you sure you want to delete the model{' '}
+            <code>{effectiveModelName}</code> from the namespace{' '}
             <code>{namespace}</code>? This cannot be undone!
           </>
         ) : (

@@ -60,7 +60,7 @@ const UserUpdateIdentityProviderForm = () => {
               )[0];
         if (identityProviderTmp == null) {
           setSubmissionErrorMsg(
-            `User has: ${userInfo.identity_provider} as IDP, but you are not allowed to assign this IDP. An administrator has probably assigned this IDP to the user.`,
+            `The user has ${userInfo.identity_provider} as their identity provider, but you are not allowed to assign it. An administrator has probably assigned it to the user.`,
           );
           setIdentityProvider(availableIdentityProvidersTmp[0]);
         } else {
@@ -146,7 +146,7 @@ const UserUpdateIdentityProviderForm = () => {
         </div>
         <fieldset disabled={isSubmitting}>
           <div className="mb-3">
-            <label htmlFor="identityProvider">Identity provider</label>
+            <label htmlFor="identityProvider">Identity Provider</label>
             <Select
               // for testing
               id="identityProviderDropdown"
@@ -216,7 +216,7 @@ const UserUpdateIdentityProviderForm = () => {
             <Modal.Title>Please Confirm</Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            You are about to remove the identity provider from the user:{' '}
+            You are about to remove the identity provider from the user{' '}
             <code>{userToEdit}</code>. This user will no longer be able to log
             in.
           </Modal.Body>

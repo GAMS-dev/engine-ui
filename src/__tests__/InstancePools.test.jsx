@@ -290,7 +290,7 @@ describe('InstancePools Component', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Enable for admins only' }),
+      screen.getByRole('button', { name: 'Enable for Admins Only' }),
     );
 
     await waitFor(() =>
@@ -324,7 +324,7 @@ describe('InstancePools Component', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Enable for inviters only' }),
+      screen.getByRole('button', { name: 'Enable for Inviters Only' }),
     );
 
     await waitFor(() =>
@@ -334,7 +334,7 @@ describe('InstancePools Component', () => {
     );
   });
 
-  it('submits "Enable for everyone" from the enable-pools modal', async () => {
+  it('submits "Enable for Everyone" from the enable-pools modal', async () => {
     axios.get.mockResolvedValueOnce({
       status: 200,
       data: { instance_pools_available: [] },
@@ -351,7 +351,7 @@ describe('InstancePools Component', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Enable for everyone' }),
+      screen.getByRole('button', { name: 'Enable for Everyone' }),
     );
 
     await waitFor(() =>
@@ -407,7 +407,7 @@ describe('InstancePools Component', () => {
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Enable for admins only' }),
+      screen.getByRole('button', { name: 'Enable for Admins Only' }),
     );
 
     await waitFor(() =>

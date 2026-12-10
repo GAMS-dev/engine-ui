@@ -33,7 +33,7 @@ export const UserMenu = () => {
               <small>Settings</small>
             </Dropdown.Item>
             <Dropdown.Item as={Link} to="/auth-token">
-              <small>Create Auth Token</small>
+              <small>Create Authentication Token</small>
             </Dropdown.Item>
             {isIDPManaged !== true && (
               <Dropdown.Item as={Link} to={`/users/${username}/change_pass`}>

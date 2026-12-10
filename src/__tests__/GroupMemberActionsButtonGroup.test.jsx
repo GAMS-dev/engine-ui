@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios from 'axios';
 import { AllProvidersWrapperDefault } from './utils/testUtils';
@@ -27,7 +27,11 @@ describe('GroupMemberActionsButtonGroup', () => {
       },
     );
     await user.click(screen.getByText(/Remove/));
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Remove',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('shows a self-removal confirmation message when removing yourself', async () => {
@@ -96,7 +100,11 @@ describe('GroupMemberActionsButtonGroup', () => {
       },
     );
     await user.click(screen.getByRole('button', { name: 'Remove' }));
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Remove',
+      }),
+    );
 
     await waitFor(() =>
       expect(screen.queryByText('Please Confirm')).not.toBeInTheDocument(),
@@ -129,7 +137,11 @@ describe('GroupMemberActionsButtonGroup', () => {
       },
     );
     await user.click(screen.getByRole('button', { name: 'Remove' }));
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Remove',
+      }),
+    );
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(

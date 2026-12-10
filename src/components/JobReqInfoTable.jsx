@@ -245,7 +245,7 @@ const JobReqInfoTable = ({
             </tr>
             <tr>
               <th>
-                Access groups
+                Access Groups
                 <button
                   className="btn btn-sm ms-1"
                   onClick={() => setShowEditAccessGroupsDialog(true)}

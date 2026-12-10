@@ -1089,7 +1089,9 @@ describe('JobSubmissionForm', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText(/Problems posting job: its data could not be zipped/i),
+        screen.getByText(
+          /Problems posting job, as its data could not be zipped/i,
+        ),
       ).toBeInTheDocument(),
     );
     expect(axios.post).not.toHaveBeenCalled();

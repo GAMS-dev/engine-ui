@@ -284,7 +284,7 @@ const UserPermissionUpdateForm = () => {
                   ) : (
                     <div className="mb-3">
                       <label htmlFor="identityProvidersAllowed">
-                        Identity providers user is allowed to invite with
+                        Identity providers the user is allowed to invite with
                       </label>
                       <Select
                         inputId="identityProvidersAllowed"

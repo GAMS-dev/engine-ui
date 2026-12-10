@@ -14,7 +14,7 @@ const ToggleConfigOptionButton = ({ configKey }) => {
   const [submissionErrorMsg, setSubmissionErrorMsg] = useState('');
   const configOptions = {
     job_priorities_access: {
-      title: 'job priorities',
+      title: 'Job Priorities',
       confirmRequired: true,
       confirmMessage: (
         <>

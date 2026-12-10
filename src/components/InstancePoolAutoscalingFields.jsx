@@ -76,7 +76,7 @@ const InstancePoolAutoscalingFields = ({
           onChange={(e) => setSmart(e.target.checked)}
         />
         <label className="form-check-label" htmlFor="smartPool">
-          Smart pool
+          Smart Pool
         </label>
         <small className="form-text text-muted d-block">
           Adds workers while jobs are waiting and shuts down idle workers.

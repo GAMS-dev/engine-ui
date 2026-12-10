@@ -65,7 +65,7 @@ const TerminateJobButton = ({ token, status, server, setRefresh }) => {
               terminateJob(status === -2);
             }}
           >
-            Yes, cancel job
+            Yes, Cancel Job
           </Button>
         </Modal.Footer>
       </Modal>

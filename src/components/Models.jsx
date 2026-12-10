@@ -448,7 +448,7 @@ const Models = () => {
                     </li>
                   )
                 ) : (
-                  'No Namespace Found'
+                  'No Namespaces Found'
                 )}
               </ul>
             </div>
@@ -649,7 +649,7 @@ const Models = () => {
                 </Tab>
               </Tabs>
             ) : (
-              'No Namespace Found'
+              'No Namespaces Found'
             )}
           </div>
         </div>

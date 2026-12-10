@@ -386,8 +386,8 @@ const Cleanup = () => {
           >
             {submissionErrorMsg}
           </div>
-          Are you sure you want to delete the data of the job with token:{' '}
-          <code>{dataToRemove.length ? dataToRemove[0].token : ''}</code> (user:{' '}
+          Are you sure you want to delete the data of the job{' '}
+          <code>{dataToRemove.length ? dataToRemove[0].token : ''}</code> (user{' '}
           <code>{dataToRemove.length ? dataToRemove[0].username : ''}</code>)?
           This cannot be undone!
         </Modal.Body>

@@ -142,7 +142,7 @@ describe('Usage', () => {
     render(getUsageComponent({ userToEditRoles: ['admin'] }), {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
   });
 
   it('displays the remaining quota when quota data is returned', async () => {
@@ -189,7 +189,7 @@ describe('Usage', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     const invitees = screen.getByRole('checkbox');
     await user.click(invitees);
@@ -250,7 +250,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
@@ -285,7 +285,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(
@@ -320,7 +320,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith('Request canceled by the user.'),
@@ -372,7 +372,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     await waitFor(() => screen.findByRole('button', { name: /Refresh Data/i }));
   });
@@ -417,7 +417,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     const jobsUrl = `testserver/v2/usage/user1/jobs`;
     const hcUrl = `testserver/v2/usage/user1/hypercube`;
@@ -500,7 +500,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     const usageUrl = `testserver/usage/`;
 
@@ -536,7 +536,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     const usageUrl = `testserver/usage/`;
 
@@ -579,7 +579,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     const cancelButton = await screen.findByRole('button', { name: /Cancel/i });
     expect(cancelButton).toBeInTheDocument();
@@ -646,7 +646,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
     await waitFor(() => screen.findByText('Refresh Data'));
 
     // Wait until the final pool request (offset 75) has been made to ensure the while loop finished
@@ -736,7 +736,7 @@ describe('Usage', () => {
       ),
     });
 
-    await waitFor(() => screen.findByText('Show Invitees?'));
+    await waitFor(() => screen.findByText('Show invitees?'));
 
     const jobsUrl = `testserver/v2/usage/user1/jobs`;
     const hcUrl = `testserver/v2/usage/user1/hypercube`;
@@ -831,7 +831,7 @@ describe('Usage', () => {
   describe('date range picker handling', () => {
     beforeEach(async () => {
       renderUsageForDateTests();
-      await waitFor(() => screen.findByText('Show Invitees?'));
+      await waitFor(() => screen.findByText('Show invitees?'));
       expect(mockDateTimePickerProps).toBeTruthy();
     });
 

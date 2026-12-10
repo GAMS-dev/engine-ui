@@ -124,7 +124,7 @@ const UserSettingsFormWebPush = () => {
                 <>
                   <div className="mt-3 mb-3">
                     <label htmlFor="webPushEvents">
-                      Events for which notification should be triggered
+                      Events for which notifications should be triggered
                     </label>
                     <Select
                       inputId="webPushEvents"

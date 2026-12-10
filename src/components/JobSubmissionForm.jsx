@@ -428,7 +428,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
       );
     } catch (err) {
       setSubmissionErrorMsg(
-        `Problems posting job: its data could not be zipped. Error message: ${errorMessage(err)}.`,
+        `Problems posting job, as its data could not be zipped. Error message: ${errorMessage(err)}.`,
       );
       setIsSubmitting(false);
       return;

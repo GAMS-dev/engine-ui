@@ -94,7 +94,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(screen.getByText('Update Instance Pool')).toBeInTheDocument();
-    expect(screen.getByLabelText('Smart pool')).toBeChecked();
+    expect(screen.getByLabelText('Smart Pool')).toBeChecked();
     expect(screen.getByLabelText('Size').value).toEqual('2');
     expect(screen.getByLabelText('Maximum Size').value).toEqual('4');
 
@@ -146,7 +146,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
       },
     );
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-    fireEvent.click(screen.getByLabelText('Smart pool'));
+    fireEvent.click(screen.getByLabelText('Smart Pool'));
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));
 
     await waitFor(() =>
@@ -241,7 +241,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
       { wrapper: AllProvidersWrapperDefault },
     );
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-    fireEvent.click(screen.getByLabelText('Smart pool'));
+    fireEvent.click(screen.getByLabelText('Smart Pool'));
 
     expect(screen.getByLabelText('Minimum Size')).toHaveValue(null);
     fireEvent.click(screen.getByRole('button', { name: 'Update' }));

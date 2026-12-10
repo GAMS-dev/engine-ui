@@ -249,8 +249,8 @@ const InstancePoolsActionsButtonGroup = ({
               {submissionErrorMsg}
             </div>
             <p>
-              Are you sure you want to remove the instance{' '}
-              {isPool ? 'pool' : ''}: <code>{label}</code>? This cannot be
+              Are you sure you want to remove the instance
+              {isPool ? ' pool' : ''} <code>{label}</code>? This cannot be
               undone!
             </p>
           </Modal.Body>

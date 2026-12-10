@@ -223,7 +223,7 @@ describe('UserInvitationForm', () => {
 
     await user.selectOptions(screen.getByLabelText(/Select a role/), 'inviter');
     const allowedSelect = screen.getByLabelText(
-      'Identity providers user is allowed to invite with',
+      'Identity providers the user is allowed to invite with',
     );
     // clear the default selection (all providers pre-selected)
     await user.click(allowedSelect);
@@ -247,7 +247,7 @@ describe('UserInvitationForm', () => {
 
     expect(screen.queryByPlaceholderText('LDAP login name')).toBeNull();
 
-    const providerSelect = screen.getByLabelText('Identity provider');
+    const providerSelect = screen.getByLabelText('Identity Provider');
     await user.click(providerSelect);
     await user.type(providerSelect, 'Company{enter}');
 
@@ -275,13 +275,13 @@ describe('UserInvitationForm', () => {
     // unchecking reveals the explicit instance selectors
     await user.click(inheritCheckbox);
     expect(
-      screen.getByLabelText('Instances user is allowed to use'),
+      screen.getByLabelText('Instances the user is allowed to use'),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Default Instance')).toBeInTheDocument();
 
     // deselect the only available instance
     const instancesSelect = screen.getByLabelText(
-      'Instances user is allowed to use',
+      'Instances the user is allowed to use',
     );
     await user.click(instancesSelect);
     await user.keyboard('{Backspace}');
@@ -320,7 +320,7 @@ describe('UserInvitationForm', () => {
     await screen.findByText(/Your invitation code is/);
     expect(screen.getByText('ABC123')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
+    await user.click(screen.getByRole('button', { name: 'Copy to Clipboard' }));
     expect(screen.getByText('Copied!')).toBeInTheDocument();
     await expect(navigator.clipboard.readText()).resolves.toBe('ABC123');
   });
@@ -342,7 +342,7 @@ describe('UserInvitationForm', () => {
     await user.click(screen.getByRole('button', { name: 'Create Invitation' }));
     await screen.findByText(/Your invitation code is/);
     expect(
-      screen.queryByRole('button', { name: 'Copy to clipboard' }),
+      screen.queryByRole('button', { name: 'Copy to Clipboard' }),
     ).toBeNull();
   });
 
@@ -366,7 +366,7 @@ describe('UserInvitationForm', () => {
     renderForm();
     await screen.findByText('Invite User');
 
-    const providerSelect = screen.getByLabelText('Identity provider');
+    const providerSelect = screen.getByLabelText('Identity Provider');
     await user.click(providerSelect);
     await user.type(providerSelect, 'Company{enter}');
     await user.type(screen.getByPlaceholderText('LDAP login name'), 'jdoe');

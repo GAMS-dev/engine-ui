@@ -203,7 +203,7 @@ describe('AuthProviderForm', () => {
     ).not.toBeInTheDocument();
 
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
     expect(
@@ -216,7 +216,7 @@ describe('AuthProviderForm', () => {
       screen.queryByLabelText(/Host of the LDAP server/),
     ).not.toBeInTheDocument();
 
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
     expect(
       screen.getByLabelText(/Host of the LDAP server/),
     ).toBeInTheDocument();
@@ -231,7 +231,7 @@ describe('AuthProviderForm', () => {
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -259,7 +259,7 @@ describe('AuthProviderForm', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
 
     expect(
       screen.queryByLabelText(/Password of the user who is used for binding/),
@@ -580,7 +580,7 @@ describe('AuthProviderForm', () => {
     const { container } = render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -611,7 +611,7 @@ describe('AuthProviderForm', () => {
     const { container } = render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -635,7 +635,7 @@ describe('AuthProviderForm', () => {
       wrapper: AlertWrapper,
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
 
     fireEvent.change(container.querySelector('#providerName'), {
       target: { value: 'new_ldap' },
@@ -687,7 +687,7 @@ describe('AuthProviderForm', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
 
     fireEvent.change(container.querySelector('#providerName'), {
       target: { value: 'new_ldap2' },
@@ -781,7 +781,7 @@ describe('AuthProviderForm', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
 
     fireEvent.change(container.querySelector('#providerName'), {
       target: { value: 'new_ldap' },
@@ -819,7 +819,7 @@ describe('AuthProviderForm', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
 
     fireEvent.change(container.querySelector('#providerName'), {
       target: { value: 'new_ldap' },
@@ -1007,7 +1007,7 @@ describe('AuthProviderForm', () => {
     render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1046,7 +1046,7 @@ describe('AuthProviderForm', () => {
     render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1076,7 +1076,7 @@ describe('AuthProviderForm', () => {
     render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1110,7 +1110,7 @@ describe('AuthProviderForm', () => {
     render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1327,7 +1327,7 @@ describe('AuthProviderForm', () => {
     const { container } = render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1371,7 +1371,7 @@ describe('AuthProviderForm', () => {
     const { container } = render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1424,7 +1424,7 @@ describe('AuthProviderForm', () => {
     const { container } = render(<AuthProviderForm />, { wrapper: Wrapper });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
     await selectEvent.select(
-      screen.getByLabelText('Provider type'),
+      screen.getByLabelText('Provider Type'),
       'OAuth 2.0',
     );
 
@@ -1490,7 +1490,7 @@ describe('AuthProviderForm', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     await waitFor(() => screen.findByText(/Add New Identity Provider/));
-    await selectEvent.select(screen.getByLabelText('Provider type'), 'LDAP');
+    await selectEvent.select(screen.getByLabelText('Provider Type'), 'LDAP');
 
     fireEvent.change(container.querySelector('#providerName'), {
       target: { value: 'new_ldap_ad' },

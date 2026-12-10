@@ -83,7 +83,7 @@ describe('TerminateJobButton', () => {
       },
     );
     await user.click(screen.getByRole('button', { name: /Cancel/ }));
-    await user.click(screen.getByRole('button', { name: 'Yes, cancel job' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, Cancel Job' }));
 
     expect(setRefresh).toHaveBeenCalled();
     await waitFor(() =>
@@ -110,7 +110,7 @@ describe('TerminateJobButton', () => {
       },
     );
     await user.click(screen.getByRole('button', { name: /Hard Kill/ }));
-    await user.click(screen.getByRole('button', { name: 'Yes, cancel job' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, Cancel Job' }));
 
     await waitFor(() =>
       expect(axios.delete).toHaveBeenCalledWith(
@@ -138,7 +138,7 @@ describe('TerminateJobButton', () => {
       },
     );
     await user.click(screen.getByRole('button', { name: /Cancel/ }));
-    await user.click(screen.getByRole('button', { name: 'Yes, cancel job' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, Cancel Job' }));
 
     await waitFor(() =>
       expect(setAlertMsg).toHaveBeenCalledWith(

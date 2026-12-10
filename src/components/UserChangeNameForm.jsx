@@ -56,7 +56,7 @@ const UserChangeNameForm = () => {
         <div className="alert alert-danger">
           <p>
             <strong>
-              You have no permission to change the username of user: {user}.
+              {`You do not have permission to change the username of user '${user}'.`}
             </strong>
           </p>
         </div>
@@ -81,14 +81,14 @@ const UserChangeNameForm = () => {
             </div>
             <fieldset disabled={isSubmitting}>
               <div className="mb-3">
-                <label htmlFor="modelName" className="visually-hidden">
+                <label htmlFor="newUsername" className="visually-hidden">
                   New Username
                 </label>
                 <input
                   type="text"
                   className="form-control"
                   id="newUsername"
-                  placeholder="New Username"
+                  placeholder="New username"
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   required

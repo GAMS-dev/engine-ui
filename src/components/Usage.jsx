@@ -429,7 +429,7 @@ const Usage = () => {
                 }}
               />
               <label className="form-check-label" htmlFor="showinvitees">
-                Show Invitees?
+                Show invitees?
               </label>
             </div>
           )}

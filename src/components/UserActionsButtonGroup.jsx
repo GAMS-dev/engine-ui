@@ -43,7 +43,7 @@ const UserActionsButtonGroup = ({
                     setAlertMsg('success:Token copied to clipboard.');
                   }}
                 >
-                  Copy token
+                  Copy Token
                 </button>
               </div>
             )}

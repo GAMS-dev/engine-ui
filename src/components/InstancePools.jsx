@@ -274,7 +274,7 @@ const InstancePools = () => {
               onClick={() => setInstancePoolAccessConfig('ADMIN_ONLY')}
               className="btn-primary"
             >
-              Enable for admins only
+              Enable for Admins Only
             </SubmitButton>
           )}
           {serverConfig.instance_pool_access !== 'INVITER_ONLY' && (
@@ -283,7 +283,7 @@ const InstancePools = () => {
               onClick={() => setInstancePoolAccessConfig('INVITER_ONLY')}
               className="btn-primary"
             >
-              Enable for inviters only
+              Enable for Inviters Only
             </SubmitButton>
           )}
           {showInstancePoolAccessModal === 'enable' ? (
@@ -293,7 +293,7 @@ const InstancePools = () => {
                 onClick={() => setInstancePoolAccessConfig('ENABLED')}
                 className="btn-primary"
               >
-                Enable for everyone
+                Enable for Everyone
               </SubmitButton>
             </>
           ) : (

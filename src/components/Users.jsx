@@ -246,7 +246,7 @@ const Users = () => {
           <Modal.Body>
             <fieldset disabled={isSubmitting}>
               Are you sure you want to remove the{' '}
-              {deleteInvitation ? 'invitation' : 'user'}:{' '}
+              {deleteInvitation ? 'invitation' : 'user'}{' '}
               <code>{userToDelete.username}</code>? This cannot be undone!
               {!deleteInvitation && (
                 <>

@@ -103,7 +103,7 @@ describe('Models', () => {
     await waitFor(() => screen.findByText('Namespaces'));
   });
 
-  it('shows "No Namespace Found" when the user has no accessible namespaces', async () => {
+  it('shows "No Namespaces Found" when the user has no accessible namespaces', async () => {
     axios.get.mockImplementation((url) => {
       switch (url) {
         case 'testserver/namespaces/':
@@ -134,17 +134,17 @@ describe('Models', () => {
     });
 
     await waitFor(() =>
-      expect(screen.getAllByText('No Namespace Found')).toHaveLength(2),
+      expect(screen.getAllByText('No Namespaces Found')).toHaveLength(2),
     );
   });
 
-  it('stops loading and shows "No Namespace Found" if the namespaces request fails', async () => {
+  it('stops loading and shows "No Namespaces Found" if the namespaces request fails', async () => {
     axios.get.mockImplementation(() => Promise.reject(new Error('boom')));
 
     render(<Models />, { wrapper: AllProvidersWrapperDefault });
 
     await waitFor(() =>
-      expect(screen.getAllByText('No Namespace Found')).toHaveLength(2),
+      expect(screen.getAllByText('No Namespaces Found')).toHaveLength(2),
     );
     expect(screen.queryByRole('tab')).toBeNull();
   });
@@ -340,7 +340,7 @@ describe('Models', () => {
     const dialog = await screen.findByRole('dialog');
     axios.post = vi.fn().mockResolvedValue({ status: 200 });
     await user.type(
-      within(dialog).getByPlaceholderText('Namespace Name'),
+      within(dialog).getByPlaceholderText('Namespace name'),
       'ns3',
     );
     await user.click(
@@ -367,7 +367,7 @@ describe('Models', () => {
     await user.click(screen.getByRole('button', { name: /Add Group/ }));
     const dialog = await screen.findByRole('dialog');
     axios.post = vi.fn().mockResolvedValue({ status: 200 });
-    await user.type(within(dialog).getByPlaceholderText('Group Label'), 'g2');
+    await user.type(within(dialog).getByPlaceholderText('Group label'), 'g2');
     await user.click(within(dialog).getByRole('button', { name: 'Add Group' }));
 
     await waitFor(() => expect(axios.post).toHaveBeenCalled());

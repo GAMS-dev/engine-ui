@@ -64,7 +64,7 @@ const RemoveAuthProviderModal = ({
             {submissionErrorMsg}
           </div>
           <p>
-            Are you sure you want to remove the identity provider:{' '}
+            Are you sure you want to remove the identity provider{' '}
             <code>{providerId}</code>?
           </p>
           <p>

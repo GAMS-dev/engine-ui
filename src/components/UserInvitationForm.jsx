@@ -389,7 +389,7 @@ const UserInvitationForm = () => {
                               <>
                                 <div className="mb-3">
                                   <label htmlFor="instancesAllowed">
-                                    Instances user is allowed to use
+                                    Instances the user is allowed to use
                                   </label>
                                   <Select
                                     inputId="instancesAllowed"
@@ -473,7 +473,7 @@ const UserInvitationForm = () => {
                     availableIdentityProviders.length > 1 && (
                       <div className="mb-3">
                         <label htmlFor="identityProvidersAllowed">
-                          Identity providers user is allowed to invite with
+                          Identity providers the user is allowed to invite with
                         </label>
                         <Select
                           inputId="identityProvidersAllowed"
@@ -490,7 +490,7 @@ const UserInvitationForm = () => {
                   {availableIdentityProviders.length > 1 && (
                     <div className="mb-3">
                       <label htmlFor="identityProvider">
-                        Identity provider
+                        Identity Provider
                       </label>
                       <Select
                         inputId="identityProvider"
@@ -561,7 +561,7 @@ const UserInvitationForm = () => {
                       setCopySuccessMsg('Copied!');
                     }}
                   >
-                    Copy to clipboard
+                    Copy to Clipboard
                   </button>
                   {copySuccessMsg}
                 </div>

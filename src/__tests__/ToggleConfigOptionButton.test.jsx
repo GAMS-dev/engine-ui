@@ -26,7 +26,7 @@ describe('ToggleConfigOptionButton', () => {
       wrapper: AllProvidersWrapperDefault,
     });
     expect(
-      screen.getByRole('button', { name: /Enable job priorities/ }),
+      screen.getByRole('button', { name: /Enable Job Priorities/ }),
     ).toBeInTheDocument();
   });
 
@@ -42,7 +42,7 @@ describe('ToggleConfigOptionButton', () => {
       wrapper: Wrapper,
     });
     expect(
-      screen.getByRole('button', { name: /Disable job priorities/ }),
+      screen.getByRole('button', { name: /Disable Job Priorities/ }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Disable/ }));
     const dialog = await screen.findByRole('dialog');

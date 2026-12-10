@@ -244,7 +244,7 @@ const Webhooks = () => {
               onClick={() => setWebhookAccessConfig('ADMIN_ONLY')}
               className="btn-primary"
             >
-              Enable for admins only
+              Enable for Admins Only
             </SubmitButton>
           )}
           {showModalDialog === 'enable' ? (
@@ -254,7 +254,7 @@ const Webhooks = () => {
                 onClick={() => setWebhookAccessConfig('ENABLED')}
                 className="btn-primary"
               >
-                Enable for everyone
+                Enable for Everyone
               </SubmitButton>
             </>
           ) : (
