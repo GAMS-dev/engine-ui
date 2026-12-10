@@ -538,16 +538,21 @@ const downloadBlob = (blob, filename) => {
 const MAX_EDITOR_DOWNLOAD_SIZE = 500e6;
 
 // Downloads and unzips an archive, reporting `onProgress({ loaded, total,
-// extracting })`; refuses archives over MAX_EDITOR_DOWNLOAD_SIZE.
+// extracting })`. Stops once the announced size or the bytes received (held
+// in memory) exceed MAX_EDITOR_DOWNLOAD_SIZE.
 const fetchArchiveFiles = async (url, { onProgress, signal } = {}) => {
+  // Follows `signal` without AbortSignal.any, which needs Safari 17.4.
   const controller = new AbortController();
+  if (signal?.aborted) {
+    controller.abort();
+  } else {
+    signal?.addEventListener('abort', () => controller.abort(), { once: true });
+  }
   let tooLarge;
   try {
     const { data } = await axios.get(url, {
       responseType: 'blob',
-      signal: signal
-        ? AbortSignal.any([signal, controller.signal])
-        : controller.signal,
+      signal: controller.signal,
       onDownloadProgress: ({ loaded, total }) => {
         if (Math.max(loaded, total ?? 0) > MAX_EDITOR_DOWNLOAD_SIZE) {
           const max = formatFileSize(MAX_EDITOR_DOWNLOAD_SIZE);
@@ -556,7 +561,9 @@ const fetchArchiveFiles = async (url, { onProgress, signal } = {}) => {
           );
           controller.abort();
         } else {
-          onProgress?.({ loaded, total });
+          // A compressed transfer may count decoded bytes against the
+          // encoded total, so that total says nothing about progress.
+          onProgress?.({ loaded, total: total >= loaded ? total : undefined });
         }
       },
     });

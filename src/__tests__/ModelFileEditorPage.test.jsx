@@ -2764,7 +2764,7 @@ describe('ModelFileEditorPage', () => {
           ? downloadWith(progress)(url, config)
           : Promise.reject(new Error('not found')),
       );
-      renderPage(setAlertMsg);
+      return renderPage(setAlertMsg);
     };
 
     it('shows the progress as a percentage when the size is known', async () => {
@@ -2785,6 +2785,26 @@ describe('ModelFileEditorPage', () => {
       expect(await screen.findByRole('status')).toHaveTextContent(
         '3.00MB downloaded',
       );
+    });
+
+    it('ignores a reported size the download has already passed', async () => {
+      renderModelDownloading({ loaded: 3e6, total: 2e6 });
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        '3.00MB downloaded',
+      );
+    });
+
+    it('cancels the download when leaving the editor', async () => {
+      const { unmount } = renderModelDownloading({ loaded: 1e6 });
+      await screen.findByRole('status');
+      const { signal } = axios.get.mock.calls.find(([url]) =>
+        url.endsWith('/models/transport'),
+      )[1];
+
+      unmount();
+
+      expect(signal.aborted).toBe(true);
     });
 
     it('stops a download once it passes 500MB', async () => {
