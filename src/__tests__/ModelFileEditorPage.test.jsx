@@ -3002,7 +3002,7 @@ describe('ModelFileEditorPage', () => {
           { replace: true },
         );
         expect(setAlertMsg).toHaveBeenCalledWith(
-          "success:Job results added to the model. Overwritten by the job's results: transport.gms.",
+          "success:Job results added to the editor. Overwritten by the job's results: transport.gms.",
         );
       });
 

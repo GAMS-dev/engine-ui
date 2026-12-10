@@ -63,8 +63,8 @@ const InstancesActionsButtonGroup = ({ label, server, setRefresh }) => {
               {submissionErrorMsg}
             </div>
             <p>
-              Are you sure you want to remove the instance: <code>{label}</code>
-              ? This cannot be undone!
+              Are you sure you want to remove the instance <code>{label}</code>?
+              This cannot be undone!
             </p>
           </Modal.Body>
           <Modal.Footer>

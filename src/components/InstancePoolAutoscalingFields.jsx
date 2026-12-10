@@ -18,9 +18,9 @@ const FIELDS = {
   ],
   scale_up_queue_length: [
     'Scale Up Queue Length',
-    'Add workers if more than this many jobs are waiting...',
+    'Add workers if more than this many jobs are waiting…',
   ],
-  scale_up_delay: ['Scale Up Delay (minutes)', '...for at least this long.'],
+  scale_up_delay: ['Scale Up Delay (minutes)', '…for at least this long.'],
 };
 const ADVANCED_KEYS = [
   'idle_timeout',

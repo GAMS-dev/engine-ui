@@ -315,7 +315,7 @@ describe('Models', () => {
 
     await user.click(screen.getByText('ns2'));
     await waitFor(() =>
-      expect(screen.getByText('No Group Found')).toBeInTheDocument(),
+      expect(screen.getByText('No Groups Found')).toBeInTheDocument(),
     );
 
     // ns2's models endpoint legitimately returns an empty (but successful)
@@ -323,7 +323,7 @@ describe('Models', () => {
     // error) of fetchModelsData
     await user.click(screen.getByRole('tab', { name: 'Models' }));
     await waitFor(() =>
-      expect(screen.getByText('No Model Found')).toBeInTheDocument(),
+      expect(screen.getByText('No Models Found')).toBeInTheDocument(),
     );
   });
 
@@ -478,17 +478,17 @@ describe('Models', () => {
     render(<Models />, { wrapper: AllProvidersWrapperDefault });
 
     await waitFor(() =>
-      expect(screen.getByText('No Group Found')).toBeInTheDocument(),
+      expect(screen.getByText('No Groups Found')).toBeInTheDocument(),
     );
 
     await user.click(screen.getByRole('tab', { name: 'Models' }));
     await waitFor(() =>
-      expect(screen.getByText('No Model Found')).toBeInTheDocument(),
+      expect(screen.getByText('No Models Found')).toBeInTheDocument(),
     );
 
     await user.click(screen.getByRole('tab', { name: 'Users' }));
     await waitFor(() =>
-      expect(screen.getByText('No User Found')).toBeInTheDocument(),
+      expect(screen.getByText('No Users Found')).toBeInTheDocument(),
     );
   });
 
@@ -515,7 +515,7 @@ describe('Models', () => {
 
     // a filter box only shows up once the list is long enough to need one,
     // and it should narrow the list down correctly
-    const filterInput = screen.getByPlaceholderText('Filter namespaces...');
+    const filterInput = screen.getByPlaceholderText('Filter namespaces…');
     await user.type(filterInput, 'ns-4');
     await waitFor(() => {
       expect(screen.getAllByText(/^ns-4\d$/)).toHaveLength(10);

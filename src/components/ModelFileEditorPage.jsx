@@ -44,6 +44,7 @@ import {
 } from '../util/modelDrafts';
 import {
   fetchArchiveFiles,
+  errorMessage,
   isModelUnchangedSinceJob,
   mergeEditorFiles,
   filesToZipBlob,
@@ -747,7 +748,7 @@ const ModelFileEditorPage = () => {
               dirty: merged.changesUpload,
             };
             setAlertMsg(
-              `success:Job results added to the model.${replacedNote(merged.replaced)}`,
+              `success:Job results added to the editor.${replacedNote(merged.replaced)}`,
             );
           } else {
             session = {
@@ -899,7 +900,7 @@ const ModelFileEditorPage = () => {
         if (!localSaveFailedRef.current) {
           localSaveFailedRef.current = true;
           setAlertMsg(
-            `Couldn't keep your changes in this browser's storage (${err.message}). Save or download them to keep them.`,
+            `Couldn't keep your changes in this browser's storage (${errorMessage(err)}). Save or download them to keep them.`,
           );
         }
         return false;
@@ -1373,7 +1374,7 @@ const ModelFileEditorPage = () => {
       }
     } catch (err) {
       setAlertMsg(
-        `Problems preparing the download. Error message: ${getResponseError(err)}.`,
+        `Problems preparing the download. Error message: ${errorMessage(err)}.`,
       );
     }
   };
@@ -1481,7 +1482,7 @@ const ModelFileEditorPage = () => {
       navigate(`/models/${encodeURIComponent(namespace)}`);
     } catch (err) {
       setAlertMsg(
-        `Problems deleting. Error message: ${getResponseError(err)}.`,
+        `Problems deleting the ${effectiveModelName ? 'model' : 'local draft'}. Error message: ${(effectiveModelName ? getResponseError : errorMessage)(err)}.`,
       );
     } finally {
       setIsDeleting(false);

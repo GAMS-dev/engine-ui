@@ -267,7 +267,7 @@ const LoginForm = ({ showRegistrationForm }) => {
         }
       } catch (err) {
         setLoginErrorMsg(
-          `Problems retrieving configuration of identity provider: ${providerName}. Error message: ${getResponseError(err)}.`,
+          `Problems retrieving configuration of identity provider ${providerName}. Error message: ${getResponseError(err)}.`,
         );
         return false;
       }
@@ -399,7 +399,7 @@ const LoginForm = ({ showRegistrationForm }) => {
             });
           } catch (err) {
             setLoginErrorMsg(
-              `Problems retrieving configuration of identity provider: ${selectedProvider}. Error message: ${getResponseError(err)}.`,
+              `Problems retrieving configuration of identity provider ${selectedProvider}. Error message: ${getResponseError(err)}.`,
             );
             return;
           }
@@ -729,7 +729,7 @@ const LoginForm = ({ showRegistrationForm }) => {
                   <Navigate replace to="/" />
                 ) : (
                   <h1 className="h3 mb-3 fw-normal">
-                    {register ? 'Register' : 'Please sign in'}
+                    {register ? 'Register' : 'Please Sign In'}
                   </h1>
                 )}
                 <div
@@ -740,7 +740,7 @@ const LoginForm = ({ showRegistrationForm }) => {
                 </div>
                 {showRegistrationSuccessAlert && (
                   <Alert variant="success">
-                    Registration successful, you can log in now!
+                    Registration successful. You can now log in.
                   </Alert>
                 )}
                 {!isNativeClientLogin && (

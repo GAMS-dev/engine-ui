@@ -23,7 +23,7 @@ describe('ModelActionsButtonGroup', () => {
     await waitFor(() => screen.findByText('Download'));
     await user.click(screen.getByText(/Delete/));
     expect(
-      screen.getByText(/Are you sure you want to delete the model:/),
+      screen.getByText(/Are you sure you want to delete the model /),
     ).toBeInTheDocument();
   });
 

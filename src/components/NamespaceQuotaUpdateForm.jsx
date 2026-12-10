@@ -109,7 +109,7 @@ const NamespaceQuotaUpdateForm = ({
       >
         <Modal.Header closeButton>
           <Modal.Title>
-            Edit Disk Space Quota of Namespace: {namespace}
+            {`Edit Disk Space Quota of Namespace '${namespace}'`}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>

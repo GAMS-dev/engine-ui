@@ -483,7 +483,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
   return (
     <div>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-        <h1 className="h2">Submit new {newHcJob && 'Hypercube '}Job</h1>
+        <h1 className="h2">Submit New {newHcJob && 'Hypercube '}Job</h1>
       </div>
       {isLoading ? (
         <ClipLoader />
@@ -519,7 +519,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                             className="form-check-label"
                             htmlFor="useRawRequests"
                           >
-                            Use raw resource requests?
+                            Use Raw Resource Requests?
                           </label>
                         </div>
                       )}
@@ -696,7 +696,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                   </div>
                 )}
                 <div className="mb-3">
-                  <label htmlFor="namespace">Select a namespace</label>
+                  <label htmlFor="namespace">Select a Namespace</label>
                   <Select
                     inputId="namespace"
                     isClearable={false}
@@ -732,7 +732,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                 )}
                 {useRegisteredModel && registeredModels.length !== 0 ? (
                   <div className="mb-3">
-                    <label htmlFor="registeredModelName">Select a model</label>
+                    <label htmlFor="registeredModelName">Select a Model</label>
                     <Select
                       inputId="registeredModelName"
                       isClearable={false}
@@ -759,7 +759,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                     </div>
                     <div className="mb-3">
                       <label htmlFor="modelName" className="visually-hidden">
-                        Name of the main file
+                        Name of the Main File
                       </label>
                       <input
                         type="text"
@@ -791,7 +791,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                 )}
                 <div className="mb-3">
                   <label htmlFor="jobTag" className="visually-hidden">
-                    Job tag (human-readable identifier, optional)
+                    Job Tag (human-readable identifier, optional)
                   </label>
                   <input
                     type="text"
@@ -852,7 +852,7 @@ const JobSubmissionForm = ({ newHcJob }) => {
                         type="text"
                         className="form-control"
                         id="logFileName"
-                        placeholder="Log file name (optional)"
+                        placeholder="Log filename (optional)"
                         autoComplete="on"
                         value={logFileName}
                         onChange={(e) => setLogFileName(e.target.value)}

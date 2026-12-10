@@ -111,7 +111,7 @@ describe('RemoveAuthProviderModal', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'Some error occurred while trying to remove the identity provider: my-provider. Error message: Test error.',
+          'Some error occurred while trying to remove the identity provider my-provider. Error message: Test error.',
         ),
       ).toBeInTheDocument(),
     );

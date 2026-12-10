@@ -88,7 +88,7 @@ describe('ModelSubmissionForm', () => {
     render(<ModelSubmissionForm namespace={{ permission: 110 }} />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update model/));
+    await waitFor(() => screen.findByText(/Update Model/));
   });
 
   it('shows the not-found error when the model does not exist in the namespace', async () => {
@@ -126,7 +126,7 @@ describe('ModelSubmissionForm', () => {
 
     it('renders the add-model form and fetches available user groups', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
       expect(
         screen.getByPlaceholderText(/Identifier for the model/i),
       ).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe('ModelSubmissionForm', () => {
 
     it('links "Open Editor" to the new-model editor route', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       expect(
         screen.getByRole('link', { name: /Open Editor/i }),
@@ -165,7 +165,7 @@ describe('ModelSubmissionForm', () => {
 
     it('shows a validation error when the model name ends with .gms', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -183,7 +183,7 @@ describe('ModelSubmissionForm', () => {
 
     it('shows an error when no model data is provided', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -209,7 +209,7 @@ describe('ModelSubmissionForm', () => {
         </AlertContext.Provider>,
         { wrapper: AllProvidersWrapperDefault },
       );
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -248,7 +248,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockRejectedValue(new Error('boom'));
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -302,7 +302,7 @@ describe('ModelSubmissionForm', () => {
 
     it('populates all fields from the fetched model data', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       expect(screen.getByDisplayValue('main.gms')).toBeInTheDocument();
       expect(screen.getByDisplayValue('--a,--b')).toBeInTheDocument();
@@ -317,7 +317,7 @@ describe('ModelSubmissionForm', () => {
 
     it('links "Open Editor" to the dedicated editor route for this model', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       expect(
         screen.getByRole('link', { name: /Open Editor/i }),
@@ -326,7 +326,7 @@ describe('ModelSubmissionForm', () => {
 
     it('does not override pre-filled name fields when a replacement file is uploaded', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       const fileInput = screen.getByLabelText(/Drop updated model files here/i);
       const replacementFile = new File(['a'.repeat(20)], 'replacement.gms', {
@@ -347,7 +347,7 @@ describe('ModelSubmissionForm', () => {
         </AlertContext.Provider>,
         { wrapper: AllProvidersWrapperDefault },
       );
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       await user.clear(screen.getByDisplayValue('--a,--b'));
       await user.clear(screen.getByDisplayValue('t1'));
@@ -375,7 +375,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       await user.click(screen.getByLabelText(/Restrict which files/i));
       await user.type(
@@ -396,7 +396,7 @@ describe('ModelSubmissionForm', () => {
 
     it('refuses to submit a protected model with an empty input INEX', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       await user.click(screen.getByLabelText(/Restrict which files/i));
       await user.click(screen.getByRole('button', { name: /Update Model/i }));
@@ -416,7 +416,7 @@ describe('ModelSubmissionForm', () => {
         render(<ModelSubmissionForm />, {
           wrapper: AllProvidersWrapperDefault,
         });
-        await waitFor(() => screen.findByText(/Update model/i));
+        await waitFor(() => screen.findByText(/Update Model/i));
 
         const runInput = screen.getByDisplayValue('main.gms');
         await user.clear(runInput);
@@ -436,7 +436,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       await user.click(screen.getByLabelText(/Restrict which files/i));
       await user.type(
@@ -459,7 +459,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       const runInput = screen.getByDisplayValue('main.gms');
       await user.clear(runInput);
@@ -476,7 +476,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockRejectedValue(new Error('boom'));
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       await user.click(screen.getByRole('button', { name: /Update Model/i }));
 
@@ -497,7 +497,7 @@ describe('ModelSubmissionForm', () => {
       );
       axios.mockResolvedValue({ data: {} });
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
     };
     const submittedForm = async () => {
       await user.click(screen.getByRole('button', { name: /Update Model/i }));
@@ -508,7 +508,7 @@ describe('ModelSubmissionForm', () => {
     it('shows and keeps a job_executable the run file cannot imply', async () => {
       await renderModelWith({ job_executable: 'julia' });
 
-      const field = screen.getByLabelText('Job executable');
+      const field = screen.getByLabelText('Job Executable');
       expect(field).toHaveValue('julia');
       expect((await submittedForm()).get('job_executable')).toBe('julia');
     });
@@ -516,7 +516,7 @@ describe('ModelSubmissionForm', () => {
     it('derives job_executable from the run file once its field is cleared', async () => {
       await renderModelWith({ job_executable: 'julia' });
 
-      await user.clear(screen.getByLabelText('Job executable'));
+      await user.clear(screen.getByLabelText('Job Executable'));
       const formData = await submittedForm();
       expect(formData.get('job_executable')).toBeNull();
       expect(formData.get('delete_job_executable')).toBe('true');
@@ -526,7 +526,7 @@ describe('ModelSubmissionForm', () => {
       'has no job_executable field for %s',
       async (jobExecutable) => {
         await renderModelWith({ job_executable: jobExecutable });
-        expect(screen.queryByLabelText('Job executable')).toBeNull();
+        expect(screen.queryByLabelText('Job Executable')).toBeNull();
       },
     );
 
@@ -534,7 +534,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       await user.click(screen.getByRole('button', { name: /Update Model/i }));
 
@@ -568,7 +568,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -599,7 +599,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -655,7 +655,7 @@ describe('ModelSubmissionForm', () => {
       });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Update model/i));
+      await waitFor(() => screen.findByText(/Update Model/i));
 
       expect(screen.getByLabelText('Environment variable 1 name')).toHaveValue(
         'FROM_SERVER',
@@ -677,7 +677,7 @@ describe('ModelSubmissionForm', () => {
     const submitWithRunName = async (runName) => {
       axios.mockResolvedValue({ data: {} });
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.type(
         screen.getByPlaceholderText(/Identifier for the model/i),
@@ -698,7 +698,7 @@ describe('ModelSubmissionForm', () => {
 
     it('pre-fills the main file from a dropped .py file, keeping its own extension', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.upload(
         screen.getByLabelText(/Drop model files here/i),
@@ -716,7 +716,7 @@ describe('ModelSubmissionForm', () => {
 
     it('pre-fills the main file from a dropped .gms file', async () => {
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.upload(
         screen.getByLabelText(/Drop model files here/i),
@@ -732,7 +732,7 @@ describe('ModelSubmissionForm', () => {
       axios.mockResolvedValue({ data: {} });
 
       render(<ModelSubmissionForm />, { wrapper: AllProvidersWrapperDefault });
-      await waitFor(() => screen.findByText(/Add a model to namespace/i));
+      await waitFor(() => screen.findByText(/Add New Model to Namespace/i));
 
       await user.upload(
         screen.getByLabelText(/Drop model files here/i),

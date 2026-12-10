@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import GdxViewer from '../components/GdxViewer';
 import { downloadBlob } from '../util/util';
 
-vi.mock('../util/util', () => ({ downloadBlob: vi.fn() }));
+vi.mock('../util/util', async (importOriginal) => ({
+  ...(await importOriginal()),
+  downloadBlob: vi.fn(),
+}));
 
 let worker;
 class FakeWorker {

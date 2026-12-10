@@ -169,7 +169,7 @@ describe('GroupMembers', () => {
       return Promise.reject(new Error('not found'));
     });
     render(<GroupMembers />, { wrapper: AllProvidersWrapperDefault });
-    await waitFor(() => screen.findByText('No Members'));
+    await waitFor(() => screen.findByText('No Members Found'));
   });
 
   it('shows a dash in Actions for a member who is not an invitee', async () => {
@@ -288,13 +288,13 @@ describe('GroupMembers', () => {
       return Promise.reject(new Error('not found'));
     });
     render(<GroupMembers />, { wrapper: AllProvidersWrapperDefault });
-    await waitFor(() => screen.findByText('No Members'));
+    await waitFor(() => screen.findByText('No Members Found'));
     await user.click(screen.getByText('Add Member'));
     await waitFor(() => screen.findByText('user2'));
     await user.click(screen.getByRole('button', { name: 'Add' }));
     await waitFor(() =>
       screen.findByText(
-        'Problems while adding user to group: group1. Error message: add member failed.',
+        'Problems while adding user to group group1. Error message: add member failed.',
       ),
     );
   });
@@ -319,7 +319,7 @@ describe('GroupMembers', () => {
       return Promise.reject(new Error('not found'));
     });
     render(<GroupMembers />, { wrapper: AllProvidersWrapperDefault });
-    await waitFor(() => screen.findByText('No Members'));
+    await waitFor(() => screen.findByText('No Members Found'));
     await user.click(screen.getByText('Add Member'));
     await waitFor(() =>
       screen.findByText(

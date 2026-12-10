@@ -333,7 +333,7 @@ const Cleanup = () => {
             <fieldset disabled={isSubmitting}>
               <div className="mb-3">
                 <label htmlFor="deleteDataThreshold">
-                  Delete all data older than ... days
+                  Delete all data older than … days
                 </label>
                 <input
                   type="number"

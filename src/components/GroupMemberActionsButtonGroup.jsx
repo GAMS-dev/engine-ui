@@ -56,8 +56,8 @@ const GroupMemberActionsButtonGroup = ({
         </Modal.Header>
         <Modal.Body>
           {username === me
-            ? `Are you sure you want to remove yourself from the group: '${label}'? This cannot be undone!`
-            : `Are you sure you want to remove: '${username}' from the group: '${label}'?`}
+            ? `Are you sure you want to remove yourself from the group '${label}'? This cannot be undone!`
+            : `Are you sure you want to remove '${username}' from the group '${label}'?`}
         </Modal.Body>
         <Modal.Footer>
           <Button

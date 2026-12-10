@@ -33,7 +33,7 @@ const UserChangeNameForm = () => {
         err.response.data?.errors?.new_username == null
       ) {
         setSubmissionErrorMsg(
-          `Some error occurred while trying to change the name of the user: ${user}. Error message: ${getResponseError(err)}.`,
+          `Some error occurred while trying to change the name of user ${user}. Error message: ${getResponseError(err)}.`,
         );
       } else {
         setSubmissionErrorMsg(err.response.data.errors.new_username);
@@ -63,7 +63,7 @@ const UserChangeNameForm = () => {
       ) : (
         <div>
           <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-            <h1 className="h2">{`Change Username of User: ${user}`}</h1>
+            <h1 className="h2">{`Change Username of User '${user}'`}</h1>
           </div>
           <form
             className="m-auto"

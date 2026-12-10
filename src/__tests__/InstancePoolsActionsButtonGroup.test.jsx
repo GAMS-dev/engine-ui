@@ -20,7 +20,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows "Shutting down..." and hides actions while a pool is canceling', () => {
+  it('shows "Shutting down…" and hides actions while a pool is canceling', () => {
     render(
       <InstancePoolsActionsButtonGroup
         isPool={true}
@@ -33,7 +33,7 @@ describe('InstancePoolsActionsButtonGroup', () => {
         wrapper: AllProvidersWrapperDefault,
       },
     );
-    expect(screen.getByText('Shutting down...')).toBeInTheDocument();
+    expect(screen.getByText('Shutting down…')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Edit' }),
     ).not.toBeInTheDocument();

@@ -325,7 +325,7 @@ const Jobs = () => {
         <Tab eventKey="jobs" title="Jobs">
           <Table
             data={jobData}
-            noDataMsg="No Job Found"
+            noDataMsg="No Jobs Found"
             isLoading={isLoading}
             displayFields={displayFields}
             idFieldName="token"
@@ -352,7 +352,7 @@ const Jobs = () => {
         <Tab eventKey="hc" title="Hypercube Jobs">
           <Table
             data={hcJobData}
-            noDataMsg="No Hypercube Job Found"
+            noDataMsg="No Hypercube Jobs Found"
             isLoading={isLoading}
             displayFields={displayFields}
             idFieldName="token"

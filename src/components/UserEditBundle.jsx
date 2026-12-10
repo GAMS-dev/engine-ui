@@ -43,7 +43,7 @@ const UserEditBundle = () => {
         });
         if (userInfoReq.data?.length === 0) {
           setInvalidUserRequest(true);
-          setInvalidUserMessage(`No data for user: ${userToEdit} found.`);
+          setInvalidUserMessage(`No data found for user ${userToEdit}.`);
           return;
         }
         setUserToEditIDP(userInfoReq.data[0].identity_provider);
@@ -52,7 +52,7 @@ const UserEditBundle = () => {
         if (err?.response?.status === 403) {
           setInvalidUserRequest(true);
           setInvalidUserMessage(
-            `You do not have permission to view information about user: ${userToEdit}.`,
+            `You do not have permission to view information about user ${userToEdit}.`,
           );
           setAlertMsg(`Unauthorized. Error message: ${getResponseError(err)}.`);
         } else {

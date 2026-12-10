@@ -80,8 +80,8 @@ const WebhooksActionsButtonGroup = ({
               {submissionErrorMsg}
             </div>
             <p>
-              Are you sure you want to remove the webhook (url:{' '}
-              <code>{url}</code>) for the event(s): <code>{events}</code>? This
+              Are you sure you want to remove the webhook (URL{' '}
+              <code>{url}</code>) for the event(s) <code>{events}</code>? This
               cannot be undone!
             </p>
           </Modal.Body>

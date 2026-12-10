@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { downloadBlob } from '../util/util';
+import { downloadBlob, errorMessage } from '../util/util';
 import { getBaseUrl } from '../util/runtimeConfig';
 
 // The --vscode-* variables gdxViewer.css relies on, set to the app's
@@ -132,7 +132,7 @@ function GdxViewer({
         queued = null;
       } else if (data.kind === 'open-failed') {
         worker.terminate();
-        setFailure(`Couldn't open this GDX file: ${data.message}`);
+        setFailure(`Couldn't open this GDX file: ${errorMessage(data)}.`);
       } else if (data.kind === 'msg') {
         const { msg } = data;
         const active = exports.get(msg.requestId);

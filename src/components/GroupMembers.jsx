@@ -143,7 +143,7 @@ const GroupMembers = () => {
         );
       } catch (err) {
         setSubmissionErrorMsg(
-          `Problems while adding user to group: ${label}. Error message: ${getResponseError(err)}.`,
+          `Problems while adding user to group ${label}. Error message: ${getResponseError(err)}.`,
         );
         setIsSubmitting(false);
         return;
@@ -191,7 +191,7 @@ const GroupMembers = () => {
       </div>
       <Table
         data={groupMembers}
-        noDataMsg="No Members"
+        noDataMsg="No Members Found"
         isLoading={isLoading}
         displayFields={[
           {
@@ -245,7 +245,7 @@ const GroupMembers = () => {
         onHide={() => setShowAddMemberDialog(false)}
       >
         <Modal.Header closeButton>
-          <Modal.Title>Add Member to Group: {label}</Modal.Title>
+          <Modal.Title>{`Add Member to Group '${label}'`}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <div

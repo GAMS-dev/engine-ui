@@ -498,7 +498,7 @@ const Usage = () => {
         {isLoading &&
           (hasProgressInfo ? (
             <div className="w-100 px-4 py-3">
-              <p className="text-center mb-2">Fetching Usage Data...</p>
+              <p className="text-center mb-2">Fetching Usage Data…</p>
               <div className="progress" style={{ height: '20px' }}>
                 <div
                   className="progress-bar progress-bar-striped progress-bar-animated"

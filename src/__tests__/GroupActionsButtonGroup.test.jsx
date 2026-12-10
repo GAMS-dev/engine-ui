@@ -74,7 +74,7 @@ describe('GroupActionsButtonGroup', () => {
     expect(screen.getByText(/mygroup/)).toBeInTheDocument();
     expect(screen.getByText(/myns/)).toBeInTheDocument();
     expect(
-      screen.getByText(/Are you sure you want to delete the group:/),
+      screen.getByText(/Are you sure you want to delete the group /),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));

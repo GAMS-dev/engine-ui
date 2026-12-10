@@ -40,7 +40,7 @@ describe('UserChangeNameForm', () => {
     render(<UserChangeNameForm />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText('Change Username of User: user1'));
+    await waitFor(() => screen.findByText("Change Username of User 'user1'"));
   });
 
   it('shows a permission error when the current user is not an admin', async () => {
@@ -58,7 +58,7 @@ describe('UserChangeNameForm', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText('Change Username of User: user1'),
+      screen.queryByText("Change Username of User 'user1'"),
     ).not.toBeInTheDocument();
   });
 
@@ -135,7 +135,7 @@ describe('UserChangeNameForm', () => {
     await user.click(screen.getByRole('button'));
     await waitFor(() =>
       screen.findByText(
-        /Some error occurred while trying to change the name of the user: user1. Error message: something else than the username validation went wrong./,
+        /Some error occurred while trying to change the name of user user1. Error message: something else than the username validation went wrong./,
       ),
     );
   });
@@ -184,7 +184,7 @@ describe('UserChangeNameForm', () => {
     await user.click(screen.getByRole('button'));
     await waitFor(() =>
       screen.findByText(
-        /Some error occurred while trying to change the name of the user: user1./,
+        /Some error occurred while trying to change the name of user user1./,
       ),
     );
   });

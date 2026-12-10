@@ -403,7 +403,7 @@ const Models = () => {
                   <input
                     type="text"
                     className="form-control form-control-sm"
-                    placeholder="Filter namespaces..."
+                    placeholder="Filter namespaces…"
                     value={nsFilter}
                     onChange={(e) => setNsFilter(e.target.value)}
                   />
@@ -465,7 +465,7 @@ const Models = () => {
                 <Tab eventKey="models" title="Models">
                   <Table
                     data={modelRows}
-                    noDataMsg="No Model Found"
+                    noDataMsg="No Models Found"
                     isLoading={isLoading}
                     displayFields={[
                       {
@@ -542,7 +542,7 @@ const Models = () => {
                 <Tab eventKey="groups" title="Groups">
                   <Table
                     data={userGroups}
-                    noDataMsg="No Group Found"
+                    noDataMsg="No Groups Found"
                     isLoading={isLoading}
                     displayFields={[
                       {
@@ -591,7 +591,7 @@ const Models = () => {
                 <Tab eventKey="nsusers" title="Users">
                   <Table
                     data={users}
-                    noDataMsg="No User Found"
+                    noDataMsg="No Users Found"
                     isLoading={isLoading}
                     displayFields={[
                       {

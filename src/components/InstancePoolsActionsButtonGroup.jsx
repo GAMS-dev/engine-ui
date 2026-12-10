@@ -116,7 +116,7 @@ const InstancePoolsActionsButtonGroup = ({
     <>
       {isPool ? (
         poolIsCanceling ? (
-          <small className="me-3">Shutting down...</small>
+          <small className="me-3">Shutting down…</small>
         ) : (
           instancePoolsEnabled &&
           hasPoolWritePerm && (

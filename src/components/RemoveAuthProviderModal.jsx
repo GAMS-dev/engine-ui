@@ -32,7 +32,7 @@ const RemoveAuthProviderModal = ({
       setRefreshProviders((curr) => curr + 1);
     } catch (err) {
       setSubmissionErrorMsg(
-        `Some error occurred while trying to remove the identity provider: ${providerId}. Error message: ${getResponseError(err)}.`,
+        `Some error occurred while trying to remove the identity provider ${providerId}. Error message: ${getResponseError(err)}.`,
       );
     } finally {
       setIsSubmitting(false);

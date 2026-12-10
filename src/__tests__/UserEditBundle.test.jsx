@@ -540,7 +540,7 @@ describe('UserEditBundle', () => {
     });
     await waitFor(() =>
       screen.findByText(
-        /You do not have permission to view information about user: admin./,
+        /You do not have permission to view information about user admin./,
       ),
     );
     expect(screen.queryByText(/Usage/)).toBeNull();
@@ -623,7 +623,7 @@ describe('UserEditBundle', () => {
     });
     await waitFor(() =>
       screen.findByText(
-        /You do not have permission to view information about user: admin./,
+        /You do not have permission to view information about user admin./,
       ),
     );
     expect(screen.queryByText(/Usage/)).toBeNull();
@@ -653,7 +653,7 @@ describe('UserEditBundle', () => {
       ),
     });
     await waitFor(() =>
-      screen.findByText(/No data for user: notExisting found./),
+      screen.findByText(/No data found for user notExisting\./),
     );
     expect(screen.queryByText(/Usage/)).toBeNull();
     expect(screen.queryByText(/Password/)).toBeNull();

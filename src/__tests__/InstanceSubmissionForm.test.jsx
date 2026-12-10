@@ -221,7 +221,7 @@ describe('InstanceSubmissionForm', () => {
       render(<InstanceSubmissionForm />, {
         wrapper: AllProvidersWrapperDefault,
       });
-      await waitFor(() => screen.findByText(/Update Instance: 'instance1'/i));
+      await waitFor(() => screen.findByText(/Update Instance 'instance1'/i));
 
       expect(screen.getByDisplayValue('4')).toBeInTheDocument();
       expect(screen.getByDisplayValue('1024')).toBeInTheDocument();
@@ -258,7 +258,7 @@ describe('InstanceSubmissionForm', () => {
       render(<InstanceSubmissionForm />, {
         wrapper: AllProvidersWrapperDefault,
       });
-      await waitFor(() => screen.findByText(/Update Instance: 'instance1'/i));
+      await waitFor(() => screen.findByText(/Update Instance 'instance1'/i));
 
       expect(
         screen.getByLabelText(/Attach GAMS license to the instance/i),
@@ -337,7 +337,7 @@ describe('InstanceSubmissionForm', () => {
         </AlertContext.Provider>,
         { wrapper: AllProvidersWrapperDefault },
       );
-      await waitFor(() => screen.findByText(/Update Instance: 'instance1'/i));
+      await waitFor(() => screen.findByText(/Update Instance 'instance1'/i));
 
       await user.click(
         screen.getByRole('button', { name: /Update Instance/i }),

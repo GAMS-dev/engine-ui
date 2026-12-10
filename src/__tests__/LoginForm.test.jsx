@@ -620,9 +620,9 @@ describe('LoginForm', () => {
       );
       await user.click(screen.getByRole('button', { name: 'Register' }));
 
-      await screen.findByText('Registration successful, you can log in now!');
+      await screen.findByText('Registration successful. You can now log in.');
       expect(
-        screen.getByRole('heading', { name: 'Please sign in' }),
+        screen.getByRole('heading', { name: 'Please Sign In' }),
       ).toBeInTheDocument();
     });
 
@@ -1112,7 +1112,7 @@ describe('LoginForm', () => {
       await user.click(screen.getByRole('button', { name: 'Register' }));
 
       await screen.findByText(
-        'Problems retrieving configuration of identity provider: ghost_provider. Error message: provider lookup failed.',
+        'Problems retrieving configuration of identity provider ghost_provider. Error message: provider lookup failed.',
       );
     });
 
@@ -1164,7 +1164,7 @@ describe('LoginForm', () => {
       );
       await user.click(screen.getByRole('button', { name: 'Register' }));
 
-      await screen.findByText('Registration successful, you can log in now!');
+      await screen.findByText('Registration successful. You can now log in.');
       expect(axios.post).toHaveBeenCalledWith(
         '/api/users/',
         expect.any(FormData),
@@ -1613,7 +1613,7 @@ describe('LoginForm', () => {
 
       renderLoginForm();
       await screen.findByText(
-        'Problems retrieving configuration of identity provider: ghost_provider. Error message: lookup failed.',
+        'Problems retrieving configuration of identity provider ghost_provider. Error message: lookup failed.',
       );
     });
 

@@ -56,6 +56,8 @@ const LicenseUpdateForm = () => {
 
   const handleUserUpdateLicense = async (licenseAction) => {
     setIsSubmitting(true);
+    setLicenseErrorMsg('');
+    setInheritedFrom('');
     const licenseUpdateForm = new FormData();
     licenseUpdateForm.append('username', userToEdit);
 
@@ -128,6 +130,7 @@ const LicenseUpdateForm = () => {
                   <UserLink
                     user={{ username: inheritedFrom, deleted: false }}
                   />
+                  .
                 </>
               )}
             </div>

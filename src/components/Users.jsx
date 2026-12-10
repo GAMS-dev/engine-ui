@@ -222,7 +222,7 @@ const Users = () => {
       </div>
       <Table
         data={users}
-        noDataMsg="No User Found"
+        noDataMsg="No Users Found"
         displayFields={displayFields}
         sortedAsc={false}
         isLoading={isLoading}

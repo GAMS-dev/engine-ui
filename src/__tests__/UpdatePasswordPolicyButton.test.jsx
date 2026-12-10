@@ -43,7 +43,7 @@ describe('test UpdatePasswordPolicyButton', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    fireEvent.click(screen.getByText('Update password policy'));
+    fireEvent.click(screen.getByText('Update Password Policy'));
     await waitFor(() => screen.getByText('Include at least one number?'));
 
     expect(
@@ -97,7 +97,7 @@ describe('test UpdatePasswordPolicyButton', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    await user.click(screen.getByText('Update password policy'));
+    await user.click(screen.getByText('Update Password Policy'));
     await waitFor(() => screen.getByText('Include at least one number?'));
 
     expect(
@@ -135,7 +135,7 @@ describe('test UpdatePasswordPolicyButton', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    await user.click(screen.getByText('Update password policy'));
+    await user.click(screen.getByText('Update Password Policy'));
     await waitFor(() => screen.getByText('Include at least one number?'));
 
     const input = screen.getByLabelText('Minimum password length:');
@@ -201,7 +201,7 @@ describe('test UpdatePasswordPolicyButton', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    await user.click(screen.getByText('Update password policy'));
+    await user.click(screen.getByText('Update Password Policy'));
     await waitFor(() => screen.getByText('Include at least one number?'));
     await user.click(
       screen.getByRole('checkbox', {
@@ -210,9 +210,7 @@ describe('test UpdatePasswordPolicyButton', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Update' }));
     await waitFor(() =>
-      expect(
-        screen.queryByText('Update Password Policy'),
-      ).not.toBeInTheDocument(),
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
 
     expect(axios.put).toBeCalledWith('testserver/auth/password-policy', {
@@ -238,7 +236,7 @@ describe('test UpdatePasswordPolicyButton', () => {
 
     axios.put.mockImplementation(() => Promise.reject(new Error('Test error')));
 
-    await user.click(screen.getByText('Update password policy'));
+    await user.click(screen.getByText('Update Password Policy'));
     await user.click(screen.getByRole('button', { name: 'Update' }));
     await waitFor(() =>
       screen.getByText(
@@ -252,20 +250,16 @@ describe('test UpdatePasswordPolicyButton', () => {
       wrapper: AllProvidersWrapperDefault,
     });
 
-    await user.click(screen.getByText('Update password policy'));
+    await user.click(screen.getByText('Update Password Policy'));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() =>
-      expect(
-        screen.queryByText('Update Password Policy'),
-      ).not.toBeInTheDocument(),
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
 
-    await user.click(screen.getByText('Update password policy'));
+    await user.click(screen.getByText('Update Password Policy'));
     await user.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() =>
-      expect(
-        screen.queryByText('Update Password Policy'),
-      ).not.toBeInTheDocument(),
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
 
     await expect(axios.put).toHaveBeenCalledTimes(0);

@@ -40,7 +40,7 @@ describe('GroupMemberActionsButtonGroup', () => {
     await user.click(screen.getByRole('button', { name: 'Remove' }));
     expect(
       screen.getByText(
-        "Are you sure you want to remove yourself from the group: 'mygroup'? This cannot be undone!",
+        "Are you sure you want to remove yourself from the group 'mygroup'? This cannot be undone!",
       ),
     ).toBeInTheDocument();
   });
@@ -59,7 +59,7 @@ describe('GroupMemberActionsButtonGroup', () => {
     await user.click(screen.getByRole('button', { name: 'Remove' }));
     expect(
       screen.getByText(
-        "Are you sure you want to remove: 'otheruser' from the group: 'mygroup'?",
+        "Are you sure you want to remove 'otheruser' from the group 'mygroup'?",
       ),
     ).toBeInTheDocument();
   });

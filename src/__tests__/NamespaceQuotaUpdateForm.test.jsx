@@ -49,7 +49,7 @@ describe('NamespaceQuotaUpdateForm', () => {
   it('renders NamespaceQuotaUpdateForm correctly', async () => {
     renderForm();
     await waitFor(() =>
-      screen.findByText('Edit Disk Space Quota of Namespace: global'),
+      screen.findByText("Edit Disk Space Quota of Namespace 'global'"),
     );
   });
 
@@ -57,7 +57,7 @@ describe('NamespaceQuotaUpdateForm', () => {
     renderForm({ showDialog: false });
     expect(axios.get).not.toHaveBeenCalled();
     expect(
-      screen.queryByText('Edit Disk Space Quota of Namespace: global'),
+      screen.queryByText("Edit Disk Space Quota of Namespace 'global'"),
     ).not.toBeInTheDocument();
   });
 

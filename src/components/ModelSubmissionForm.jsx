@@ -312,8 +312,8 @@ const ModelSubmissionForm = () => {
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 className="h2">
           {modelname
-            ? `Update model: '${modelname}' in namespace:`
-            : 'Add a model to namespace:'}{' '}
+            ? `Update Model '${modelname}' in Namespace`
+            : 'Add New Model to Namespace'}{' '}
           {`'${namespace}'`}
         </h1>
       </div>
@@ -374,7 +374,7 @@ const ModelSubmissionForm = () => {
             )}
             <div className="mb-3">
               <label htmlFor="runName" className="visually-hidden">
-                Name of the main file
+                Name of the Main File
               </label>
               <input
                 type="text"
@@ -389,7 +389,7 @@ const ModelSubmissionForm = () => {
             {customJobExecutable != null && (
               <div className="mb-3">
                 <label htmlFor="jobExecutable" className="form-label">
-                  Job executable
+                  Job Executable
                 </label>
                 <input
                   type="text"
@@ -466,7 +466,7 @@ const ModelSubmissionForm = () => {
                   value={userGroups}
                   isMulti={true}
                   isSearchable={true}
-                  placeholder={'User Groups'}
+                  placeholder={'User groups'}
                   isDisabled={isSubmitting}
                   closeMenuOnSelect={false}
                   blurInputOnSelect={false}

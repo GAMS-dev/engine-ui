@@ -79,7 +79,7 @@ const UpdatePasswordPolicyButton = () => {
         className="btn btn-sm btn-outline-primary"
         onClick={() => setShowDialog(true)}
       >
-        Update password policy
+        Update Password Policy
       </button>
       <Modal show={showDialog} onHide={() => setShowDialog(false)}>
         <form

@@ -18,21 +18,21 @@ const LicUpdateButton = ({ type, setLicenseExpiration }) => {
   let b64enc;
   if (type === 'engine') {
     path = 'engine';
-    settings.title = 'Update Engine license';
+    settings.title = 'Update Engine License';
     settings.desc = 'Engine license';
     settings.id = 'engineLicense';
     settings.fontSize = '10pt';
-    settings.buttonLabel = 'Update Engine license';
+    settings.buttonLabel = 'Update Engine License';
     settings.successMsg = 'Engine license successfully updated.';
     settings.noRows = 8;
     b64enc = false;
   } else {
     path = 'system-wide';
-    settings.title = 'Update system-wide GAMS license';
+    settings.title = 'Update System-Wide GAMS License';
     settings.desc = 'System-wide GAMS license';
     settings.id = 'systemLicense';
     settings.fontSize = '8pt';
-    settings.buttonLabel = 'Update GAMS license';
+    settings.buttonLabel = 'Update GAMS License';
     settings.successMsg = 'GAMS license successfully updated.';
     settings.noRows = 8;
     b64enc = true;

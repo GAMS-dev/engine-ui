@@ -162,7 +162,7 @@ describe('Cleanup', () => {
   it('shows an error when the housekeeping threshold is not a valid integer', async () => {
     render(<Cleanup />, { wrapper: AllProvidersWrapperDefault });
     await user.click(screen.getByText(/Run Housekeeping/));
-    const input = screen.getByLabelText('Delete all data older than ... days');
+    const input = screen.getByLabelText('Delete all data older than … days');
     await user.clear(input);
     fireEvent.submit(input.closest('form'));
     await waitFor(() =>
@@ -201,7 +201,7 @@ describe('Cleanup', () => {
     render(<Cleanup />, { wrapper: AllProvidersWrapperDefault });
     await user.click(screen.getByText(/Run Housekeeping/));
     const input = await screen.findByLabelText(
-      'Delete all data older than ... days',
+      'Delete all data older than … days',
     );
     await user.clear(input);
     await user.type(input, '5');
@@ -216,7 +216,7 @@ describe('Cleanup', () => {
     );
     await waitFor(() =>
       expect(
-        screen.queryByLabelText('Delete all data older than ... days'),
+        screen.queryByLabelText('Delete all data older than … days'),
       ).not.toBeInTheDocument(),
     );
   });
@@ -237,7 +237,7 @@ describe('Cleanup', () => {
     render(<Cleanup />, { wrapper: AllProvidersWrapperDefault });
     await user.click(screen.getByText(/Run Housekeeping/));
     const input = await screen.findByLabelText(
-      'Delete all data older than ... days',
+      'Delete all data older than … days',
     );
     await user.clear(input);
     await user.type(input, '5');
@@ -261,7 +261,7 @@ describe('Cleanup', () => {
     render(<Cleanup />, { wrapper: AllProvidersWrapperDefault });
     await user.click(screen.getByText(/Run Housekeeping/));
     const input = await screen.findByLabelText(
-      'Delete all data older than ... days',
+      'Delete all data older than … days',
     );
     await user.clear(input);
     await user.type(input, '5');

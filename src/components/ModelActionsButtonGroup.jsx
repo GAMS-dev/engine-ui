@@ -72,8 +72,8 @@ const ModelActionsButtonGroup = ({ id, namespace, server, setRefresh }) => {
             confirmLabel="Delete"
             disabled={isSubmitting}
           >
-            Are you sure you want to delete the model: <code>{id}</code> from
-            the namespace: <code>{namespace.name}</code>? This cannot be undone!
+            Are you sure you want to delete the model <code>{id}</code> from the
+            namespace <code>{namespace.name}</code>? This cannot be undone!
           </ConfirmModal>
         </>
       )}

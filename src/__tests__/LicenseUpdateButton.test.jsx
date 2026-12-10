@@ -35,7 +35,7 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
   });
 
   it('renders the copy button in a secure context', async () => {
@@ -47,8 +47,8 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     expect(
       screen.getByRole('button', { name: 'Copy to clipboard' }),
@@ -64,8 +64,8 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     expect(
       screen.queryByRole('button', { name: 'Copy to clipboard' }),
@@ -86,8 +86,8 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('usiToken1234');
@@ -110,10 +110,10 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="system-wide" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update GAMS license/));
-    await user.click(screen.getByText(/Update GAMS license/));
+    await waitFor(() => screen.findByText(/Update GAMS License/));
+    await user.click(screen.getByText(/Update GAMS License/));
 
-    await waitFor(() => screen.findByText('Update system-wide GAMS license'));
+    await waitFor(() => screen.findByText('Update System-Wide GAMS License'));
     expect(
       screen.getByLabelText('System-wide GAMS license'),
     ).toBeInTheDocument();
@@ -126,8 +126,8 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     await waitFor(() =>
       screen.findByText(
@@ -165,8 +165,8 @@ describe('LicUpdateButton', () => {
         wrapper: AllProvidersWrapperDefault,
       },
     );
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     const textarea = await screen.findByLabelText('Engine license');
     await waitFor(() => expect(textarea).not.toBeDisabled());
@@ -182,15 +182,15 @@ describe('LicUpdateButton', () => {
     await waitFor(() =>
       expect(setLicenseExpiration).toHaveBeenCalledWith('perpetual'),
     );
-    expect(screen.queryByText('Update system-wide GAMS license')).toBeNull();
+    expect(screen.queryByText('Update System-Wide GAMS License')).toBeNull();
   });
 
   it('shows an error when submitting an empty engine license', async () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     const textarea = await screen.findByLabelText('Engine license');
     await waitFor(() => expect(textarea).not.toBeDisabled());
@@ -219,8 +219,8 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="system-wide" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update GAMS license/));
-    await user.click(screen.getByText(/Update GAMS license/));
+    await waitFor(() => screen.findByText(/Update GAMS License/));
+    await user.click(screen.getByText(/Update GAMS License/));
 
     const textarea = await screen.findByLabelText('System-wide GAMS license');
     await waitFor(() => expect(textarea).not.toBeDisabled());
@@ -239,8 +239,8 @@ describe('LicUpdateButton', () => {
     render(<LicUpdateButton type="engine" />, {
       wrapper: AllProvidersWrapperDefault,
     });
-    await waitFor(() => screen.findByText(/Update Engine license/));
-    await user.click(screen.getByText(/Update Engine license/));
+    await waitFor(() => screen.findByText(/Update Engine License/));
+    await user.click(screen.getByText(/Update Engine License/));
 
     const textarea = await screen.findByLabelText('Engine license');
     await waitFor(() => expect(textarea).not.toBeDisabled());
