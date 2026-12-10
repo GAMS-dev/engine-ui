@@ -1,4 +1,9 @@
-import { ButtonGroup, Dropdown } from 'react-bootstrap';
+import {
+  ButtonGroup,
+  Dropdown,
+  OverlayTrigger,
+  Tooltip,
+} from 'react-bootstrap';
 import { Link } from 'react-router';
 import PortalMenu from './PortalMenu';
 
@@ -8,11 +13,23 @@ const OpenEditorLabel = () => (
   </>
 );
 
-export const OpenEditorLink = ({ to }) => (
-  <Link to={to} className="btn btn-outline-secondary btn-sm">
-    <OpenEditorLabel />
-  </Link>
-);
+export const OpenEditorLink = ({ to, tooltip }) => {
+  const link = (
+    <Link to={to} className="btn btn-outline-secondary btn-sm">
+      <OpenEditorLabel />
+    </Link>
+  );
+  return tooltip ? (
+    <OverlayTrigger
+      placement="top"
+      overlay={<Tooltip id="openEditorTT">{tooltip}</Tooltip>}
+    >
+      {link}
+    </OverlayTrigger>
+  ) : (
+    link
+  );
+};
 
 export const OpenEditorSplitButton = ({
   id,

@@ -45,6 +45,14 @@ const JobRespInfoTable = ({
   );
   const [solveTraceEntry, setSolveTraceEntry] = useState(solveTraceEntries[0]);
   const [, setAlertMsg] = useContext(AlertContext);
+  // Why the editor opens the results as a new draft, not in the model.
+  const draftReason =
+    !job.model_consistent &&
+    `${
+      job.is_temporary_model
+        ? "This job didn't use a registered model"
+        : "The model was updated or deleted after this job was submitted, or couldn't be checked"
+    }, so its results open as a new draft.`;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showRemoveConfirmDialog, setShowRemoveConfirmDialog] = useState(false);
   const [textEntry, setTextEntry] = useState(
@@ -325,6 +333,7 @@ const JobRespInfoTable = ({
                       {!isHcJob && (
                         <OpenEditorLink
                           to={`${modelEditorPath(job.namespace, job.model_consistent ? job.model : undefined)}?job=${encodeURIComponent(job.token)}`}
+                          tooltip={draftReason}
                         />
                       )}
                       <button

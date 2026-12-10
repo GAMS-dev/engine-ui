@@ -335,9 +335,15 @@ describe('JobRespInfoTable', () => {
       />,
       { wrapper: AllProvidersWrapperDefault },
     );
-    expect(
-      await screen.findByRole('link', { name: /Open Editor/ }),
-    ).toHaveAttribute('href', '/models/my%20ns/drafts/new/editor?job=tok%2F1');
+    const link = await screen.findByRole('link', { name: /Open Editor/ });
+    expect(link).toHaveAttribute(
+      'href',
+      '/models/my%20ns/drafts/new/editor?job=tok%2F1',
+    );
+    await userEvent.hover(link);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      "The model was updated or deleted after this job was submitted, or couldn't be checked, so its results open as a new draft.",
+    );
   });
 
   it('links to the registered model when it is unchanged since the job', async () => {
@@ -358,9 +364,13 @@ describe('JobRespInfoTable', () => {
       />,
       { wrapper: AllProvidersWrapperDefault },
     );
-    expect(
-      await screen.findByRole('link', { name: /Open Editor/ }),
-    ).toHaveAttribute('href', '/models/global/transport/editor?job=token123');
+    const link = await screen.findByRole('link', { name: /Open Editor/ });
+    expect(link).toHaveAttribute(
+      'href',
+      '/models/global/transport/editor?job=token123',
+    );
+    await userEvent.hover(link);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it("doesn't link hypercube or deleted results to the editor", async () => {
