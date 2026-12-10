@@ -734,6 +734,52 @@ describe('ModelFileEditorPage', () => {
     expect(setAlertMsg).not.toHaveBeenCalledWith('success:Job finished.');
   });
 
+  it('drops a run posted just before another model was opened', async () => {
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: 'transport',
+    });
+    const zip = new JSZip();
+    zip.file('main.gms', 'x = 1;');
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    axios.get.mockImplementation(
+      withModelMeta((url) =>
+        url.startsWith('testserver/namespaces/global/models/')
+          ? Promise.resolve({ data: zipBlob })
+          : Promise.reject(new Error('not found')),
+      ),
+    );
+    let resolvePost;
+    axios.post.mockImplementation(
+      () => new Promise((resolve) => (resolvePost = resolve)),
+    );
+    const { rerender } = render(<ModelFileEditorPage />, {
+      wrapper: defaultWrapper(),
+    });
+    await screen.findByText('main.gms');
+    await user.click(screen.getByRole('button', { name: /Run/i }));
+    await waitFor(() => expect(resolvePost).toBeDefined());
+
+    vi.mocked(useParams).mockReturnValue({
+      namespace: 'global',
+      modelname: 'other',
+    });
+    rerender(<ModelFileEditorPage />);
+    await waitFor(() =>
+      expect(axios.get).toHaveBeenCalledWith(
+        'testserver/namespaces/global/models/other',
+        expect.anything(),
+      ),
+    );
+    await act(async () => resolvePost({ data: { token: 'tok-1' } }));
+
+    expect(screen.queryByText('Job Log')).not.toBeInTheDocument();
+    expect(axios.get).not.toHaveBeenCalledWith(
+      'testserver/jobs/tok-1',
+      expect.anything(),
+    );
+  });
+
   const renderWithRunningJob = async ({ status }) => {
     vi.mocked(useParams).mockReturnValue({
       namespace: 'global',

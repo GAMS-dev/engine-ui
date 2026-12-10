@@ -1270,6 +1270,7 @@ const ModelFileEditorPage = () => {
     if (!mainFileName || files == null || runBlocked) {
       return;
     }
+    const { signal } = routeAbortRef.current;
     setIsSubmittingRun(true);
     setRunError('');
     try {
@@ -1284,7 +1285,9 @@ const ModelFileEditorPage = () => {
         form.append('model', effectiveModelName);
         const problem = await appendJobData(form);
         if (problem) {
-          setRunError(problem);
+          if (!signal.aborted) {
+            setRunError(problem);
+          }
           return;
         }
         added = overrides;
@@ -1326,6 +1329,10 @@ const ModelFileEditorPage = () => {
       const res = await axios.post(jobsEndpoint, form, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
+      // The editor shows another route now.
+      if (signal.aborted) {
+        return;
+      }
       setLogText('');
       setShowLogPanel(true);
       setRunState({
@@ -1335,9 +1342,11 @@ const ModelFileEditorPage = () => {
         processStatus: null,
       });
     } catch (err) {
-      setRunError(
-        `Problems posting job. Error message: ${getResponseError(err)}.`,
-      );
+      if (!signal.aborted) {
+        setRunError(
+          `Problems posting job. Error message: ${getResponseError(err)}.`,
+        );
+      }
     } finally {
       setIsSubmittingRun(false);
     }
