@@ -7,3 +7,9 @@ export function getEngineUrl() {
 export function getBaseUrl() {
   return runtimeConfig.BASE_URL || '/';
 }
+
+// Without the trailing slash, so the router also matches the mount path
+// without it (e.g. /engine for /engine/).
+export function getRouterBasename() {
+  return getBaseUrl().replace(/\/+$/, '') || '/';
+}

@@ -21,7 +21,7 @@ Which GAMS Engine instance to connect to, and which path the UI is mounted on, a
 ```js
 window.__RUNTIME_CONFIG__ = {
   ENGINE_URL: 'https://my-domain.com/api',
-  BASE_URL: '/engine',
+  BASE_URL: '/engine/', // With a trailing slash.
 };
 ```
 

@@ -7,7 +7,7 @@ import AuthContext from './contexts/AuthContext';
 import { MantineProvider, createTheme } from '@mantine/core';
 import ServerInfoProvider from './providers/ServerInfoProvider';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router';
-import { getBaseUrl } from './util/runtimeConfig';
+import { getRouterBasename } from './util/runtimeConfig';
 
 // Keeps Mantine components (e.g. the auth token DateTimePicker) visually in
 // line with the orange/rounded Bootstrap theme instead of Mantine's default blue.
@@ -38,7 +38,7 @@ const App = () => {
 
   return (
     <React.Fragment>
-      <Router basename={getBaseUrl()}>
+      <Router basename={getRouterBasename()}>
         <ServerInfoProvider>
           <MantineProvider theme={mantineTheme} defaultColorScheme="auto">
             <Routes>
